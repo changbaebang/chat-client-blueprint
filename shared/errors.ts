@@ -22,23 +22,11 @@ export type ErrorCode = (typeof ERROR_CODES)[number]
 /** One field that failed validation (only with invalid_request). */
 export type FieldError = { path: string; message: string }
 
-/** The JSON body of every error response. */
+/** The JSON body of every error response. 409 duplicate_message adds messageId (see DuplicateMessageBody in contract.ts). */
 export type ErrorBody = {
   error: {
     code: ErrorCode
     message: string
     fields?: FieldError[]
-  }
-}
-
-/**
- * The body of 409 duplicate_message. messageId is the message already saved for that clientMessageId.
- * It sits inside `error`, next to `fields`, because docs/API.md only says "the body's messageId".
- */
-export type DuplicateMessageBody = {
-  error: {
-    code: 'duplicate_message'
-    message: string
-    messageId: string
   }
 }

@@ -67,8 +67,8 @@ export type UserBody = { user: User }
 
 // ---------- 4.4 chats ----------
 
-/** Query of GET /api/chats. limit is 1 to 50 (default 20). GET /api/chats?pinned=true takes no other query. */
-export type ChatListQuery = { limit?: number; cursor?: string }
+/** Query of GET /api/chats: limit is 1 to 50 (default 20). The pinned list, GET /api/chats?pinned=true, takes no other query. */
+export type ChatListQuery = { limit?: number; cursor?: string } | { pinned: true }
 /** POST /api/chats. 201 is a ChatSummary. */
 export type CreateChatInput = { title?: string }
 /** PATCH /api/chats/:id. At least one field must be present. 200 is a ChatSummary. */
@@ -84,8 +84,22 @@ export type MessageList = { messages: Message[] }
 /** POST /api/chats/:id/responses. input is 1 to 8,000 characters after trimming; clientMessageId matches ^[A-Za-z0-9_-]{8,64}$. */
 export type SendMessageInput = { input: string; clientMessageId: string }
 
-/** rsp_ followed by 20 lowercase base32 characters. The value the cancel API takes. */
-export type ResponseRef<S extends string> = { id: string; chatId: string; status: S }
+/** The body of 409 duplicate_message: the usual error body plus the id of the message already saved for that clientMessageId. */
+export type DuplicateMessageBody = {
+  error: {
+    code: 'duplicate_message'
+    message: string
+    messageId: string
+  }
+}
+
+/** The answer named in stream events. */
+export type ResponseRef<S extends string> = {
+  /** rsp_ followed by 20 lowercase base32 characters. The value the cancel API takes. */
+  id: string
+  chatId: string
+  status: S
+}
 
 /**
  * One server-sent event. The event: line is the event name and the data: line is this JSON, whose type is the same name.

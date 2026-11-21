@@ -378,7 +378,7 @@ type ChatPage = { chats: ChatSummary[]; nextCursor: string | null }
 | `POST /api/users` | `{ displayName }` | 201 `{ user }` | 400 `invalid_request`, 409 `name_taken` |
 | `GET /api/users/me` | 없음(`X-User-Id` 머리) | 200 `{ user }` | 401 `user_required` |
 
-이름은 앞뒤 공백을 지우고 저장한다. 같은 이름인지는 대소문자를 가리지 않고 DB의 고유 제약이 본다(5.2절의 `COLLATE NOCASE`). 앞의 둘은 사용자 없이 부를 수 있다. 프로토타입이라 사용자 목록을 누구에게나 보인다(13장).
+이름은 앞뒤 공백을 지우고 저장하고, 1~40자다(3.6절의 `DISPLAY_NAME_MAX`). 같은 이름인지는 대소문자를 가리지 않고 DB의 고유 제약이 본다(5.2절의 `COLLATE NOCASE`). 앞의 둘은 사용자 없이 부를 수 있다. 프로토타입이라 사용자 목록을 누구에게나 보인다(13장).
 
 ### 4.4 채팅
 
@@ -427,7 +427,7 @@ type ChatPage = { chats: ChatSummary[]; nextCursor: string | null }
 | 400 | `invalid_request` | 본문이 틀렸다 |
 | 404 | `chat_not_found` | 채팅이 없다 |
 | 409 | `response_in_progress` | 이 채팅이 이미 답변 중이다 |
-| 409 | `duplicate_message` | 이 `clientMessageId`를 이미 받았다. 본문의 `messageId`가 그 메시지다 |
+| 409 | `duplicate_message` | 이 `clientMessageId`를 이미 받았다. 본문은 `{ error: { code, message, messageId } }`이고, `messageId`가 이미 저장된 그 메시지다 |
 | 413 | `chat_too_long` | 메시지가 400개다 |
 
 스트림은 `text/event-stream`이다. 이벤트마다 `event:` 줄이 이벤트 이름이고, `data:` 줄이 `type`이 같은 JSON이다. 끝은 `data: [DONE]`이다. 15초마다 주석 줄 `: ping`을 보낸다.
@@ -999,7 +999,7 @@ server  와  src 는 서로 가져오지 않는다(EDGE-1)
 | ID | 강도 | 규칙 | 이유 | 확인 방법 |
 | -- | ---- | ---- | ---- | --------- |
 | CON-1 | 반드시 | 계약을 바꿀 때는 `docs/API.md`의 표를 먼저 고치고, 같은 커밋에서 `contract.ts`를 맞춘다 | 사람이 읽는 계약과 코드의 계약이 어긋나지 않게 한다 | 리뷰. HTTP 테스트가 응답의 필드 목록을 계약과 맞대 본다 |
-| CON-2 | 반드시 | 계약 타입은 `contract.ts` 한 곳에만 있다. 서버와 웹에 같은 모양을 다시 쓰지 않는다 | 사본이 생기면 하나만 고쳐진다 | 리뷰 |
+| CON-2 | 반드시 | 계약 타입과 상수는 `shared`에만 있다(타입은 `contract.ts`, 오류 코드와 오류 본문은 `errors.ts`, 한도는 `limits.ts`). 서버와 웹에 같은 모양을 다시 쓰지 않는다 | 사본이 생기면 하나만 고쳐진다 | 리뷰 |
 | CON-3 | 반드시 | `shared`는 아무것도 가져오지 않는다. 타입과 상수뿐이다 | 웹과 서버가 함께 가져오는 폴더다. 여기에 런타임 코드가 생기면 두 쪽이 엮인다 | `check:imports` |
 | CON-4 | 기본 | 이벤트 이름과 오류 코드는 문자열 리터럴 유니온이다. 쓰는 쪽의 `switch`는 `never` 검사로 끝낸다 | 새 이벤트를 더하면 처리하지 않은 곳을 tsc가 찾는다 | tsc |
 | CON-5 | 반드시 | 필드를 빼거나 뜻을 바꾸는 변경은 ADR을 남긴다. 더할 때는 선택 필드로 더한다 | 옛 클라이언트가 깨지지 않게 한다 | 리뷰 |

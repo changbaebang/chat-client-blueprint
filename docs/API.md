@@ -65,7 +65,7 @@ type ChatPage = { chats: ChatSummary[]; nextCursor: string | null }
 | `POST /api/users` | `{ displayName }` | 201 `{ user }` | 400 `invalid_request`, 409 `name_taken` |
 | `GET /api/users/me` | 없음(`X-User-Id` 머리) | 200 `{ user }` | 401 `user_required` |
 
-이름은 앞뒤 공백을 지우고 저장한다. 같은 이름인지는 대소문자를 가리지 않고 DB의 고유 제약이 본다(DESIGN 5.2절의 `COLLATE NOCASE`). 앞의 둘은 사용자 없이 부를 수 있다. 프로토타입이라 사용자 목록을 누구에게나 보인다(DESIGN 13장).
+이름은 앞뒤 공백을 지우고 저장하고, 1~40자다(DESIGN 3.6절의 `DISPLAY_NAME_MAX`). 같은 이름인지는 대소문자를 가리지 않고 DB의 고유 제약이 본다(DESIGN 5.2절의 `COLLATE NOCASE`). 앞의 둘은 사용자 없이 부를 수 있다. 프로토타입이라 사용자 목록을 누구에게나 보인다(DESIGN 13장).
 
 ## 4. 채팅
 
@@ -114,7 +114,7 @@ type ChatPage = { chats: ChatSummary[]; nextCursor: string | null }
 | 400 | `invalid_request` | 본문이 틀렸다 |
 | 404 | `chat_not_found` | 채팅이 없다 |
 | 409 | `response_in_progress` | 이 채팅이 이미 답변 중이다 |
-| 409 | `duplicate_message` | 이 `clientMessageId`를 이미 받았다. 본문의 `messageId`가 그 메시지다 |
+| 409 | `duplicate_message` | 이 `clientMessageId`를 이미 받았다. 본문은 `{ error: { code, message, messageId } }`이고, `messageId`가 이미 저장된 그 메시지다 |
 | 413 | `chat_too_long` | 메시지가 400개다 |
 
 스트림은 `text/event-stream`이다. 이벤트마다 `event:` 줄이 이벤트 이름이고, `data:` 줄이 `type`이 같은 JSON이다. 끝은 `data: [DONE]`이다. 15초마다 주석 줄 `: ping`을 보낸다.
