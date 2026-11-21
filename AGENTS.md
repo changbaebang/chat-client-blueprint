@@ -77,7 +77,7 @@
 
 | 폴더 | 정책 파일 | 상태 |
 | ---- | --------- | ---- |
-| `shared` | `shared/POLICY.md` | 없음 |
+| `shared` | `shared/POLICY.md` | 작성 중 |
 | `server/http` | `server/http/POLICY.md` | 없음 |
 | `server/domain` | `server/domain/POLICY.md` | 없음 |
 | `server/store` | `server/store/POLICY.md` | 없음 |
