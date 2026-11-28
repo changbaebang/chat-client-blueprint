@@ -76,6 +76,36 @@ for (const theme of ['light', 'dark'] as const) {
   })
 }
 
+/** The value of every custom property that a :root rule of the page's stylesheets declares. */
+const rootTokens = (page: Page) =>
+  page.evaluate(() => {
+    const names = new Set<string>()
+    const walk = (rules: CSSRuleList) => {
+      for (const rule of rules) {
+        if (rule instanceof CSSStyleRule && rule.selectorText.includes(':root')) {
+          for (const name of rule.style) if (name.startsWith('--')) names.add(name)
+        }
+        if (rule instanceof CSSGroupingRule) walk(rule.cssRules)
+      }
+    }
+    for (const sheet of document.styleSheets) walk(sheet.cssRules)
+    const style = getComputedStyle(document.documentElement)
+    return Object.fromEntries([...names].sort().map((name) => [name, style.getPropertyValue(name).trim()]))
+  })
+
+// The theme values are written twice in tokens.css, and the contrast above is measured through the system setting only.
+for (const theme of ['light', 'dark'] as const) {
+  test(`data-theme=${theme} sets the same token values as the ${theme} system setting`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme: theme })
+    await open(page)
+    const system = await rootTokens(page)
+    expect(Object.keys(system).length).toBeGreaterThan(20)
+    await page.emulateMedia({ colorScheme: theme === 'light' ? 'dark' : 'light' })
+    await page.getByRole('button', { name: `Use ${theme} theme`, exact: true }).click()
+    expect(await rootTokens(page)).toEqual(system)
+  })
+}
+
 test('data-theme overrides the system theme in both directions', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'light' })
   await open(page)

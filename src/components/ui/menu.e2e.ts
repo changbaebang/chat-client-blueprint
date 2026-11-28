@@ -90,12 +90,12 @@ test('clicking its button again closes it', async ({ page }) => {
   await expect(menu).toBeHidden()
 })
 
-test('Tab closes it and focus moves on without falling to the page body', async ({ page }) => {
+test('Tab closes it and focus moves on to the next field', async ({ page }) => {
   const { trigger, menu, item } = await open(page)
   await trigger.click()
   await expect(item('Rename')).toBeFocused()
   await page.keyboard.press('Tab')
   await expect(menu).toBeHidden()
   await twoFrames(page)
-  expect(await page.evaluate(() => document.activeElement !== document.body)).toBe(true)
+  await expect(page.getByRole('textbox', { name: 'Field beside the menu', exact: true })).toBeFocused()
 })
