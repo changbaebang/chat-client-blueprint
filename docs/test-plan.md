@@ -95,3 +95,5 @@ Bun 1.4.4, Windows 11 Home. 시간은 Playwright의 요약 줄이고, 괄호 안
 | 4 | 04 | `Ctrl+\`가 브라우저 단축키와 겹치는지 | 실제 Chrome에서 `http://localhost:5173/`을 열고 영문, 한글 입력 상태에서 각각 `Ctrl+\`를 누른다 | 사이드바만 접히고 펴진다 | | | |
 | 5 | 05 | Ctrl+C로 개발 서버 끄기 | PowerShell에서 `bun run dev`를 띄우고 그 창에서 Ctrl+C를 누른다. 묻는 말이 나오면 Y. 다시 `bun run dev`를 띄운다 | `"msg":"server.stopping"` 줄이 한 번 나오고 명령이 끝난다. 두 번째 실행이 5173에서 뜬다 | 해당 없음(터미널) | 2026-11-28 | 통과([출력](evidence/05-ctrl-c.md)) |
 | 6 | 07 | Windows 전용 쓰기 테스트(대상 파일을 열어 둔 채 쓴다)가 도는지 | PowerShell에서 `bun test server/store/docs/atomic-write.test.ts`를 돌린다 | `11 pass`, `0 fail`이고 `skip` 줄이 없다 | 해당 없음(터미널) | 2026-11-28 | 통과(사람의 말 "각각 다 봤고 문제는 확인되지 않았다". 출력은 받지 않음) |
+| 7 | 08 | 데모 사용자로 흐름 | PowerShell에서 `bun run data:seed` 뒤 `bun run dev`. `http://localhost:5173/`에서 Demo를 고르고, 사이드바 맨 아래 사용자 메뉴의 Switch user를 고르고, 새 이름으로 사용자를 만든다 | 고르면 "Good morning, Demo". Switch user는 고르기 화면. 새 이름은 홈의 인사말과 사용자 메뉴 옆에 보인다 | | | |
+| 8 | 08 | 실제 한글 입력기의 Enter | 실제 Chrome의 고르기 화면에서 입력칸에 "김하늘"을 치고, 마지막 글자의 밑줄(조합 중)이 있을 때 Enter를 누른다. 만들어지지 않으면 한 번 더 누른다. Enter를 몇 번 눌렀는지 적는다 | 사용자는 하나만 만들어지고, 인사말의 이름이 친 그대로다(마지막 글자가 겹치거나 빠지지 않는다) | | | |

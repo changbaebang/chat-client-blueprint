@@ -17,7 +17,7 @@ AI 답변을 스트리밍으로 받는 채팅 앱(웹과 API 서버)의 설계 �
 
 ## 앱
 
-만드는 중이다. 지금은 화면의 틀, API의 기초(`/api/health`, `/api/ready`), 두 저장소(사용자와 채팅 목록의 SQLite, 채팅마다 JSON 문서 하나)까지 있다. 서버는 시작할 때 저장소를 열고 서로 맞춘다. 사용자 API(`/api/users`)가 있고, `/api/chats` 아래는 사용자 검사만 있다. 채팅 API와 사용자 화면은 아직 없다. 단계마다의 상태는 [docs/TASKS.md](docs/TASKS.md)에 있다. 소개는 17단계에서 채운다.
+만드는 중이다. 지금은 화면의 틀, API의 기초(`/api/health`, `/api/ready`), 두 저장소(사용자와 채팅 목록의 SQLite, 채팅마다 JSON 문서 하나)까지 있다. 서버는 시작할 때 저장소를 열고 서로 맞춘다. 사용자를 고르거나 만드는 화면과 API(`/api/users`), 고른 사용자의 홈, 사이드바 맨 아래의 사용자 메뉴가 있다. `/api/chats` 아래는 사용자 검사만 있고 채팅은 아직 없다. 단계마다의 상태는 [docs/TASKS.md](docs/TASKS.md)에 있다. 소개는 17단계에서 채운다.
 
 ### 실행
 
@@ -28,7 +28,7 @@ bun install
 bun run dev
 ```
 
-`http://localhost:5173/`을 연다. 웹과 API가 같은 서버에서 뜬다. 끄려면 그 창에서 Ctrl+C를 누른다. 부품 견본 화면은 `http://localhost:5173/dev/ui.html`이고 개발 서버에서만 열린다.
+`http://localhost:5173/`을 연다. 처음에는 사용자를 고르거나 만든다. 로그인은 없고, 고른 사용자는 그 브라우저에 남는다. 웹과 API가 같은 서버에서 뜬다. 끄려면 그 창에서 Ctrl+C를 누른다. 부품 견본 화면은 `http://localhost:5173/dev/ui.html`이고 개발 서버에서만 열린다.
 
 빌드한 앱은 `bun run build` 뒤에 `bun run preview`로 띄운다(`http://localhost:4173/`). 브라우저 테스트를 처음 돌리기 전에는 `bunx playwright install chromium firefox webkit`을 한 번 돌린다.
 
