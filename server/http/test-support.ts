@@ -112,7 +112,8 @@ export function raw(port: number, request: RawRequest): Promise<RawResponse> {
       finish(new Error(`no complete response for ${method} ${path}`))
     }, 3000)
     socket.on('data', (data) => {
-      received.push(data)
+      // No encoding is set on the socket, so data arrives as bytes.
+      received.push(data as Buffer)
       finish()
     })
     socket.on('error', (error) => finish(error))
@@ -130,8 +131,12 @@ function parse(bytes: Buffer): RawResponse | null {
     const colon = line.indexOf(':')
     headers[line.slice(0, colon).toLowerCase()] = line.slice(colon + 1).trim()
   }
+  const status = Number(statusLine.split(' ')[1])
   let rest = bytes.subarray(end + 4)
-  if (headers['transfer-encoding'] === 'chunked') {
+  if (status === 204) {
+    // A 204 has no body and announces no length.
+    rest = rest.subarray(0, 0)
+  } else if (headers['transfer-encoding'] === 'chunked') {
     const parts: Buffer[] = []
     for (;;) {
       const eol = rest.indexOf('\r\n')
@@ -149,7 +154,7 @@ function parse(bytes: Buffer): RawResponse | null {
     rest = rest.subarray(0, length)
   }
   const body = rest.toString('utf8')
-  return { status: Number(statusLine.split(' ')[1]), headers, body, json: () => JSON.parse(body) }
+  return { status, headers, body, json: () => JSON.parse(body) }
 }
 
 /** Waits for a condition instead of a fixed time (DESIGN 11.2). */
