@@ -106,11 +106,15 @@ describe('no body text in the log (HTTP-6)', () => {
 
   for (const [name, status, request] of cases) {
     test(`for ${name}`, async () => {
+      const from = api.log.lines.length
       const { res, line } = await logged(request)
       expect(res.status).toBe(status)
       expect(line.status).toBe(status)
-      expect(api.log.text()).not.toContain(secret)
-      expect(api.log.text()).not.toContain(secret.slice(0, 12))
+      // Only what this request wrote, so a leak is reported under the case that leaks.
+      const written = api.log.lines.slice(from).join('\n')
+      expect(written).toContain('"msg":"http.request"')
+      expect(written).not.toContain(secret)
+      expect(written).not.toContain(secret.slice(0, 7))
     })
   }
 
