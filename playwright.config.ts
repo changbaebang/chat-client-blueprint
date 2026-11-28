@@ -27,6 +27,8 @@ const parallelIndex = Number(process.env.TEST_PARALLEL_INDEX ?? 0)
 
 export default defineConfig({
   testDir: 'src',
+  // After the tests, the two stores of every worker's data folder must still agree (DESIGN 11.4).
+  globalTeardown: './e2e/global-teardown.ts',
   testMatch: '**/*.e2e.ts',
   workers,
   fullyParallel: true,
