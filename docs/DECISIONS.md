@@ -167,6 +167,15 @@
 - **결과:** API.md는 그대로다. 없는 채팅과 형식이 틀린 id의 응답이 같다. 404를 던지는 코드는 채팅 경로가 생기는 09단계에 쓴다(예정).
 - **대안:** 모두 400. API.md의 문장을 고쳐야 하고, 없는 채팅과 형식이 틀린 id의 응답이 달라진다.
 
+## ADR-021: API 처리기를 Vite의 미들웨어 맨 앞에 둔다
+
+- **상태:** 채택
+- **맥락:** Vite 8.3.8의 개발 서버와 preview 서버에서는 플러그인이 `configureServer`, `configurePreviewServer` 안에서 `use`로 단 처리기보다 Vite의 Host 검사와 CORS가 앞에 있었다. 허용 밖의 Host에는 `origin_rejected`가 아니라 Vite의 글 403이 나갔고(`X-Request-Id` 없음), 다른 로컬 포트(`http://localhost:9999`)의 사전 요청에는 `Access-Control-Allow-Origin`이 왔다. [API.md 1장](API.md#1-공통-규칙)과 [DESIGN 6.1절](DESIGN.md#61-요청-하나의-흐름), [13장](DESIGN.md#13-보안)과 다르다.
+- **결정:** `use`로 단 항목을 connect의 `middlewares.stack` 맨 앞으로 옮긴다(2026-11-28 사람이 정함, 05단계).
+- **결과:** 계약과 설계를 바꾸지 않는다. `/api` 밖의 요청은 `next()`로 넘어가 Vite의 검사를 그대로 거친다. `/api` 요청은 Vite가 앞에 단 검사를 거치지 않고 `server/http`의 검사만 거친다. connect의 내부 목록에 기대므로, Vite를 올릴 때 달라지면 스모크 e2e(`src/app.e2e.ts`)가 실패해야 한다.
+- **대안:** Vite의 CORS만 끄기(`server.cors`, `preview.cors`). 공식 설정이지만 허용 밖의 Host에 계약과 다른 응답이 나가 API.md와 DESIGN을 바꿔야 한다. 그대로 두고 한계로 적기. 다른 로컬 포트의 페이지가 `X-User-Id`를 붙여 응답을 읽을 수 있다.
+- **확인(2026-11-28, 05단계):** 고치기 전에 개발 서버와 preview 서버에서 `curl`로 위의 두 동작을 봤다. 고친 뒤 개발 서버에서 `Host: evil.example`은 403 `origin_rejected`와 `X-Request-Id`, 9999 포트의 사전 요청은 404이고 허락 머리가 없다. 같은 Host로 부른 웹 화면(`/`)은 Vite가 403으로 막는다. 스모크 e2e가 개발 서버와 preview 서버(Chromium)에서 통과했다.
+
 ## 따르지 않은 AI 제안
 
 | 날짜 | 제안 | 따르지 않은 이유 |

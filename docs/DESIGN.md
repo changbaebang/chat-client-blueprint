@@ -526,7 +526,7 @@ e2e가 끝나면 워커마다 데이터 폴더에 `data:check`를 돌려 어긋�
 
 ### 6.1 요청 하나의 흐름
 
-`server/plugin.ts`가 Vite 서버가 뜰 때 설정을 읽고, RDB를 열어 마이그레이션하고, 문서 저장소를 열고, 복구를 돌린 뒤, `createApi(deps)`가 만든 처리기를 Vite의 `server.middlewares`에 단다. 처리기는 `/api`만 맡고 나머지는 `next()`로 Vite에 넘긴다. HTTP 테스트는 같은 `createApi`를 `node:http` 서버에 붙여 포트 0에서 띄운다.
+`server/plugin.ts`가 Vite 서버가 뜰 때 설정을 읽고, RDB를 열어 마이그레이션하고, 문서 저장소를 열고, 복구를 돌린 뒤, `createApi(deps)`가 만든 처리기를 Vite의 `server.middlewares` 맨 앞에 단다. Vite는 플러그인보다 먼저 자기의 Host 검사와 CORS를 달기 때문이다(ADR-021). 처리기는 `/api`만 맡고 나머지는 `next()`로 Vite에 넘긴다. HTTP 테스트는 같은 `createApi`를 `node:http` 서버에 붙여 포트 0에서 띄운다.
 
 `/api` 요청 하나의 처리 순서다.
 
@@ -733,6 +733,7 @@ chat-client-blueprint/       설계, 단계 프롬프트, 앱이 한 저장소�
 │  │  ├─ router.ts           메서드와 경로 틀 맞추기
 │  │  ├─ body.ts, validate.ts, sse.ts, errors.ts
 │  │  ├─ guards.ts           요청 ID, 접근 로그, Host와 Origin, 사용자 판별, 사용자 필요
+│  │  ├─ test-support.ts     HTTP 테스트만 쓰는 도우미. 앱은 가져오지 않는다
 │  │  └─ routes/             users.ts, chats.ts, messages.ts, responses.ts, health.ts
 │  ├─ domain/                ★ DOM
 │  │  ├─ ports.ts            저장소, 생성기, 시계, id의 인터페이스
@@ -1338,6 +1339,7 @@ server  와  src 는 서로 가져오지 않는다(EDGE-1)
 | ADR-018 | 컴포넌트 테스트(RTL, happy-dom)를 두지 않는다 | 화면 e2e가 지키는 것은 거의 모두 브라우저에서만 보이는 동작(포커스, 배치, `:focus-visible`, 엔진 차이)이라 DOM 흉내로 옮길 수 없다. 쓰게 될 조건: 합류 전 Chromium 전체가 시간 예산(11.3절)을 넘고, 배치와 무관한 컴포넌트 동작이 많아질 때 |
 | ADR-019 | 길이 제한의 글자 수는 UTF-16 코드 단위 | 코드 포인트 수: 대부분의 이모지를 1자로 세지만 웹에서 `maxlength`를 쓸 수 없어 세는 함수가 따로 필요하고, 조합 이모지는 여전히 여러 자다(2026-11-28 사람이 정함) |
 | ADR-020 | 형식이 틀린 경로의 id는 404, 본문과 쿼리의 id는 400 | 모두 400(HTTP-9를 예외 없이): 없는 채팅과 형식이 틀린 id의 응답이 달라지고 API.md의 계약을 바꿔야 한다(2026-11-28 사람이 정함) |
+| ADR-021 | API 처리기를 Vite의 미들웨어 맨 앞에 둔다 | Vite의 CORS만 끄기: 허용 밖의 Host에 계약과 다른 응답이 나간다. 그대로 두기: 다른 로컬 포트의 페이지가 `X-User-Id`를 붙여 응답을 읽을 수 있다(2026-11-28 사람이 정함) |
 
 ## 16. 용어
 

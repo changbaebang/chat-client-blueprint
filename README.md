@@ -17,4 +17,59 @@ AI 답변을 스트리밍으로 받는 채팅 앱(웹과 API 서버)의 설계 �
 
 ## 앱
 
-준비 중이다. 17단계에서 채운다.
+만드는 중이다. 지금은 화면의 틀과 API의 기초(`/api/health`, `/api/ready`)까지 있고, 사용자와 채팅은 아직 없다. 단계마다의 상태는 [docs/TASKS.md](docs/TASKS.md)에 있다. 소개는 17단계에서 채운다.
+
+### 실행
+
+Bun 1.4 이상이 필요하다. 저장소 폴더의 PowerShell에서:
+
+```powershell
+bun install
+bun run dev
+```
+
+`http://localhost:5173/`을 연다. 웹과 API가 같은 서버에서 뜬다. 끄려면 그 창에서 Ctrl+C를 누른다. 부품 견본 화면은 `http://localhost:5173/dev/ui.html`이고 개발 서버에서만 열린다.
+
+빌드한 앱은 `bun run build` 뒤에 `bun run preview`로 띄운다(`http://localhost:4173/`). 브라우저 테스트를 처음 돌리기 전에는 `bunx playwright install chromium firefox webkit`을 한 번 돌린다.
+
+다른 창에서 서버를 확인한다.
+
+```powershell
+curl.exe -i http://localhost:5173/api/health
+```
+
+### 설정
+
+환경 변수로 준다. 값이 틀리면 서버가 무엇이 틀렸는지 말하고 뜨지 않는다.
+
+| 변수 | 기본 | 뜻 |
+| ---- | ---- | -- |
+| `DATA_DIR` | `data` | 데이터 폴더. 상대 경로는 저장소 폴더 기준이다 |
+| `DATA_RESET_ON_START` | `0` | `1`이면 시작할 때 데이터 폴더를 비운다. `.e2e-data` 안의 폴더에만 쓸 수 있다 |
+| `REPLY_DELAY_SCALE` | `1` | 답변 조각 간격의 배수. 0 이상. 답변 생성기가 생기는 10단계부터 쓴다(예정) |
+| `LOG_LEVEL` | `info` | `debug`, `info`, `warn`, `error` |
+
+로그는 표준 출력에 JSON 한 줄씩 나온다([DESIGN 12장](docs/DESIGN.md#12-운영과-관측)).
+
+### 명령
+
+[DESIGN 2.2절](docs/DESIGN.md#22-의존성과-스크립트)의 표다. `bun run <스크립트>`로 돌린다.
+
+| 스크립트 | 하는 일 |
+| -------- | ------- |
+| `dev` | 웹과 API를 함께 띄운다(5173) |
+| `build` | 타입을 검사하고 `dist/`로 빌드한다 |
+| `preview` | 빌드한 웹과 API를 함께 띄운다(4173) |
+| `typecheck` | 타입 검사 |
+| `check:imports` | 폴더 의존 방향, Bun 전용 API, 서버의 `console` 검사 |
+| `check:css` | 색 리터럴, 테마 밖 사용, `!important`, 멈추지 않는 애니메이션 검사 |
+| `test` | 모듈 테스트와 HTTP 테스트 |
+| `test:e2e` | 브라우저 테스트 전체(Chromium, 개발 서버) |
+| `test:e2e:all` | 브라우저 테스트 전체(세 엔진) |
+| `test:smoke` | `@smoke` 브라우저 테스트(Chromium) |
+| `test:screens` | 화면 캡처 |
+| `test:e2e:build` | 빌드하고 빌드한 앱에서 스모크 |
+| `test:report` | 브라우저 테스트의 보고서 열기 |
+| `data:seed`, `data:reset`, `data:check` | 데모 데이터, 초기화, 두 저장소의 어긋남 검사. 스크립트가 아직 없다(예정) |
+| `clean` | 빌드 산출물, 테스트 결과, e2e 데이터 지우기 |
+| `check` | `typecheck`, `check:imports`, `check:css`, `test`를 차례로 |

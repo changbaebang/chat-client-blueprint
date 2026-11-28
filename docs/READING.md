@@ -18,3 +18,10 @@
 | 04 | `src/components/ui/dialog.tsx:44` | 누른 곳과 뗀 곳이 모두 배경일 때만 닫는다 | 입력의 글을 끌다 배경에서 놓아도 쓰던 것을 잃지 않는다 | | |
 | 04 | `src/components/shell/app-shell.tsx:70` | 끄는 동안에는 CSS 변수만 바꾸고 놓을 때 state와 저장소를 한 번 바꾼다 | 끄는 동안 앱 전체가 다시 그려지지 않는다 | | |
 | 02 | `playwright.config.ts:26` | 워커가 `TEST_PARALLEL_INDEX`로 자기 서버를 찾는다 | `--workers`로 바꾸면 서버 수와 어긋나는 이유 | | |
+| 05 | `server/app.ts:32` | `handle` 하나에 DESIGN 6.1절의 순서가 보이는지: 요청 ID와 로그, Host와 Origin, 본문, 사용자 자리, 경로, 오류 | 모든 `/api` 요청이 지나는 곳이다. 08단계의 사용자 검사가 `:43`에 들어온다 | | |
+| 05 | `server/http/sse.ts:57` | 끊김을 `res`의 `close`와 `writableFinished`로 판단하는 곳. `:46`은 열기 전에 이미 끊긴 경우 | `req`의 `close`를 쓰면 끊은 것을 알 수 없다(HTTP-5). 10단계의 중단이 여기에 기댄다 | | |
+| 05 | `server/http/sse.test.ts:162` | 테스트가 `AbortController`로 fetch를 정말 끊고(`:172`) `onClose`가 한 번인지 보는 것 | 끊김을 흉내 내면 위의 줄이 틀려도 통과한다. `req`의 `close`로 바꾼 변이에서 이 테스트가 실패했다 | | |
+| 05 | `server/config.ts:27` | `DATA_RESET_ON_START`를 `.e2e-data` 밖에서 거절하는 조건. 경로를 정리한 뒤 폴더 이름 하나가 같은지 본다 | 이 줄이 틀리면 개발 데이터가 지워진다. 부분 문자열 검사로 바꾼 변이에서 테스트 4개가 실패했다 | | |
+| 05 | `server/plugin.ts:107` | `use`로 단 처리기를 Vite의 검사보다 앞으로 옮기는 세 줄(ADR-021) | HTTP 테스트는 `createApi`를 직접 붙여서 이 문제를 보지 못했다. 실제 서버의 스모크만 본다 | | |
+| 05 | `server/http/guards.ts:37` | 허용하는 Host의 정규식(`:30`)과 Origin의 호스트, 포트 비교 | DNS 재바인딩과 다른 출처의 상태 변경을 막는 곳이다(HTTP-7) | | |
+| 05 | `server/http/body.ts:26` | JSON 파서의 오류 문구를 버리는 곳 | 파서의 문구에는 본문이 들어 있어 응답과 로그로 샐 수 있다(HTTP-6) | | |
