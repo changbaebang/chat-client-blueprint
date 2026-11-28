@@ -97,9 +97,9 @@
 | 스크립트 | 명령 | 쓰는 때 |
 | -------- | ---- | ------- |
 | `dev` | `bun --bun vite` | 웹과 API를 함께 띄운다(5173) |
-| `build` | `tsc --noEmit && bun --bun vite build` | `dist/`로 빌드한다 |
+| `build` | `bun run typecheck && bun --bun vite build` | `dist/`로 빌드한다 |
 | `preview` | `bun --bun vite preview` | 빌드한 웹과 API를 함께 띄운다 |
-| `typecheck` | `tsc --noEmit` | 커밋 전 |
+| `typecheck` | `tsc --noEmit && tsc --noEmit -p tsconfig.web.json` | 커밋 전. 둘째 설정은 웹 코드를 node 타입 없이 본다 |
 | `check:imports` | `bun scripts/check-imports.ts` | 폴더 의존 방향, Bun 전용 API, 서버 코드의 `console`(9.2절) |
 | `check:css` | `bun scripts/check-css.ts` | 색 리터럴, 테마 밖 사용, `!important`, 멈추지 않는 애니메이션(STYLE-4, 6, 9, 10) |
 | `test` | `bun test` | 모듈 테스트와 HTTP 테스트 |
@@ -690,6 +690,7 @@ chat-client-blueprint/       설계, 단계 프롬프트, 앱이 한 저장소�
 ├─ prompts/                  단계 프롬프트 00~17. 사람이 붙이는 지시의 원본
 ├─ package.json, bun.lock    의존성 열 개와 스크립트(2.2절)
 ├─ tsconfig.json             웹, 서버, 계약, 스크립트를 한 번에 본다. 테스트 파일은 뺀다
+├─ tsconfig.web.json         src, shared, dev를 node 타입 없이 다시 본다. 테스트와 e2e 파일은 뺀다
 ├─ vite.config.ts            react 플러그인과 API 플러그인(server/plugin.ts)
 ├─ playwright.config.ts      e2e. 워커마다 서버와 데이터 폴더가 따로다
 ├─ index.html

@@ -8,9 +8,9 @@
   },
   "scripts": {
     "dev": "bun --bun vite",
-    "build": "tsc --noEmit && bun --bun vite build",
+    "build": "bun run typecheck && bun --bun vite build",
     "preview": "bun --bun vite preview",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.web.json",
     "check:imports": "bun scripts/check-imports.ts",
     "check:css": "bun scripts/check-css.ts",
     "test": "bun test",

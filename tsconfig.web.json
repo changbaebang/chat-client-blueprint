@@ -1,0 +1,8 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "types": ["vite/client"]
+  },
+  "include": ["src", "shared", "dev"],
+  "exclude": ["**/*.test.ts", "**/*.e2e.ts"]
+}
