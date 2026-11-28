@@ -50,13 +50,104 @@ async function pickerStates(page: Page, shot: (name: string) => Promise<unknown>
   await page.unrouteAll({ behavior: 'ignoreErrors' })
 }
 
+const UNBROKEN_NAME = 'W'.repeat(40)
+const madeUp = (displayName: string, n: number) => ({
+  id: `usr_${String.fromCharCode(97 + (n % 26)).repeat(20)}`,
+  displayName,
+  createdAt: '2026-11-28T00:00:00.000Z',
+})
+
+/** Lists the data folder does not hold, so that the captures of every size show the same ones. */
+async function pickerLists(page: Page, shot: (name: string) => Promise<unknown>) {
+  const users = '**/api/users'
+  const show = async (name: string, names: string[]) => {
+    await page.route(users, (route) => route.fulfill({ json: { users: names.map(madeUp) } }))
+    await page.goto('/users')
+    await expect(page.getByRole('list', { name: 'Users', exact: true }).getByRole('listitem')).toHaveCount(names.length)
+    await shot(name)
+    await page.unroute(users)
+  }
+  await show('users-many', Array.from({ length: 20 }, (_, i) => `Person ${i + 1}`))
+  await show('users-long-names', [UNBROKEN_NAME, '가'.repeat(40), LONG_NAME])
+}
+
+/** Creating, which the route answers itself, holds or cuts off, so that nothing reaches the data folder. */
+async function createStates(page: Page, shot: (name: string) => Promise<unknown>) {
+  const users = '**/api/users'
+  const nameField = page.getByRole('textbox', { name: 'New user name', exact: true })
+  const createButton = page.getByRole('button', { name: 'Create user', exact: true })
+  const isCreate = (method: string) => method === 'POST'
+
+  await page.goto('/users')
+  await nameField.fill('Sora')
+  await createButton.hover()
+  await shot('users-create-hover')
+  await page.mouse.move(0, 0)
+
+  await page.route(users, (route) => (isCreate(route.request().method()) ? route.abort() : route.fallback()))
+  await createButton.click()
+  await expect(page.getByRole('alert')).toHaveText("Couldn't create the user. Try again.")
+  await page.mouse.move(0, 0)
+  await shot('users-create-failed')
+  await page.unroute(users)
+
+  const held: Array<{ abort: () => Promise<void> }> = []
+  await page.route(users, (route) => (isCreate(route.request().method()) ? void held.push(route) : route.fallback()))
+  await createButton.click()
+  await expect(createButton).toBeDisabled()
+  await page.mouse.move(0, 0)
+  await shot('users-creating')
+  for (const route of held) await route.abort()
+  await page.unroute(users)
+
+  // A name made by keyboard, to see where the focus lands.
+  await page.route(users, (route) =>
+    isCreate(route.request().method())
+      ? route.fulfill({ status: 201, json: { user: madeUp(UNBROKEN_NAME, 25) } })
+      : route.fallback(),
+  )
+  await page.goto('/users')
+  await nameField.fill(UNBROKEN_NAME)
+  await nameField.press('Enter')
+  await expect(heading(page, `Good morning, ${UNBROKEN_NAME}`)).toBeFocused()
+  await shot('home-after-keyboard-create')
+  await page.unroute(users)
+}
+
+/** An id nobody has, with the address of a chat (F-USER-4). The chat screen arrives in step 10. */
+async function unknownUser(page: Page, shot: (name: string) => Promise<unknown>) {
+  await page.goto('/users')
+  await page.evaluate(() => localStorage.setItem('chat:user', `usr_${'z'.repeat(20)}`))
+  await page.goto(`/chats/cht_${'a'.repeat(20)}`)
+  await expect(heading(page, 'Choose a user')).toBeVisible()
+  await expect(page.getByText('Loading users', { exact: true })).toHaveCount(0)
+  await shot('chat-unknown-user')
+  await page.getByRole('list', { name: 'Users', exact: true }).getByRole('button', { name: NAME, exact: true }).click()
+  await expect(heading(page, 'Page not found')).toBeVisible()
+  await shot('chat-after-pick')
+}
+
 async function userScreens(page: Page, shot: (name: string) => Promise<unknown>) {
   await pickerStates(page, shot)
+  await pickerLists(page, shot)
+  await createStates(page, shot)
 
   await page.goto('/users')
   const list = page.getByRole('list', { name: 'Users', exact: true })
   await expect(list.getByRole('button', { name: NAME, exact: true })).toBeVisible()
   await shot('users-list')
+  const first = list.getByRole('button', { name: NAME, exact: true })
+  await first.hover()
+  await shot('users-list-hover')
+  await page.mouse.down()
+  await shot('users-list-active')
+  // Released away from the button, so that nobody is picked.
+  await page.mouse.move(0, 0)
+  await page.mouse.up()
+  await page.getByRole('textbox', { name: 'New user name', exact: true }).focus()
+  await page.keyboard.press('Shift+Tab')
+  await expect(list.getByRole('button').last()).toBeFocused()
+  await shot('users-list-focus')
   const nameField = page.getByRole('textbox', { name: 'New user name', exact: true })
   await nameField.fill(NAME.toLowerCase())
   await nameField.press('Enter')
@@ -66,6 +157,17 @@ async function userScreens(page: Page, shot: (name: string) => Promise<unknown>)
   await list.getByRole('button', { name: LONG_NAME, exact: true }).click()
   await expect(heading(page, `Good morning, ${LONG_NAME}`)).toBeVisible()
   await shot('home-long-name')
+  const handle = page.getByRole('separator', { name: 'Resize sidebar', exact: true })
+  await handle.focus()
+  await page.keyboard.press('Home')
+  await expect(handle).toHaveAttribute('aria-valuenow', '200')
+  await page.getByRole('button', { name: 'User menu', exact: true }).focus()
+  await page.keyboard.press('Enter')
+  await expect(page.getByRole('menuitem', { name: 'Switch user', exact: true })).toBeFocused()
+  await shot('home-user-menu-keyboard-narrow')
+  await page.keyboard.press('Escape')
+  await shot('home-user-menu-button-focus')
+  await page.evaluate(() => localStorage.removeItem('chat:sidebar-width'))
   await page.getByRole('button', { name: 'User menu', exact: true }).click()
   await page.getByRole('menuitem', { name: 'Switch user', exact: true }).click()
 
@@ -82,6 +184,8 @@ async function userScreens(page: Page, shot: (name: string) => Promise<unknown>)
   await page.keyboard.press('Escape')
   await page.getByRole('button', { name: 'Expand sidebar', exact: true }).click()
   await page.mouse.move(0, 0)
+
+  await unknownUser(page, shot)
 
   // The app while the stored user is being read.
   await page.route('**/api/users/me', () => {})
