@@ -35,7 +35,6 @@
 
 | 찾은 단계 | 무엇 | 언제 |
 | --------- | ---- | ---- |
-| 02 | `tsconfig.json` 하나에 DOM과 node 타입이 함께 있어, `src`에서 `process`나 `Buffer`를 써도 tsc가 잡지 않는다. 04단계에서 화면 코드가 생겼고 아직 고치지 않았다 | 04단계를 반영하기 전에 정한다 |
 | 04 | 다이얼로그나 메뉴가 열려 있을 때 `mod+\`를 실행하지 않는 것(DESIGN 3.4절)은 테스트가 없다. 앱 화면에 아직 다이얼로그도 메뉴도 없다 | 앱 화면에 메뉴가 생기는 단계 |
 | 02 | 00단계 문서는 Bun을 winget으로 설치한다고 가정하지만, 이 PC의 Bun은 npm 전역 설치였다. npm 설치는 Node에 기대므로 "Git만 설치된 PC"라는 전제와도 다르다 | 00단계 "막히면"에 더할 것. 블루프린트 문서라 `docs/…` 브랜치에서 따로 고친다 |
 | 03 | `response.failed`의 `error.code`가 `ErrorCode` 전체다. 권장안: 서버가 쓰는 코드를 정해 좁힌다 | 10단계에서 웹이 이 코드로 분기하기 전 |
@@ -43,6 +42,7 @@
 
 처리한 것:
 
+- 02, `src`에서 `process`나 `Buffer`를 써도 tsc가 잡지 않던 것: `tsconfig.web.json`을 더해 웹 코드를 node 타입 없이 다시 본다. `stage/04-ui-foundation` 브랜치(2026-11-28, 사람이 정함).
 - 02, `check:css`가 색 이름(`white`, `black` 등)을 잡지 않던 것: `fix/css-color-names` 브랜치(2026-11-28).
 - 03, DESIGN 4장과 `docs/API.md`가 두 벌이던 것: `docs/api-single-source` 브랜치(2026-11-28). DESIGN 4장은 절 제목과 링크만 남겼다.
 - 03, `check:css`가 `hwb()`, `lab()`, `lch()`, `oklab()`, `color()`를 잡지 않던 것: `fix/css-color-functions` 브랜치(2026-11-28).
