@@ -66,7 +66,7 @@ type ChatPage = { chats: ChatSummary[]; nextCursor: string | null }
 | `POST /api/users` | `{ displayName }` | 201 `{ user }` | 400 `invalid_request`, 409 `name_taken` |
 | `GET /api/users/me` | 없음(`X-User-Id` 머리) | 200 `{ user }` | 401 `user_required` |
 
-이름은 앞뒤 공백을 지우고 저장하고, 1~40자다(DESIGN 3.6절의 `DISPLAY_NAME_MAX`). 같은 이름인지는 대소문자를 가리지 않고 DB의 고유 제약이 본다(DESIGN 5.2절의 `COLLATE NOCASE`). 앞의 둘은 사용자 없이 부를 수 있다. 프로토타입이라 사용자 목록을 누구에게나 보인다(DESIGN 13장).
+이름은 앞뒤 공백을 지우고 저장하고, 1~40자다(DESIGN 3.6절의 `DISPLAY_NAME_MAX`). 같은 이름인지는 DB의 고유 제약이 본다(DESIGN 5.2절의 `COLLATE NOCASE`). 대소문자를 가리지 않는 것은 영문 A~Z뿐이다. `Kim`과 `kIM`은 같은 이름이고, `Élodie`와 `élodie`는 다른 이름이다(ADR-022). 앞의 둘은 사용자 없이 부를 수 있다. 프로토타입이라 사용자 목록을 누구에게나 보인다(DESIGN 13장).
 
 ## 4. 채팅
 

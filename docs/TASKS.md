@@ -16,7 +16,7 @@
 | 03 | 계약 | stage/03-contracts | 반영 | b9c843f | 2026-11-28 합류 전 실행(b9c843f, Bun 1.4.4): `check` 53 pass 0 fail, `test:e2e` 2 passed(10.4초), `test:e2e:build` 2 passed(7.8초). `shared` 정책 승인 |
 | 04 | 기초 UI | stage/04-ui-foundation | 반영 | 229df95 | 2026-11-28 합류 전 실행(229df95, Bun 1.4.4): `check` 81 pass 0 fail, `test:e2e` 41 passed 1 skipped(18.1초), `test:e2e:build` 3 passed(6.4초). 세 엔진은 d31926f에서 123 passed 3 skipped. `components`, `styles`, `lib` 정책 승인. 사람의 UX 확인(UX-10)과 claude.ai 비교(UX-2)는 생략(사람이 정함, 2026-11-28). 직접 확인 1~4번은 결과가 없다 |
 | 05 | 기초 API | stage/05-server-foundation | 반영 | 5f284e1 | 2026-11-28 합류 전 실행(5f284e1, Bun 1.4.4): `check` 293 pass 0 fail, `test:e2e` 43 passed 1 skipped(25.3초), `test:e2e:build` 5 passed(8.3초). 05단계의 e2e 파일(`src/app.e2e.ts`)은 bc9a225에서 세 엔진 12 passed 3 skipped. `http`, `lib` 정책 승인(사람이 정함), `domain`은 작성 중(승인은 10단계). 직접 확인 5번(Ctrl+C)은 통과(2026-11-28, 반영 뒤에 받음, [출력](evidence/05-ctrl-c.md)). 검토 프롬프트는 받은 결과가 없다 |
-| 06 | 관계형 저장소 | stage/06-rdb | 대기 | | |
+| 06 | 관계형 저장소 | stage/06-rdb | 진행 | | |
 | 07 | 문서 저장소 | stage/07-document-store | 대기 | | |
 | 08 | 사용자 | stage/08-users | 대기 | | |
 | 09 | 채팅 목록 | stage/09-chat-list | 대기 | | |
@@ -46,7 +46,7 @@
 | 04 | claude.ai와의 화면 비교(UX-2). 04단계는 생략했다(사람이 정함, 2026-11-28) | 이후 화면 단계에서 할지는 정하지 않음. 09단계를 시작할 때 정한다(권장) |
 | 04 | 토스트가 둘 이상이면 짧은 토스트의 닫기 버튼이 오른쪽 끝에 붙지 않는다(`src/styles/ui.css`의 `.toast`) | 15단계(사람이 정함) |
 | 04 | 홈 인사말은 지금 "Good morning" 고정이다(`src/components/home/home-screen.tsx:7`). 시간대별로 할지는 정하지 않았다 | 08단계에서 이름을 붙일 때 정한다 |
-| 05 | `server.started` 로그의 SQLite 버전(DESIGN 12장)과 `/api/ready`의 `SELECT 1`(API.md 8장)은 아직 없다. RDB가 없다 | 06단계 |
+| 05 | `server.started` 로그의 SQLite 버전(DESIGN 12장)과 `/api/ready`의 `SELECT 1`(API.md 8장)은 아직 없다. RDB를 서버에 붙이지 않았다. DB를 열고 닫는 것(DESIGN 6.4절)도 같다 | 저장소를 서버에 붙이는 단계. 06단계는 단계 문서의 범위대로 저장소만 만든다(사람이 정함, 2026-11-28) |
 | 05 | 형식이 틀린 경로의 id를 404로 답하는 코드는 아직 없다(ADR-020). `validate.ts`의 `isId`만 있다 | 09단계 |
 | 05 | 종료할 때 답변을 멈추고 기다리는 것과 `server.stopping` 로그의 진행 중 답변 수(DESIGN 6.4절, 12장)는 아직 없다 | 10단계 |
 

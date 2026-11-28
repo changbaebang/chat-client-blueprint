@@ -58,7 +58,7 @@ export type ChatPage = {
 
 // ---------- 4.3 users ----------
 
-/** POST /api/users. The server trims the name; names are unique ignoring case. */
+/** POST /api/users. The server trims the name; names are unique ignoring the case of the letters A to Z only. */
 export type CreateUserInput = { displayName: string }
 /** 200 of GET /api/users, oldest first. */
 export type UserList = { users: User[] }

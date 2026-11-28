@@ -370,7 +370,7 @@ HTTP 계약의 원본은 [docs/API.md](API.md) 하나다. 이 장은 절 번호�
 ```sql
 CREATE TABLE users (
   id            TEXT PRIMARY KEY,
-  display_name  TEXT NOT NULL COLLATE NOCASE UNIQUE,  -- 같은 이름은 대소문자를 가리지 않고 하나
+  display_name  TEXT NOT NULL COLLATE NOCASE UNIQUE,  -- 같은 이름은 영문 A~Z의 대소문자를 가리지 않고 하나(ADR-022)
   created_at    INTEGER NOT NULL
 ) STRICT;
 
@@ -1340,6 +1340,7 @@ server  와  src 는 서로 가져오지 않는다(EDGE-1)
 | ADR-019 | 길이 제한의 글자 수는 UTF-16 코드 단위 | 코드 포인트 수: 대부분의 이모지를 1자로 세지만 웹에서 `maxlength`를 쓸 수 없어 세는 함수가 따로 필요하고, 조합 이모지는 여전히 여러 자다(2026-11-28 사람이 정함) |
 | ADR-020 | 형식이 틀린 경로의 id는 404, 본문과 쿼리의 id는 400 | 모두 400(HTTP-9를 예외 없이): 없는 채팅과 형식이 틀린 id의 응답이 달라지고 API.md의 계약을 바꿔야 한다(2026-11-28 사람이 정함) |
 | ADR-021 | API 처리기를 Vite의 미들웨어 맨 앞에 둔다 | Vite의 CORS만 끄기: 허용 밖의 Host에 계약과 다른 응답이 나간다. 그대로 두기: 다른 로컬 포트의 페이지가 `X-User-Id`를 붙여 응답을 읽을 수 있다(2026-11-28 사람이 정함) |
+| ADR-022 | 사용자 이름의 대소문자를 합치는 것은 영문 A~Z뿐(SQLite의 `NOCASE`) | 소문자로 바꾼 이름의 열에 고유 제약: 모든 글자를 합치지만 스키마와 쓰기 코드가 늘고, 어떤 규칙으로 소문자를 만들지 정해야 한다(2026-11-28 사람이 정함) |
 
 ## 16. 용어
 
