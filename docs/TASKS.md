@@ -55,6 +55,7 @@
 
 처리한 것:
 
+- 단계 진행 문서의 정리: `docs/tidy-process-docs` 브랜치(2026-11-28, 사람이 정함). main 해시 c742ae8, 합류 전 실행(c742ae8, Bun 1.4.4): `check` 503 pass 0 fail, `test:e2e` 43 passed 1 skipped(23.5초), `test:e2e:build` 5 passed(10.2초).
 - 05, `server.started`의 SQLite 버전, `/api/ready`의 `SELECT 1`, 서버가 DB를 열고 닫는 것: `stage/07-document-store` 브랜치.
 - 06, 복구가 읽을 포트 메서드: `ChatRepo.find`를 더함. `stage/07-document-store` 브랜치.
 - 05, `prompts/05-server-foundation.md`에 Vite의 검사 순서와 Ctrl+C 확인이 없던 것: `docs/step-05-notes` 브랜치(2026-11-28, 사람이 정함). main 해시 6ba901e, 합류 전 실행(6ba901e, Bun 1.4.4): `check` 293 pass 0 fail, `test:e2e` 43 passed 1 skipped(24.4초), `test:e2e:build` 5 passed(9.3초).
