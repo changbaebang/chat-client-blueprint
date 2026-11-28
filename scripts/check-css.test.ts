@@ -59,6 +59,30 @@ describe('rules that break', () => {
     ).toEqual([2, 3, 4, 5, 6, 7, 8, 9].map((line) => `src/styles/ui.css:${line} STYLE-4`))
   })
 
+  test('STYLE-4: the other color functions outside tokens.css, but not functions whose names only contain them', () => {
+    expect(
+      found({
+        'ui.css': [
+          '.a {',
+          '  color: hwb(0 0% 0%);',
+          '  background: lab(50% 40 59);',
+          '  border-color: lch(50% 70 40);',
+          '  outline-color: oklab(0.6 0.1 0.1);',
+          '  fill: color(display-p3 1 0 0);',
+          '  box-shadow: 0 0 2px LAB(50% 0 0);',
+          '}',
+          '',
+        ].join('\n'),
+        'shell.css': [
+          '.b { background: color-mix(in oklab, var(--a) 50%, var(--b)); }',
+          '.c { color: contrast-color(var(--a)); }',
+          '',
+        ].join('\n'),
+        'tokens.css': ':root { --a: lab(50% 0 0); --b: color(display-p3 1 0 0); }\n',
+      }),
+    ).toEqual([2, 3, 4, 5, 6, 7].map((line) => `src/styles/ui.css:${line} STYLE-4`))
+  })
+
   test('STYLE-6: themes outside tokens.css', () => {
     expect(
       found({

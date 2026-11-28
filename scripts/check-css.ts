@@ -7,7 +7,8 @@ import { fileURLToPath } from 'node:url'
 
 export type CssViolation = { file: string; line: number; rule: string; text: string }
 
-const COLOR = /#[0-9a-fA-F]{3,8}\b|\b(?:rgba?|hsla?|oklch)\(/
+// A hex color or a color function. The lookbehind keeps names such as contrast-color( out.
+const COLOR = /#[0-9a-fA-F]{3,8}\b|(?<![\w-])(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color)\(/
 
 // The CSS named colors. transparent and currentColor are not in the list: they name no color of their own.
 const COLOR_NAMES = `
