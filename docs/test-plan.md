@@ -80,6 +80,11 @@
 | 2026-11-28 | `bun run check`(typecheck 둘, 검사 스크립트, 모듈과 HTTP 테스트 584개) | 없음 | 없음 | 584 | 0 | 0 | 명령 전체 24.1초(`bun test`는 20.6초. 같은 날 앞 실행의 `bun test`는 11.0초였고 차이의 원인은 확인하지 않음) | 논리 코어 12, 16 GB | cb1c80b |
 | 2026-11-28 | `bun run check`(typecheck 둘, 검사 스크립트, 모듈과 HTTP 테스트 585개) | 없음 | 없음 | 585 | 0 | 0 | `bun test` 20.1초 | 논리 코어 12, 16 GB | c8f9234 |
 | 2026-11-28 | `bun run test:smoke`(teardown 포함) | Chromium, 개발 서버 | 4 | 4 | 0 | 1 | 15.7초 | 논리 코어 12, 16 GB | c8f9234 |
+| 2026-11-28 | `bun run check`(typecheck 둘, 검사 스크립트, 모듈과 HTTP 테스트 609개) | 없음 | 없음 | 609 | 0 | 0 | 명령 전체 19.4초 | 논리 코어 12, 16 GB | c139e23 |
+| 2026-11-28 | `bun run test:e2e`(teardown 포함) | Chromium, 개발 서버 | 4 | 80 | 0 | 1 | 37.3초(명령 전체 38.9초) | 논리 코어 12, 16 GB | c139e23 |
+| 2026-11-28 | `bun run test:smoke`(teardown 포함) | Chromium, 개발 서버 | 4 | 5 | 0 | 1 | 13.3초(명령 전체 14.6초) | 논리 코어 12, 16 GB | c139e23 |
+| 2026-11-28 | `bun run test:e2e:build`(teardown 포함) | Chromium, preview | 4 | 6 | 0 | 0 | 10.8초(빌드 포함 14.2초) | 논리 코어 12, 16 GB | c139e23 |
+| 2026-11-28 | `bun run test:e2e:all src/components/user src/components/shell src/app.e2e.ts src/components/ui/menu.e2e.ts` | Chromium, Firefox, WebKit, 개발 서버 | 4 | 168 | 0 | 3 | 3.0분(명령 전체 178.6초) | 논리 코어 12, 16 GB | c139e23 |
 
 Bun 1.4.4, Windows 11 Home. 시간은 Playwright의 요약 줄이고, 괄호 안은 명령 전체의 벽시계 시간이다.
 
