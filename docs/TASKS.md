@@ -36,8 +36,12 @@
 | 찾은 단계 | 무엇 | 언제 |
 | --------- | ---- | ---- |
 | 02 | `tsconfig.json` 하나에 DOM과 node 타입이 함께 있어, `src`에서 `process`나 `Buffer`를 써도 tsc가 잡지 않는다 | 03~04단계에서 화면 코드가 생길 때 |
-| 02 | `check:css`는 `white`, `black` 같은 색 이름을 잡지 않는다. DESIGN 9.13절이 정한 범위의 빈틈이다 | 04단계 전에 넣을지 정한다 |
 | 02 | 00단계 문서는 Bun을 winget으로 설치한다고 가정하지만, 이 PC의 Bun은 npm 전역 설치였다. npm 설치는 Node에 기대므로 "Git만 설치된 PC"라는 전제와도 다르다 | 00단계 "막히면"에 더할 것. 블루프린트 문서라 `docs/…` 브랜치에서 따로 고친다 |
 | 03 | `response.failed`의 `error.code`가 `ErrorCode` 전체다. 권장안: 서버가 쓰는 코드를 정해 좁힌다 | 10단계에서 웹이 이 코드로 분기하기 전 |
 | 03 | DESIGN 4장과 `docs/API.md`가 두 벌이다. 권장안: DESIGN 4장을 "`docs/API.md`가 원본이다"라는 링크로 줄이고, 두 벌의 표를 맞대는 `scripts/contract-docs.test.ts`도 함께 고친다 | 03단계 반영 뒤 |
 | 03 | e2e 서버 로그에 Vite의 `configLoader: 'native'` 경고가 나온다(확장자 없는 import: `vite.config.ts:3`, `server/plugin.ts:2`). 지금은 통과한다 | Vite의 주 버전을 올리기 전 |
+| 03 | `check:css`의 색 함수 검사는 `hwb()`, `lab()`, `lch()`, `oklab()`, `color()`를 잡지 않는다. 색 이름 검사를 넣다가 코드에서 봤다 | 04단계 전에 넣을지 정한다 |
+
+처리한 것:
+
+- 02, `check:css`가 색 이름(`white`, `black` 등)을 잡지 않던 것: `fix/css-color-names` 브랜치(2026-11-28).
