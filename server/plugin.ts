@@ -8,8 +8,11 @@ import { createApi } from './app'
 import type { ApiHandler } from './app'
 import { loadConfig } from './config'
 import { createClock } from './lib/clock'
+import { findIssues, fixIssues } from './domain/recovery'
 import { createIds } from './lib/ids'
 import { createLog } from './lib/log'
+import { documentsFolder, openStores } from './stores'
+import type { Stores } from './stores'
 
 /** Whether a file can be written in the folder. Leaves nothing behind. */
 export function isWritable(dir: string): boolean {
@@ -47,10 +50,11 @@ export type StartOptions = {
 }
 
 /**
- * Reads the settings, prepares the data folder and builds the handler. Throws, so that Vite does not start,
- * when a setting is wrong or the folder cannot be written. The stores and the recovery join in steps 06 and 07.
+ * Reads the settings, prepares the data folder, opens the stores, repairs them and builds the handler (DESIGN 6.4).
+ * Fails, so that Vite does not start, when a setting is wrong, the folder cannot be written, a store cannot be
+ * opened or the database is missing while documents remain (ADR-023).
  */
-export function startApi(options: StartOptions): { handler: ApiHandler; stop: () => void } {
+export async function startApi(options: StartOptions): Promise<{ handler: ApiHandler; stop: () => void; stores: Stores }> {
   const { env = process.env, root, httpServer, write, signals = process, exit = (code) => process.exit(code) } = options
   const config = loadConfig(env)
   const clock = createClock()
@@ -62,13 +66,27 @@ export function startApi(options: StartOptions): { handler: ApiHandler; stop: ()
   mkdirSync(dataDir, { recursive: true })
   if (!isWritable(dataDir)) throw new Error(`The data folder cannot be written: ${dataDir}`)
 
+  const stores = await openStores(dataDir, { log })
+  try {
+    // Before anything is served: a process that died may have left the two stores apart (DESIGN 5.5).
+    const ports = { chats: stores.chats, docs: stores.docs, log }
+    await fixIssues(ports, await findIssues(ports))
+  } catch (error) {
+    stores.close()
+    throw error
+  }
+
   let stopping = false
   const handler = createApi({
     config,
     log,
     clock,
     ids: createIds(),
-    ready: async () => isWritable(dataDir),
+    // A database that does not answer makes ping throw, which the route also reads as not ready.
+    ready: async () => {
+      stores.ping()
+      return isWritable(dataDir) && isWritable(documentsFolder(dataDir))
+    },
     stopping: () => stopping,
   })
 
@@ -76,8 +94,9 @@ export function startApi(options: StartOptions): { handler: ApiHandler; stop: ()
     if (stopping) return
     stopping = true
     signals.removeListener('SIGINT', interrupted)
-    // From step 10 this also stops the answers in progress and waits for them to be saved.
     log.info('server.stopping')
+    // From step 10 the answers in progress are stopped and saved before this (DESIGN 6.4).
+    stores.close()
   }
   // A SIGINT listener replaces the default ending of the process, so end it unless someone else will.
   // On Windows the process is often killed instead and nothing here runs; the next start recovers (DESIGN 6.4).
@@ -89,17 +108,18 @@ export function startApi(options: StartOptions): { handler: ApiHandler; stop: ()
   httpServer?.once('close', stop)
 
   const runtime = process.versions.bun ? `bun ${process.versions.bun}` : `node ${process.versions.node}`
-  log.info('server.started', { dataDir, runtime })
-  return { handler, stop }
+  log.info('server.started', { dataDir, runtime, sqlite: stores.sqliteVersion() })
+  return { handler, stop, stores }
 }
 
 export function chatApi(): Plugin {
-  const mount = (server: {
+  // Vite waits for the hook, so no request is served before the stores are ready.
+  const mount = async (server: {
     config: { root: string }
     middlewares: { use(handler: ApiHandler): unknown; stack: unknown[] }
     httpServer: StartOptions['httpServer']
   }) => {
-    const api = startApi({ root: server.config.root, httpServer: server.httpServer })
+    const api = await startApi({ root: server.config.root, httpServer: server.httpServer })
     // Vite has mounted its Host check and CORS before it calls this hook. The API has to come before both (ADR-021):
     // it refuses a foreign Host in the words of the contract and lets no other origin in, a local port included.
     // Whatever it passes on with next() still goes through Vite's checks. use() appends, so move the entry to the front.
