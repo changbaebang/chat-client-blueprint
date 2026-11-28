@@ -244,6 +244,12 @@
 | 사용자가 멈추거나 화면을 떠나며 끊은 요청 | 오류로 보이지 않는다. 받은 글은 남는다(F-STOP-2, STATE-10) |
 | 화면 하나가 렌더 중에 던짐 | 그 화면만 오류 경계가 잡아 "Something went wrong"과 Reload를 보인다. 사이드바는 남는다 |
 | 401 `user_required` | 사용자 고르기 화면(F-USER-4) |
+| 지금 사용자를 읽는 중 | 가운데 스피너. 고르기 화면도 앱도 그리지 않는다 |
+| 지금 사용자 읽기 실패(401이 아닌 것) | 고르기 화면. 저장한 id는 남겨 다음에 다시 읽는다 |
+| 사용자 목록을 읽는 중 | 줄 모양 스켈레톤 셋. 새 이름 입력은 바로 쓸 수 있다 |
+| 사용자가 하나도 없다 | "No users yet" 한 줄 |
+| 사용자 목록 읽기 실패 | "Couldn't load users"와 Try again. 새 이름 입력은 남는다 |
+| 사용자 만들기 실패 | 입력칸 아래에 같은 이름이면 "That name is taken", 그 밖은 "Couldn't create the user. Try again.". 입력은 남는다 |
 | 서버가 꺼짐 | 요청마다 실패를 보인다. 자동 재시도는 목록 첫 읽기와 지금 사용자 읽기(`GET /api/users/me`)에만 한 번 |
 
 ### 3.4 단축키
@@ -959,9 +965,9 @@ server  와  src 는 서로 가져오지 않는다(EDGE-1)
 | API-1 | 반드시 | 계약은 `shared/contract.ts`가 먼저다. 이 폴더에 같은 모양의 타입을 다시 쓰지 않는다 | CON-2 | 리뷰 |
 | API-2 | 반드시 | 타입과 상수는 `shared`에서 가져오고, `server`는 가져오지 않는다 | EDGE-1 | `check:imports` |
 | API-3 | 반드시 | React와 웹의 다른 폴더를 가져오지 않는다 | 어디서나 부를 수 있는 가장 아래 층이다 | `check:imports` |
-| API-4 | 반드시 | 요청은 `request()` 하나를 거친다. JSON, 지금 사용자의 `X-User-Id` 머리, `ApiError`, 401이면 `onUnauthorized` 알림. 스트림도 같은 머리와 오류를 쓴다 | 401 처리나 머리가 경로마다 다르면 하나가 빠진다(F-USER-4) | 리뷰 |
+| API-4 | 반드시 | 요청은 `request()` 하나를 거친다. JSON, 지금 사용자의 `X-User-Id` 머리, `ApiError`, 401이면 `onUnauthorized` 알림. 스트림도 같은 머리와 오류를 쓴다. 401 알림은 그 요청에 붙인 사용자가 지금도 지금 사용자일 때만 보낸다 | 401 처리나 머리가 경로마다 다르면 하나가 빠진다(F-USER-4) | 리뷰 |
 | API-5 | 기본 | 읽기와 오래 걸리는 요청은 `signal`을 받는다 | STATE-10의 `AbortController` | 리뷰 |
-| API-6 | 반드시 | 실패는 `ApiError(status, code, message)`로 던지고, 뜻은 호출한 쪽이 정한다 | 404가 어떤 화면에서는 성공이다(F-DELETE-1) | 모듈 테스트 |
+| API-6 | 반드시 | 실패는 `ApiError(status, code, message)`로 던지고, 뜻은 호출한 쪽이 정한다. 답을 받지 못한 실패(연결, 중단)는 `fetch`의 오류를 그대로 던진다 | 404가 어떤 화면에서는 성공이다(F-DELETE-1) | 모듈 테스트 |
 | API-7 | 반드시 | 스트림 연결은 `sendMessage`가 끝낸다. 호출한 쪽이 루프를 일찍 떠나도 `finally`에서 `reader.cancel()`한다 | 그러지 않으면 서버가 계속 답한다 | 모듈 테스트(fetch 대체) |
 | API-8 | 반드시 | `[DONE]` 없이 닫힌 스트림은 `StreamEndedEarlyError`다. 빈 줄 없이 끝난 마지막 이벤트와 `\r\n`도 읽는다 | 끊김과 정상 종료를 가른다 | 모듈 테스트 |
 | API-9 | 기본 | API에 없는 기능이 필요하면 클라이언트에서 흉내 내지 않고 계약을 먼저 바꾼다(CON-1) | 흉내 낸 기능은 기기 사이에 이어지지 않는다 | 리뷰 |
