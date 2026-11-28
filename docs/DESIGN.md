@@ -151,7 +151,7 @@
 
 사용자를 고른 뒤의 화면은 왼쪽 사이드바와 오른쪽 본문이다.
 
-- **사이드바:** 앱 이름, New chat 버튼, 접기 버튼, Pinned 그룹, 날짜 그룹(Today, Yesterday, Previous 7 days, Previous 30 days, Older), 맨 아래 사용자 메뉴(표시 이름, Log out).
+- **사이드바:** 앱 이름, New chat 버튼, 접기 버튼, Pinned 그룹, 날짜 그룹(Today, Yesterday, Previous 7 days, Previous 30 days, Older), 맨 아래 사용자 메뉴(표시 이름, Switch user).
 - **너비:** 끌어서 200~400px로 바꾼다. 키보드로도 바꾼다(방향키, Home, End). 접으면 아이콘 레일이 남는다. 너비와 접힘은 `localStorage`에 둔다.
 - **본문:** 내용 너비는 최대 768px로 가운데 둔다. 입력창은 본문 아래에 붙는다.
 
