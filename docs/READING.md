@@ -12,4 +12,9 @@
 | 03 | `shared/contract.ts:88` | `DuplicateMessageBody`: `messageId`를 `error` 안에 둔 것 | API.md 6절의 본문 모양을 옮긴 것이다(2026-11-28 사람이 정함). 10단계의 서버와 웹이 이 모양에 기댄다 | | |
 | 03 | `scripts/contract-docs.test.ts:1` | 문서의 표를 읽어 `shared`와 맞대는 테스트 | CON-1을 리뷰가 아니라 테스트가 지킨다. 문서만 고치거나 코드만 고치면 실패한다 | | |
 | 03 | `shared/errors.ts:2`~`:20` | `ERROR_CODES`와 `ErrorCode` | 오류 코드가 문자열 유니온이라 새 코드를 더하면 05단계의 상태 표(`Record<ErrorCode, number>`)가 빈칸을 tsc로 잡는다 | | |
+| 04 | `src/components/ui/menu.tsx:33` | 바깥 클릭을 `pointerdown`으로 받고, 닫을 때 연 버튼으로 포커스를 돌려주는 곳(`:35`) | WebKit은 클릭한 버튼에 포커스를 주지 않아 blur에 기대면 메뉴가 닫히지 않는다(DESIGN 7.3절) | | |
+| 04 | `src/components/ui/focus.ts:16` | `returnFocus`: 한 프레임 뒤, 사용자가 옮긴 포커스는 두고, 연 곳이 없으면 `h1`로. `:8`은 클릭한 버튼에 포커스를 주는 처리 | 메뉴, 다이얼로그, 토스트가 함께 쓴다. `:8`을 빼면 WebKit에서 다이얼로그 테스트 4개가 실패한다 | | |
+| 04 | `src/lib/keys.ts:36` | `event.key`가 라틴 문자가 아니면 `event.code`로 읽고, `:46`에서 `repeat`와 AltGr을 거른다 | 한글 자판에서 단축키가 듣고, 누르고 있어도 한 번만 실행된다 | | |
+| 04 | `src/components/ui/dialog.tsx:44` | 누른 곳과 뗀 곳이 모두 배경일 때만 닫는다 | 입력의 글을 끌다 배경에서 놓아도 쓰던 것을 잃지 않는다 | | |
+| 04 | `src/components/shell/app-shell.tsx:70` | 끄는 동안에는 CSS 변수만 바꾸고 놓을 때 state와 저장소를 한 번 바꾼다 | 끄는 동안 앱 전체가 다시 그려지지 않는다 | | |
 | 02 | `playwright.config.ts:26` | 워커가 `TEST_PARALLEL_INDEX`로 자기 서버를 찾는다 | `--workers`로 바꾸면 서버 수와 어긋나는 이유 | | |

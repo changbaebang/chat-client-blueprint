@@ -27,21 +27,21 @@
 
 - **규칙:** `ui`는 다른 하위 폴더를 가져오지 않고, 나머지는 표의 마지막 칸만 가져온다.
 - **이유:** 순환을 막고, 바꿀 때 영향이 미치는 범위를 표로 안다.
-- **예:** 예정.
+- **예:** `src/components/shell/app-shell.tsx:6`~`:8`이 `home`과 `ui`를 가져온다.
 - **확인 방법:** `check:imports`.
 
 #### COMP-2. `ui`의 부품은 props로만 동작한다. state, api, 화면 문구를 모른다 (반드시)
 
 - **규칙:** `ui`는 state와 api를 가져오지 않고, 화면에 보이거나 읽히는 문구를 props로 받는다.
 - **이유:** 어디서나 같은 부품을 쓴다.
-- **예:** 예정.
+- **예:** `src/components/ui/toast.tsx:13`의 `dismissLabel`, `src/components/ui/confirm-dialog.tsx:16`의 문구 props.
 - **확인 방법:** `check:imports`(가져오기). 문구는 리뷰.
 
 #### COMP-3. 파일 이름은 주로 내보내는 것의 kebab-case이고, 이름 있는 내보내기만 쓴다 (기본)
 
 - **규칙:** `default` 내보내기를 쓰지 않는다.
 - **이유:** 찾기 쉽게 한다.
-- **예:** 예정.
+- **예:** `src/components/ui/resize-handle.tsx:16`.
 - **확인 방법:** 리뷰.
 
 #### COMP-4. 훅은 그것을 쓰는 화면의 폴더에 둔다. 두 폴더가 쓰면 lib으로 옮긴다 (기본)
@@ -55,7 +55,7 @@
 
 - **규칙:** `document.querySelector`는 "열린 다이얼로그가 있나" 같은 앱 전체의 질문에만 쓴다. 화면의 요소는 ref로 잡는다.
 - **이유:** 같은 화면이 둘 뜨면 엉뚱한 입력창에 포커스가 간다.
-- **예:** 예정.
+- **예:** `src/components/shell/app-shell.tsx:47`(열린 다이얼로그나 메뉴), `src/components/ui/focus.ts:28`(화면의 `h1`).
 - **확인 방법:** 리뷰.
 
 #### COMP-6. 많이 그려지는 목록 항목만 memo로 감싼다 (기본)
@@ -69,7 +69,7 @@
 
 - **규칙:** 포커스가 `body`로 떨어지지 않게 한다. 그사이 사용자가 옮긴 포커스는 건드리지 않는다(DESIGN 3.5절).
 - **이유:** 포커스가 `body`로 떨어지면 키보드 사용자가 길을 잃는다.
-- **예:** 예정.
+- **예:** `src/components/ui/focus.ts:16`, 쓰는 곳은 `src/components/ui/dialog.tsx:25`, `menu.tsx:35`, `toast.tsx:60`.
 - **확인 방법:** e2e.
 
 #### COMP-8. 글 입력에서 Enter를 처리하는 곳은 모두 조합 중을 거른다 (반드시)

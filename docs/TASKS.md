@@ -35,7 +35,8 @@
 
 | 찾은 단계 | 무엇 | 언제 |
 | --------- | ---- | ---- |
-| 02 | `tsconfig.json` 하나에 DOM과 node 타입이 함께 있어, `src`에서 `process`나 `Buffer`를 써도 tsc가 잡지 않는다 | 03~04단계에서 화면 코드가 생길 때 |
+| 02 | `tsconfig.json` 하나에 DOM과 node 타입이 함께 있어, `src`에서 `process`나 `Buffer`를 써도 tsc가 잡지 않는다. 04단계에서 화면 코드가 생겼고 아직 고치지 않았다 | 04단계를 반영하기 전에 정한다 |
+| 04 | 다이얼로그나 메뉴가 열려 있을 때 `mod+\`를 실행하지 않는 것(DESIGN 3.4절)은 테스트가 없다. 앱 화면에 아직 다이얼로그도 메뉴도 없다 | 앱 화면에 메뉴가 생기는 단계 |
 | 02 | 00단계 문서는 Bun을 winget으로 설치한다고 가정하지만, 이 PC의 Bun은 npm 전역 설치였다. npm 설치는 Node에 기대므로 "Git만 설치된 PC"라는 전제와도 다르다 | 00단계 "막히면"에 더할 것. 블루프린트 문서라 `docs/…` 브랜치에서 따로 고친다 |
 | 03 | `response.failed`의 `error.code`가 `ErrorCode` 전체다. 권장안: 서버가 쓰는 코드를 정해 좁힌다 | 10단계에서 웹이 이 코드로 분기하기 전 |
 | 03 | e2e 서버 로그에 Vite의 `configLoader: 'native'` 경고가 나온다(확장자 없는 import: `vite.config.ts:3`, `server/plugin.ts:2`). 지금은 통과한다 | Vite의 주 버전을 올리기 전 |
