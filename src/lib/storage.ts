@@ -16,3 +16,11 @@ export function writeStored(key: string, value: string): void {
     // The app keeps working without saving.
   }
 }
+
+export function removeStored(key: string): void {
+  try {
+    globalThis.localStorage.removeItem(key)
+  } catch {
+    // Nothing was saved if it cannot be reached.
+  }
+}

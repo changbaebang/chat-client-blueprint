@@ -52,3 +52,11 @@ export function matchesShortcut(event: KeyStroke, shortcut: Shortcut, mac: boole
   if (shortcut.key === '/') return key === '/' || (key === '?' && event.code === 'Slash')
   return key === shortcut.key && event.shiftKey === Boolean(shortcut.shift)
 }
+
+/**
+ * Whether a key press belongs to an input method that is still composing, so that its Enter must not act (COMP-8).
+ * DESIGN 7.3, the Hangul row: Safari sends the keydown after the composition has ended, with key code 229.
+ */
+export function isComposing({ isComposing, keyCode }: { isComposing: boolean; keyCode: number }): boolean {
+  return isComposing || keyCode === 229
+}

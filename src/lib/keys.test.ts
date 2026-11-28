@@ -1,5 +1,13 @@
 import { describe, expect, test } from 'bun:test'
-import { type KeyStroke, matchesShortcut, readKey } from './keys'
+import { isComposing, type KeyStroke, matchesShortcut, readKey } from './keys'
+
+describe('isComposing (DESIGN 7.3, the Hangul row)', () => {
+  test('is true while the input method says so, and for key code 229, which Safari sends afterwards', () => {
+    expect(isComposing({ isComposing: true, keyCode: 13 })).toBe(true)
+    expect(isComposing({ isComposing: false, keyCode: 229 })).toBe(true)
+    expect(isComposing({ isComposing: false, keyCode: 13 })).toBe(false)
+  })
+})
 
 const stroke = (over: Partial<KeyStroke>): KeyStroke => ({
   key: 'b',

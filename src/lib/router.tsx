@@ -18,6 +18,26 @@ export function matchRoute(pathname: string): Route {
   }
 }
 
+// A host no address of the app can name, to tell apart the values that stay in the app from those that leave it.
+const HERE = 'http://app.invalid'
+
+/**
+ * The value when it is an address of this app, with its query and fragment, or null. For an address that came from
+ * outside, such as a query value: what this returns never leads to another site. Never throws (LIB-5).
+ */
+export function localPath(value: string | null): string | null {
+  if (!value?.startsWith('/')) return null
+  let url: URL
+  try {
+    url = new URL(value, HERE)
+  } catch {
+    return null
+  }
+  const path = url.pathname + url.search + url.hash
+  // "//host" names another site to the browser, also when it only appears once the dot segments are resolved.
+  return url.origin === HERE && !path.startsWith('//') ? path : null
+}
+
 const listeners = new Set<() => void>()
 
 function subscribe(listener: () => void): () => void {
@@ -34,6 +54,13 @@ const currentPath = () => window.location.pathname
 export function useRoute(): { path: string; route: Route } {
   const path = useSyncExternalStore(subscribe, currentPath)
   return useMemo(() => ({ path, route: matchRoute(path) }), [path])
+}
+
+const currentSearch = () => window.location.search
+
+/** The query of the address, with its "?", or "" without one. */
+export function useSearch(): string {
+  return useSyncExternalStore(subscribe, currentSearch)
 }
 
 export function navigate(to: string, options: { replace?: boolean } = {}): void {
