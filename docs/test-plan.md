@@ -72,4 +72,4 @@ Bun 1.4.4, Windows 11 Home. 시간은 Playwright의 요약 줄이고, 괄호 안
 | 2 | 04 | 동작 줄이기 | Windows 설정, 접근성, 시각 효과에서 "애니메이션 효과"를 끄고 견본 화면을 본다 | 스피너와 스켈레톤이 멈춘다 | | | |
 | 3 | 04 | 어두운 테마 | Windows 설정의 앱 모드를 어둡게 하고 앱과 견본 화면을 본다 | 모든 글자가 읽힌다 | | | |
 | 4 | 04 | `Ctrl+\`가 브라우저 단축키와 겹치는지 | 실제 Chrome에서 `http://localhost:5173/`을 열고 영문, 한글 입력 상태에서 각각 `Ctrl+\`를 누른다 | 사이드바만 접히고 펴진다 | | | |
-| 5 | 05 | Ctrl+C로 개발 서버 끄기 | PowerShell에서 `bun run dev`를 띄우고 그 창에서 Ctrl+C를 누른다. 묻는 말이 나오면 Y. 다시 `bun run dev`를 띄운다 | `"msg":"server.stopping"` 줄이 한 번 나오고 명령이 끝난다. 두 번째 실행이 5173에서 뜬다 | | | |
+| 5 | 05 | Ctrl+C로 개발 서버 끄기 | PowerShell에서 `bun run dev`를 띄우고 그 창에서 Ctrl+C를 누른다. 묻는 말이 나오면 Y. 다시 `bun run dev`를 띄운다 | `"msg":"server.stopping"` 줄이 한 번 나오고 명령이 끝난다. 두 번째 실행이 5173에서 뜬다 | 해당 없음(터미널) | 2026-11-28 | 통과([출력](evidence/05-ctrl-c.md)) |
