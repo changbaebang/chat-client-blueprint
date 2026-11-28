@@ -74,6 +74,6 @@
 
 - 2026-11-21, CON-1~CON-5, DESIGN 9.3절에서 처음 작성, 4dc1c75, 03단계.
 - 2026-11-21, CON-2, 문장을 "`contract.ts` 한 곳"에서 "`shared`에만"으로 넓힘(DESIGN 9.3절도 함께), 8393b25, 03단계 리뷰에서 오류 본문의 자리와 맞지 않는다는 지적.
-- 2026-11-21, CON-1, 확인 방법을 리뷰에서 자동(`scripts/contract-docs.test.ts`)으로 바꿈. 시험: API.md에만 있는 오류 코드, DESIGN에서만 바꾼 한도, 타입에서 빠진 이벤트를 각각 넣으면 실패한다. CON-3은 `react`를 가져오는 임시 파일이 `CON-3`으로 잡히는 것을 봤다. 03단계 리뷰.
-- 2026-11-28, CON-1~CON-5, 승인(사람이 정함). CON-2의 문장을 "계약 타입과 상수는 `shared`에만 있다"로 확정(오류 본문이 `errors.ts`에 있다). `duplicate_message` 본문의 `messageId`는 `error` 안에 둔다(API.md, DESIGN 4.6절, `contract.ts:88`이 같은 모양). 초안 표를 정리하고 남은 두 항목은 `docs/TASKS.md`의 "나중에 볼 것"으로 옮김. CON-1의 확인 방법에서 HTTP 테스트를 예정으로 고침. 사람의 승인.
-- 2026-11-28, CON-1, 확인 방법의 "DESIGN 4장과 API.md의 표를 맞댄다"를 "DESIGN 4장이 절마다 API.md를 가리키는지 본다"로 바꿈. 계약의 원본을 `docs/API.md` 하나로 줄이기로 함(사람이 정함): 두 벌은 한쪽만 바뀔 수 있다. `docs/api-single-source` 브랜치.
+- 2026-11-21, CON-1, 확인 방법을 리뷰에서 자동(`scripts/contract-docs.test.ts`)으로 바꿈. 시험: API.md에만 있는 오류 코드, DESIGN에서만 바꾼 한도, 타입에서 빠진 이벤트를 각각 넣으면 실패한다. CON-3은 `react`를 가져오는 임시 파일이 `CON-3`으로 잡히는 것을 봤다, 427acef, 03단계 리뷰.
+- 2026-11-28, CON-1~CON-5, 승인(사람이 정함). CON-2의 문장을 "계약 타입과 상수는 `shared`에만 있다"로 확정(오류 본문이 `errors.ts`에 있다). `duplicate_message` 본문의 `messageId`는 `error` 안에 둔다(API.md, DESIGN 4.6절, `contract.ts:88`이 같은 모양). 초안 표를 정리하고 남은 두 항목은 `docs/TASKS.md`의 "나중에 볼 것"으로 옮김. CON-1의 확인 방법에서 HTTP 테스트를 예정으로 고침, b9c843f, 사람의 승인.
+- 2026-11-28, CON-1, 확인 방법의 "DESIGN 4장과 API.md의 표를 맞댄다"를 "DESIGN 4장이 절마다 API.md를 가리키는지 본다"로 바꿈. 계약의 원본을 `docs/API.md` 하나로 줄이기로 함(사람이 정함): 두 벌은 한쪽만 바뀔 수 있다, f752b4d, `docs/api-single-source` 브랜치.
