@@ -175,7 +175,7 @@ describe('stop', () => {
 describe('chatApi', () => {
   // The two hooks of Vite, with the parts of its server the plugin uses.
   for (const hook of ['configureServer', 'configurePreviewServer'] as const) {
-    test(`${hook} mounts the API on the server and stops it when that server closes`, async () => {
+    test(`${hook} mounts the API ahead of Vite's own middlewares and stops it when that server closes`, async () => {
       const root = tempRoot()
       const before = { ...process.env }
       process.env.DATA_DIR = '.e2e-data/plugin'
@@ -187,18 +187,23 @@ describe('chatApi', () => {
         }
       })
       const listeners = process.listenerCount('SIGINT')
-      const handlers: ApiHandler[] = []
       const httpServer = createServer()
-      const server = { config: { root }, middlewares: { use: (handler: ApiHandler) => void handlers.push(handler) }, httpServer }
+      // Vite has already mounted its Host check and CORS when it calls the hook.
+      const vites = { route: '', handle: () => {} }
+      const stack: Array<{ route: string; handle: unknown }> = [vites]
+      const middlewares = { stack, use: (handle: ApiHandler) => void stack.push({ route: '', handle }) }
+      const server = { config: { root }, middlewares, httpServer }
       await (chatApi()[hook] as unknown as (s: typeof server) => unknown)(server)
-      expect(handlers).toHaveLength(1)
+      expect(stack).toHaveLength(2)
+      expect(stack[1]).toBe(vites)
+      const handler = stack[0]?.handle as ApiHandler
       expect(existsSync(join(root, '.e2e-data/plugin'))).toBe(true)
       expect(process.listenerCount('SIGINT')).toBe(listeners + 1)
-      expect((await get(handlers[0] as ApiHandler, '/api/health')).status).toBe(200)
+      expect((await get(handler, '/api/health')).status).toBe(200)
       await new Promise<void>((done) => httpServer.listen(0, '127.0.0.1', done))
       await new Promise((done) => httpServer.close(done))
       expect(process.listenerCount('SIGINT')).toBe(listeners)
-      expect((await get(handlers[0] as ApiHandler, '/api/health')).status).toBe(503)
+      expect((await get(handler, '/api/health')).status).toBe(503)
     })
   }
 })

@@ -18,3 +18,26 @@ test('the health endpoint answers 200 @smoke', async ({ page }) => {
   expect(res.status()).toBe(200)
   expect(await res.json()).toEqual({ status: 'ok' })
 })
+
+// Vite has a Host check and CORS of its own. Through the real server the API has to come before both (ADR-021).
+test('a foreign Host is refused by the API itself, and Vite still guards the web files @smoke', async ({ page }) => {
+  const res = await page.request.get('/api/health', { headers: { Host: 'evil.example' } })
+  expect(res.status()).toBe(403)
+  expect(res.headers()['x-request-id']).toMatch(/^req_/)
+  expect((await res.json()).error.code).toBe('origin_rejected')
+  const web = await page.request.get('/', { headers: { Host: 'evil.example' } })
+  expect(web.status()).toBe(403)
+})
+
+test('no other origin is allowed into the API, one on another local port included @smoke', async ({ page }) => {
+  const origin = 'http://localhost:9999'
+  const preflight = await page.request.fetch('/api/health', {
+    method: 'OPTIONS',
+    headers: { Origin: origin, 'Access-Control-Request-Method': 'GET', 'Access-Control-Request-Headers': 'x-user-id' },
+  })
+  expect(preflight.headers()['access-control-allow-origin']).toBeUndefined()
+  expect(preflight.status()).toBe(404)
+  const read = await page.request.get('/api/health', { headers: { Origin: origin } })
+  expect(read.status()).toBe(200)
+  expect(read.headers()['access-control-allow-origin']).toBeUndefined()
+})
