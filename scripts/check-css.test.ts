@@ -29,6 +29,36 @@ describe('rules that break', () => {
     ).toEqual(['src/styles/ui.css:2 STYLE-4', 'src/styles/ui.css:3 STYLE-4', 'src/styles/ui.css:4 STYLE-4', 'src/styles/ui.css:5 STYLE-4'])
   })
 
+  // The allowed files sit in the same test so that a pattern that is too wide fails it as well.
+  test('STYLE-4: color names outside tokens.css, but not the same letters inside other words', () => {
+    expect(
+      found({
+        'ui.css': [
+          '.a {',
+          '  color: white;',
+          '  background: Black;',
+          '  border: 1px solid red;',
+          '  --local: rebeccapurple;',
+          '  box-shadow: 0 0 4px gray;',
+          '  fill: color-mix(in srgb, navy 50%, var(--bg));',
+          '  outline-color: var(--ring, teal);',
+          '  mask-image: linear-gradient(black, transparent);',
+          '}',
+          '',
+        ].join('\n'),
+        'shell.css': [
+          '.b { color: transparent; border-color: currentColor; background: var(--white); outline-color: var(--red-500); }',
+          '.c { transition: background-color 0.2s; white-space: nowrap; color: inherit; }',
+          '.d { grid-area: tan; font-family: Linen, sans-serif; animation-name: none; }',
+          '.e { content: "red"; background-image: url(white.png); }',
+          '.badge--red:hover { color: var(--text); }',
+          '',
+        ].join('\n'),
+        'tokens.css': ':root { --text: black; --bg: white; }\n',
+      }),
+    ).toEqual([2, 3, 4, 5, 6, 7, 8, 9].map((line) => `src/styles/ui.css:${line} STYLE-4`))
+  })
+
   test('STYLE-6: themes outside tokens.css', () => {
     expect(
       found({

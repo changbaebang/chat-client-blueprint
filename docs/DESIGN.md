@@ -1173,7 +1173,7 @@ server  와  src 는 서로 가져오지 않는다(EDGE-1)
 | STYLE-1 | 기본 | 화면 영역마다 CSS 파일 하나(`tokens`, `base`, `ui`, `shell`, `chat`, `user`) | 리뷰 |
 | STYLE-2 | 기본 | class 이름은 `block`, `block__element`, `block--modifier` | 리뷰 |
 | STYLE-3 | 기본 | 상태와 옵션은 `data-*` 속성, 블록의 종류는 `--modifier` | 리뷰 |
-| STYLE-4 | 반드시 | 색은 토큰으로 쓴다. `tokens.css` 밖에 색 리터럴이 없다 | `check:css` |
+| STYLE-4 | 반드시 | 색은 토큰으로 쓴다. `tokens.css` 밖에 색 리터럴이 없다. `white`, `black` 같은 색 이름도 색 리터럴이다(사람이 정함, 2026-11-28). `transparent`와 `currentColor`는 아니다(해석) | `check:css`. 색 이름은 색을 받는 속성과 사용자 정의 속성의 값에서 본다 |
 | STYLE-5 | 기본 | 전환 시간은 `--duration-*` 토큰, 반복 애니메이션의 주기만 숫자 | 리뷰 |
 | STYLE-6 | 반드시 | 테마(밝음, 어두움)는 `tokens.css`만 안다 | `check:css` |
 | STYLE-7 | 반드시 | 글자 대비 4.5:1, 글자 아닌 것 3:1. 두 테마 모두 | e2e가 화면에서 재는 대비 검사 |
