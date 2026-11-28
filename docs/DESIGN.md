@@ -483,6 +483,7 @@ CREATE INDEX chats_pinned ON chats(user_id, pinned_at DESC)           WHERE pinn
 | `ownerId`가 RDB와 다르다 | 둘을 비교한다 | 고치지 않는다. 오류로 보고하고 그 채팅의 읽기를 500으로 막는다. 원인을 사람이 본다 |
 | 요약이 다르다 | `message_count`가 문서 길이와 다르거나, `updated_at`이 마지막 메시지 시각과 다르다 | RDB 요약을 다시 쓴다 |
 | 남은 임시 파일 `*.tmp` | 폴더를 본다 | 지운다 |
+| 깨진 문서(JSON이 아니거나 모양이 틀림) | 읽을 때의 검사(DOC-6) | 고치지도 지우지도 않는다. RDB 행이 없어도 같다. 오류로 보고한다 |
 
 **DB 파일이 없는데 문서가 있으면 맞추지 않는다(ADR-023).** `app.db`가 없고 문서 폴더에 `*.json`이 있으면 DB를 만들지 않고 멈춘다. 서버는 뜨지 않고, `data:check`는 `--fix`여도 거절한다. 빈 DB를 새로 만들면 모든 문서가 고아가 되어 지워지기 때문이다.
 
@@ -731,6 +732,7 @@ chat-client-blueprint/       설계, 단계 프롬프트, 앱이 한 저장소�
 │  ├─ plugin.ts              Vite 플러그인. 저장소를 열고, 복구하고, 처리기를 달고, 닫힐 때 정리한다
 │  ├─ app.ts                 createApi(deps): /api만 맡고 나머지는 next()로 넘기는 처리기
 │  ├─ config.ts              환경 변수 읽기
+│  ├─ stores.ts              데이터 폴더의 두 저장소를 함께 연다. test-stores.ts는 테스트만 쓴다
 │  ├─ http/                  ★ HTTP
 │  │  ├─ router.ts           메서드와 경로 틀 맞추기
 │  │  ├─ body.ts, validate.ts, sse.ts, errors.ts
@@ -746,7 +748,7 @@ chat-client-blueprint/       설계, 단계 프롬프트, 앱이 한 저장소�
 │  │  └─ mappers.ts          저장 모양을 계약 모양으로
 │  ├─ store/                 ★ STORE, RDB, DOC
 │  │  ├─ rdb/                database.ts, migrations.ts, users.ts, chats.ts, errors.ts, test-support.ts
-│  │  └─ docs/               chat-documents.ts, document-schema.ts, atomic-write.ts
+│  │  └─ docs/               chat-documents.ts, document-schema.ts, atomic-write.ts, errors.ts, test-support.ts, fixtures/
 │  ├─ reply/                 ★ REPLY. mock-provider.ts, mock-answers.ts, directives.ts
 │  └─ lib/                   ★ SLIB. log.ts, clock.ts, ids.ts, mutex.ts, retry.ts, random.ts
 └─ src/                      웹
@@ -1270,7 +1272,8 @@ server  와  src 는 서로 가져오지 않는다(EDGE-1)
 | `http.request` | `reqId`, `method`, `route`(경로 틀, 예: `/api/chats/:id`), `status`, `ms`, `userId` | 느린 요청과 오류 비율 |
 | `response.finished` | `reqId`, `chatId`, `responseId`, `endedBy`, `firstTokenMs`, `durationMs`, `chunks`, `chars` | 첫 글자까지의 시간, 중단 비율. 글 자체는 남기지 않는다 |
 | `store.retry` | `op`, `code`, `attempt` | Windows의 파일 잠금이 얼마나 자주 나는지 |
-| `recovery.fixed` | `kind`, `chatId` | 두 저장소가 얼마나 자주 어긋나는지 |
+| `recovery.fixed` | `kind`, `chatId`, 임시 파일이면 `file` | 두 저장소가 얼마나 자주 어긋나는지 |
+| `recovery.unfixed`(level `error`) | `kind`, `chatId` | 사람이 원인을 봐야 하는 어긋남(`ownerId`가 다름, 깨진 문서) |
 | `server.started`, `server.stopping` | 데이터 폴더, 런타임과 SQLite 버전, 진행 중 답변 수 | |
 | `error` | `reqId`, `name`, `message`, `stack` | 요청 본문은 남기지 않는다(HTTP-6) |
 

@@ -46,13 +46,17 @@
 | 04 | claude.ai와의 화면 비교(UX-2). 04단계는 생략했다(사람이 정함, 2026-11-28) | 이후 화면 단계에서 할지는 정하지 않음. 09단계를 시작할 때 정한다(권장) |
 | 04 | 토스트가 둘 이상이면 짧은 토스트의 닫기 버튼이 오른쪽 끝에 붙지 않는다(`src/styles/ui.css`의 `.toast`) | 15단계(사람이 정함) |
 | 04 | 홈 인사말은 지금 "Good morning" 고정이다(`src/components/home/home-screen.tsx:7`). 시간대별로 할지는 정하지 않았다 | 08단계에서 이름을 붙일 때 정한다 |
-| 05 | `server.started` 로그의 SQLite 버전(DESIGN 12장)과 `/api/ready`의 `SELECT 1`(API.md 8장)은 아직 없다. RDB를 서버에 붙이지 않았다. DB를 열고 닫는 것(DESIGN 6.4절)도 같다 | 저장소를 서버에 붙이는 단계. 06단계는 단계 문서의 범위대로 저장소만 만든다(사람이 정함, 2026-11-28) |
 | 05 | 형식이 틀린 경로의 id를 404로 답하는 코드는 아직 없다(ADR-020). `validate.ts`의 `isId`만 있다 | 09단계 |
 | 05 | 종료할 때 답변을 멈추고 기다리는 것과 `server.stopping` 로그의 진행 중 답변 수(DESIGN 6.4절, 12장)는 아직 없다 | 10단계 |
-| 06 | `ChatRepo.allIds()`는 id만 준다. DESIGN 5.5절의 복구는 채팅마다 소유자와 요약(`message_count`, `updated_at`)도 비교한다. 포트에 읽는 메서드가 더 필요하다 | 07단계 |
+| 07 | `ownerId`가 다른 채팅의 읽기를 500으로 막는 것(DESIGN 5.5절)은 아직 없다. 메시지를 읽는 경로가 없다 | 메시지 API를 만드는 단계 |
+| 07 | 복구는 요약의 `updated_at`을 마지막 메시지의 `createdAt`과 맞춘다. 답변을 시작하고 끝낼 때 요약을 쓰는 코드가 같은 값을 써야 한다. 다르면 시작할 때마다 고치고 e2e의 `data:check`가 실패한다 | 10단계 |
+| 07 | 복구는 자동 제목을 만들지 않는다. 보내기 시작에서 요약 쓰기가 실패한 채 프로세스가 죽으면 제목이 `null`로 남는다 | 10단계 |
+| 07 | 개발 서버가 설정 파일 변경으로 다시 뜰 때, 새 서버의 복구가 옛 서버의 진행 중 답변을 닫을 수 있다. 다시 뜨는 순서는 확인하지 않았다 | 10단계 |
 
 처리한 것:
 
+- 05, `server.started`의 SQLite 버전, `/api/ready`의 `SELECT 1`, 서버가 DB를 열고 닫는 것: `stage/07-document-store` 브랜치.
+- 06, 복구가 읽을 포트 메서드: `ChatRepo.find`를 더함. `stage/07-document-store` 브랜치.
 - 05, `prompts/05-server-foundation.md`에 Vite의 검사 순서와 Ctrl+C 확인이 없던 것: `docs/step-05-notes` 브랜치(2026-11-28, 사람이 정함). main 해시 6ba901e, 합류 전 실행(6ba901e, Bun 1.4.4): `check` 293 pass 0 fail, `test:e2e` 43 passed 1 skipped(24.4초), `test:e2e:build` 5 passed(9.3초).
 - 05, shared 정책 CON-1의 확인 방법이 이미 만든 테스트를 "예정"이라고 하던 것: `stage/05-server-foundation` 브랜치(2026-11-28, 사람이 정함).
 - 02, `src`에서 `process`나 `Buffer`를 써도 tsc가 잡지 않던 것: `tsconfig.web.json`을 더해 웹 코드를 node 타입 없이 다시 본다. `stage/04-ui-foundation` 브랜치(2026-11-28, 사람이 정함).

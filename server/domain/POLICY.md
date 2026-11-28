@@ -59,7 +59,7 @@
 
 - **규칙:** domain에서 `Date.now`, `Math.random`을 직접 부르지 않는다.
 - **이유:** 테스트가 시간을 고정하고 순서를 재현한다.
-- **예:** `server/domain/ports.ts:4`의 `Clock`, `:12`의 `Ids`. domain의 함수는 아직 없다.
+- **예:** `server/domain/ports.ts:5`의 `Clock`, `:13`의 `Ids`. domain의 함수는 아직 없다.
 - **확인 방법:** 리뷰(`Date.now`, `Math.random` 검색).
 
 #### DOM-6. 답변 잠금은 `finally`에서 푼다 (반드시)

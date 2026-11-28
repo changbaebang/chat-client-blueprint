@@ -73,7 +73,7 @@
 
 - **규칙:** 검사의 조건은 [API.md 1장](../../docs/API.md#1-공통-규칙)의 "출처 검사"다. 개발 서버와 preview 서버에서도 이 검사가 Vite의 검사보다 먼저다: 처리기를 Vite의 미들웨어 맨 앞에 둔다(ADR-021). 사람이 정함, 2026-11-28.
 - **이유:** DNS 재바인딩과 다른 사이트의 요청을 막는다.
-- **예:** `server/app.ts:39`, `server/http/guards.ts:37`, `server/plugin.ts:107`.
+- **예:** `server/app.ts:39`, `server/http/guards.ts:37`, `server/plugin.ts:127`.
 - **확인 방법:** HTTP 테스트(`server/http/guards.test.ts`). 실제 개발 서버와 preview 서버는 스모크 e2e(`src/app.e2e.ts`).
 
 #### HTTP-8. 응답 본문은 domain이 돌려준 계약 값이다 (기본)

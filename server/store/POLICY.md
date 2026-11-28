@@ -45,14 +45,14 @@
 
 - **규칙:** domain에서는 `ports.ts`만 가져온다. 저장 모양의 타입(`ChatDocument` 등)은 `ports.ts`가 갖고 저장소가 가져다 쓴다. domain이 저장소를 가져올 수 없기 때문이다(DOM-1). 사람이 정함, 2026-11-28.
 - **이유:** 두 저장소를 묶는 일은 domain만 한다(DOM-2).
-- **예:** `server/store/rdb/chats.ts:4`는 domain에서 `ports.ts`만 가져온다.
+- **예:** `server/store/rdb/chats.ts:4`와 `server/store/docs/chat-documents.ts`는 domain에서 `ports.ts`만 가져온다.
 - **확인 방법:** `check:imports`.
 
 #### STORE-3. 저장소의 오류는 이름 있는 오류로 바꿔 던진다 (반드시)
 
 - **규칙:** 이름은 [DESIGN 9.6절](../../docs/DESIGN.md#96-serverstore)의 목록이다. domain은 저장소를 가져올 수 없으므로(DOM-1) 오류의 `name`으로 가른다.
 - **이유:** domain이 SQLite와 파일 시스템의 오류 코드를 모르게 한다.
-- **예:** `server/store/rdb/errors.ts:5`, `server/store/rdb/users.ts:25`, `server/store/rdb/chats.ts:101`.
+- **예:** `server/store/rdb/errors.ts:5`, `server/store/rdb/users.ts:25`, `server/store/rdb/chats.ts:106`, `server/store/docs/errors.ts:5`.
 - **확인 방법:** 모듈 테스트.
 
 #### RDB-1. 스키마는 `migrations.ts`의 순서 있는 목록이고 `user_version`으로 적용한다 (반드시)
@@ -80,7 +80,7 @@
 
 - **규칙:** 읽고 나서 쓰는 연산(고정 수 세기)은 `BEGIN IMMEDIATE`다.
 - **이유:** 동시에 고정해 [DESIGN 3.6절](../../docs/DESIGN.md#36-한도)의 `PIN_MAX`를 넘지 않게 한다.
-- **예:** `server/store/rdb/chats.ts:105`, `server/store/rdb/database.ts:37`.
+- **예:** `server/store/rdb/chats.ts:110`, `server/store/rdb/database.ts:37`.
 - **확인 방법:** 모듈 테스트.
 
 #### RDB-5. 외래 키를 켜고, 연쇄 삭제는 스키마가 맡는다 (반드시)
@@ -94,49 +94,49 @@
 
 - **규칙:** 문자열로 바꾸는 일은 domain의 `mappers.ts`가 한다.
 - **이유:** 정렬과 비교가 정수로 된다.
-- **예:** `server/domain/ports.ts:34`의 `UserRecord`.
+- **예:** `server/domain/ports.ts:35`의 `UserRecord`.
 - **확인 방법:** 리뷰.
 
 #### DOC-1. 문서 하나는 채팅 하나이고, 파일 이름은 형식을 검사한 `chatId`다 (반드시)
 
 - **규칙:** 형식이 틀린 id는 파일 시스템에 닿기 전에 거절한다.
 - **이유:** 경로를 입력으로 만들지 않는다.
-- **예:** 아직 없다.
+- **예:** `server/store/docs/chat-documents.ts:14`의 형식과 `:33`의 `pathOf`.
 - **확인 방법:** 모듈 테스트: 형식이 틀린 id로 부르면 파일 시스템 호출이 없다.
 
 #### DOC-2. 쓰기는 임시 파일, `sync`, 이름 바꾸기다 (반드시)
 
 - **규칙:** 임시 파일은 같은 폴더에 둔다. 이름 바꾸기가 `EPERM`, `EACCES`, `EBUSY`면 [DESIGN 5.7절](../../docs/DESIGN.md#57-windows와-파일-저장)의 간격으로 다시 하고, 끝내 실패하면 임시 파일을 지우고 던진다.
 - **이유:** 2026-11-18에 잰 결과, Windows에서 열린 파일 위로 이름 바꾸기가 `EPERM`이다.
-- **예:** 아직 없다.
+- **예:** `server/store/docs/atomic-write.ts:21`.
 - **확인 방법:** 모듈 테스트: 이름 바꾸기를 대신하는 함수가 두 번 `EPERM`을 내고 세 번째에 성공한다. Windows에서는 대상 파일을 열어 둔 채 쓰는 테스트도 돈다.
 
 #### DOC-3. 같은 문서의 읽기와 쓰기는 문서 잠금을 거친다 (반드시)
 
 - **규칙:** 잠금은 문서마다 하나다. 잠금을 쥔 채 다른 문서의 잠금을 잡지 않는다.
 - **이유:** 겹친 쓰기 하나를 잃지 않고, 이 프로세스의 읽기가 이름 바꾸기를 막지 않는다.
-- **예:** 아직 없다.
+- **예:** `server/store/docs/chat-documents.ts:92`.
 - **확인 방법:** 모듈 테스트: 같은 문서에 붙이기 100번을 동시에 하면 100개가 모두 남는다.
 
 #### DOC-4. 문서는 `schemaVersion`을 갖고, 읽을 때 옛 버전을 올린다 (반드시)
 
 - **규칙:** 다음 쓰기에서 새 버전으로 저장한다. 올리는 함수는 버전마다 하나다.
 - **이유:** 마이그레이션 없이 모양을 바꾸는 것이 문서 저장소를 고른 이유다.
-- **예:** 아직 없다.
+- **예:** `server/store/docs/document-schema.ts:13`의 `UPGRADES`와 `:26`의 `parseDocument`. 옛 문서의 고정 파일은 `server/store/docs/fixtures/chat-v0.json`이다.
 - **확인 방법:** 모듈 테스트: 고정해 둔 옛 문서 파일을 읽는다.
 
 #### DOC-5. 쓰기는 읽은 `version`을 조건으로 한다 (기본)
 
 - **규칙:** 다르면 `ConflictError`다.
 - **이유:** 여러 쓰는 쪽이 생겨도 같은 모양으로 막는다(5.7절).
-- **예:** 아직 없다.
+- **예:** `server/store/docs/chat-documents.ts:95`, `:122`.
 - **확인 방법:** 모듈 테스트.
 
 #### DOC-6. 읽은 문서는 `document-schema.ts`의 검사 함수로 확인한다 (기본)
 
 - **규칙:** 깨진 문서는 `CorruptDocument`로 던지고 지우지 않는다. 복구도 지우지 않는다.
 - **이유:** 깨진 파일을 조용히 지우면 원인을 잃는다.
-- **예:** 아직 없다.
+- **예:** `server/store/docs/document-schema.ts:45`. 복구가 지우지 않는 것은 `server/domain/recovery.ts:12`.
 - **확인 방법:** 모듈 테스트.
 
 ## 예외
@@ -153,3 +153,4 @@
 - 2026-11-28, STORE-1~STORE-3, RDB-1~RDB-6, 예의 코드 위치를 채움, 9509c44, 06단계.
 - 2026-11-28, DOC-1~DOC-6, DESIGN 9.6절에서 처음 작성, d667aea, 07단계.
 - 2026-11-28, STORE-2, 저장 모양의 타입은 `ports.ts`가 갖는다는 문장을 더함(사람이 정함), d667aea, 07단계 지시가 DOM-1과 부딪히는 것을 물음.
+- 2026-11-28, STORE-2, STORE-3, DOC-1~DOC-6, 예의 코드 위치를 채움, 이 줄을 담은 커밋, 07단계.

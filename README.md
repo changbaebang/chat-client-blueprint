@@ -17,7 +17,7 @@ AI 답변을 스트리밍으로 받는 채팅 앱(웹과 API 서버)의 설계 �
 
 ## 앱
 
-만드는 중이다. 지금은 화면의 틀, API의 기초(`/api/health`, `/api/ready`), 사용자와 채팅 목록의 SQLite 저장소까지 있다. 저장소를 쓰는 API와 화면은 아직 없다. 단계마다의 상태는 [docs/TASKS.md](docs/TASKS.md)에 있다. 소개는 17단계에서 채운다.
+만드는 중이다. 지금은 화면의 틀, API의 기초(`/api/health`, `/api/ready`), 두 저장소(사용자와 채팅 목록의 SQLite, 채팅마다 JSON 문서 하나)까지 있다. 서버는 시작할 때 저장소를 열고 서로 맞춘다. 저장소를 쓰는 API와 화면은 아직 없다. 단계마다의 상태는 [docs/TASKS.md](docs/TASKS.md)에 있다. 소개는 17단계에서 채운다.
 
 ### 실행
 
@@ -51,6 +51,17 @@ curl.exe -i http://localhost:5173/api/health
 
 로그는 표준 출력에 JSON 한 줄씩 나온다([DESIGN 12장](docs/DESIGN.md#12-운영과-관측)).
 
+### 데이터
+
+데이터 폴더에는 `app.db`(사용자, 채팅 목록)와 `chats/`(채팅마다 문서 하나)가 있다. 서버는 시작할 때 둘을 맞추고(`recovery.fixed` 로그), 사람이 봐야 하는 것은 `recovery.unfixed`로 남긴다. `app.db`가 없는데 문서가 있으면 아무것도 바꾸지 않고 뜨지 않는다. DB를 되살리거나 데이터를 지운다.
+
+두 저장소가 맞는지는 따로 볼 수 있다. `--fix`는 서버를 끈 뒤에 돌린다.
+
+```powershell
+bun run data:check
+bun run data:check --fix
+```
+
 ### 데이터 지우기
 
 서버를 끈 뒤에 돌린다. 첫 명령은 지울 폴더만 보이고, 둘째가 지운다. 프로젝트 폴더를 담는 경로는 지우지 않는다.
@@ -59,8 +70,6 @@ curl.exe -i http://localhost:5173/api/health
 bun run data:reset
 bun run data:reset --yes
 ```
-
-서버는 아직 데이터베이스를 열지 않는다. 저장소는 코드와 테스트까지 있다(06단계).
 
 ### 명령
 
@@ -82,6 +91,7 @@ bun run data:reset --yes
 | `test:e2e:build` | 빌드하고 빌드한 앱에서 스모크 |
 | `test:report` | 브라우저 테스트의 보고서 열기 |
 | `data:reset` | 데이터 폴더(`DATA_DIR`) 지우기. `--yes`가 없으면 지울 경로만 보인다 |
-| `data:seed`, `data:check` | 데모 데이터, 두 저장소의 어긋남 검사. 스크립트가 아직 없다(예정) |
+| `data:check` | 두 저장소의 어긋남 검사. 어긋남이 있으면 종료 코드 1. `--fix`면 고친다. `--data-dir <폴더>`로 다른 폴더를 본다 |
+| `data:seed` | 데모 데이터. 스크립트가 아직 없다(예정) |
 | `clean` | 빌드 산출물, 테스트 결과, e2e 데이터 지우기 |
 | `check` | `typecheck`, `check:imports`, `check:css`, `test`를 차례로 |
