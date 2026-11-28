@@ -1,0 +1,91 @@
+/* Layout of the sample page only. Colors come from the tokens. */
+
+.sample-page {
+  display: flex;
+  max-width: var(--content-max);
+  flex-direction: column;
+  gap: var(--space-6);
+  margin: 0 auto;
+  padding: var(--space-6) var(--space-5);
+}
+
+.sample {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid var(--divider);
+  border-radius: var(--radius-2);
+  background: var(--bg);
+}
+
+.sample__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+/* Room below, so open menus and tooltips stay inside a capture. */
+.sample__row--tall {
+  min-height: calc(var(--space-7) * 4);
+  align-items: flex-start;
+}
+
+.sample__narrow {
+  display: flex;
+  width: 260px;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border-radius: var(--radius-1);
+  background: var(--bg-sidebar);
+}
+
+.sample__field {
+  width: 220px;
+}
+
+.sample__resize {
+  display: flex;
+  min-height: calc(var(--space-7) * 2);
+}
+
+.sample__panel {
+  width: var(--panel-width);
+  padding: var(--space-3);
+  border-radius: var(--radius-1);
+  background: var(--bg-sidebar);
+}
+
+.sample__scale {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  font-size: var(--font-size-1);
+}
+
+.sample__bar {
+  height: var(--space-3);
+  background: var(--accent);
+}
+
+.sample__box {
+  width: var(--space-7);
+  height: var(--space-7);
+  border: 1px solid var(--border);
+}
+
+.sample__muted {
+  color: var(--text-muted);
+  font-size: var(--font-size-2);
+}
+
+.sample__danger {
+  color: var(--danger-text);
+  font-size: var(--font-size-2);
+}
+
+.sample__error {
+  min-height: 200px;
+}
