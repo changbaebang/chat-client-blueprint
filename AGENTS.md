@@ -84,10 +84,10 @@
 | `server/reply` | `server/reply/POLICY.md` | 없음 |
 | `server/lib` | `server/lib/POLICY.md` | 없음 |
 | `src/api` | `src/api/POLICY.md` | 없음 |
-| `src/lib` | `src/lib/POLICY.md` | 없음 |
+| `src/lib` | `src/lib/POLICY.md` | 작성 중 |
 | `src/state` | `src/state/POLICY.md` | 없음 |
-| `src/components` | `src/components/POLICY.md` | 없음 |
-| `src/styles` | `src/styles/POLICY.md` | 없음 |
+| `src/components` | `src/components/POLICY.md` | 작성 중 |
+| `src/styles` | `src/styles/POLICY.md` | 작성 중 |
 
 상태는 없음, 작성 중, 승인이다. 정책을 만든 단계가 "작성 중"으로 바꾸고, 사람이 승인하면 "승인"으로 바꾼다.
 
