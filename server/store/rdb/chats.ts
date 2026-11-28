@@ -55,6 +55,11 @@ export const CHAT_SQL = {
               message_count AS messageCount, pinned_at AS pinnedAt`,
   delete: 'DELETE FROM chats WHERE id = ? AND user_id = ?',
   allIds: 'SELECT id FROM chats ORDER BY id',
+  find: `
+    SELECT id, user_id AS userId, title, created_at AS createdAt, updated_at AS updatedAt,
+           message_count AS messageCount, pinned_at AS pinnedAt
+    FROM chats
+    WHERE id = ?`,
 } as const
 
 export function createChatRepo(database: Database): ChatRepo {
@@ -113,6 +118,9 @@ export function createChatRepo(database: Database): ChatRepo {
     },
     async allIds() {
       return statements.allIds.all().map((row) => row.id as string)
+    },
+    async find(chatId) {
+      return chatOrNull(statements.find.get(chatId))
     },
   }
 }

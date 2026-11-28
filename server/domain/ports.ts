@@ -1,5 +1,6 @@
 // What domain and http need from outside, as types (DESIGN 9.2). plugin.ts and the tests assemble the real ones,
-// and the type check shows that server/lib and server/store fit them. The document store port comes in step 07.
+// and the type check shows that server/lib and server/store fit them.
+import type { MessageStatus } from '../../shared/contract'
 
 export type Clock = {
   /** Epoch milliseconds. */
@@ -26,10 +27,10 @@ export type Log = {
 // (DESIGN 5.8). Times are epoch milliseconds (RDB-6); domain turns them into the contract's strings (DOM-7).
 
 /**
- * The names of the errors the relational store throws (STORE-3). domain may not import the store (DOM-1),
+ * The names of the errors the two stores throw (STORE-3). domain may not import the store (DOM-1),
  * so it tells them apart by Error.name.
  */
-export type StoreErrorName = 'UniqueViolation' | 'TooManyPins'
+export type StoreErrorName = 'UniqueViolation' | 'TooManyPins' | 'ConflictError' | 'ChatTooLong' | 'CorruptDocument'
 
 export type UserRecord = { id: string; displayName: string; createdAt: number }
 
@@ -91,4 +92,70 @@ export type ChatRepo = {
   delete(userId: string, chatId: string): Promise<boolean>
   /** Every chat of every user, for the recovery (DESIGN 5.5). */
   allIds(): Promise<string[]>
+  /** The chat whoever owns it, for the recovery. Never answers a request: that goes through get (DOM-3). */
+  find(chatId: string): Promise<ChatRecord | null>
+}
+
+// ---------- the document store (DESIGN 5.1 and 5.3: the content of the chats) ----------
+// The types of the stored shape are here and the store takes them from here, because domain may not import it (DOM-1).
+// Times are ISO strings, as in the files.
+
+/** Why an answer ended. */
+export type ReplyEnd = 'completed' | 'cancelled' | 'client_closed' | 'chat_deleted' | 'shutdown' | 'timeout' | 'failed'
+
+/** The record of how an answer was made. Each generator may keep other things here. The API never sends it. */
+export type ReplyRecord = { endedBy?: ReplyEnd; [field: string]: unknown }
+
+export type StoredUserMessage = {
+  id: string
+  role: 'user'
+  content: string
+  status: 'completed'
+  createdAt: string
+  clientMessageId: string
+}
+
+export type StoredAnswer = {
+  id: string
+  role: 'assistant'
+  content: string
+  status: MessageStatus
+  createdAt: string
+  responseId: string
+  reply?: ReplyRecord
+}
+
+export type StoredMessage = StoredUserMessage | StoredAnswer
+
+/** One chat, one document. */
+export type ChatDocument = {
+  schemaVersion: 1
+  chatId: string
+  /** A copy of the row's user, to check ownership once more and to find orphans. */
+  ownerId: string
+  /** One more with every write: the condition of the next write (DOC-5). */
+  version: number
+  /** Room for a chat under another chat. Always null. */
+  parentId: null
+  createdAt: string
+  updatedAt: string
+  messages: StoredMessage[]
+}
+
+/**
+ * The documents. A write names the version it read, 0 for a document that does not exist yet, and throws
+ * ConflictError when it is another one. A broken document throws CorruptDocument and is never removed by itself.
+ */
+export type ChatDocs = {
+  read(chatId: string): Promise<ChatDocument | null>
+  /** Creates the document if needed. Throws ChatTooLong beyond LIMITS.CHAT_MESSAGES_MAX messages. */
+  append(chatId: string, ownerId: string, messages: StoredMessage[], expectedVersion: number): Promise<ChatDocument>
+  /** Writes what mutate returns. The store sets version and updatedAt. */
+  update(chatId: string, expectedVersion: number, mutate: (document: ChatDocument) => ChatDocument): Promise<ChatDocument>
+  /** False when there was no document. */
+  remove(chatId: string): Promise<boolean>
+  allIds(): Promise<string[]>
+  /** The temporary files of writes that never finished, by file name. */
+  tempFiles(): Promise<string[]>
+  removeTempFile(name: string): Promise<void>
 }
