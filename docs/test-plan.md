@@ -85,6 +85,7 @@
 | 2026-11-28 | `bun run test:smoke`(teardown 포함) | Chromium, 개발 서버 | 4 | 5 | 0 | 1 | 13.3초(명령 전체 14.6초) | 논리 코어 12, 16 GB | c139e23 |
 | 2026-11-28 | `bun run test:e2e:build`(teardown 포함) | Chromium, preview | 4 | 6 | 0 | 0 | 10.8초(빌드 포함 14.2초) | 논리 코어 12, 16 GB | c139e23 |
 | 2026-11-28 | `bun run test:e2e:all src/components/user src/components/shell src/app.e2e.ts src/components/ui/menu.e2e.ts` | Chromium, Firefox, WebKit, 개발 서버 | 4 | 168 | 0 | 3 | 3.0분(명령 전체 178.6초) | 논리 코어 12, 16 GB | c139e23 |
+| 2026-11-28 | `SCREENS_STAGE=08 bun run test:screens`(teardown 포함) | Chromium, 개발 서버 | 4 | 6 | 0 | 0 | 42.5초 | 논리 코어 12, 16 GB | 8a7bd11(`@screens`에 상태를 더한 작업 트리) |
 
 Bun 1.4.4, Windows 11 Home. 시간은 Playwright의 요약 줄이고, 괄호 안은 명령 전체의 벽시계 시간이다.
 
