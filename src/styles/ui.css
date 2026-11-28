@@ -133,6 +133,11 @@
   left: auto;
 }
 
+.menu__list[data-side='top'] {
+  top: auto;
+  bottom: calc(100% + var(--space-1));
+}
+
 .menu__item {
   padding: var(--space-2) var(--space-3);
   border: 0;

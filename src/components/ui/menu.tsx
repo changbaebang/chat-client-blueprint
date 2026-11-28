@@ -11,9 +11,11 @@ type MenuProps = {
   items: MenuItem[]
   /** Which edge of the button the list lines up with. */
   align?: 'start' | 'end'
+  /** Whether the list opens below the button or above it. */
+  side?: 'bottom' | 'top'
 }
 
-export function Menu({ label, icon, items, align = 'start' }: MenuProps) {
+export function Menu({ label, icon, items, align = 'start', side = 'bottom' }: MenuProps) {
   const [open, setOpen] = useState(false)
   const rootRef = useRef<HTMLDivElement>(null)
   const triggerRef = useRef<HTMLButtonElement>(null)
@@ -82,7 +84,7 @@ export function Menu({ label, icon, items, align = 'start' }: MenuProps) {
         {icon}
       </IconButton>
       {open && (
-        <div ref={listRef} id={listId} className="menu__list" role="menu" aria-label={label} data-align={align}>
+        <div ref={listRef} id={listId} className="menu__list" role="menu" aria-label={label} data-align={align} data-side={side}>
           {items.map((item) => (
             <button
               key={item.id}
