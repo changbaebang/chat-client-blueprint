@@ -291,6 +291,23 @@ describe('the paths that need a user (HTTP-3)', () => {
   })
 })
 
+describe('the operations endpoints (docs/API.md section 8)', () => {
+  test('answer without asking the database who is calling, even with an X-User-Id', async () => {
+    const gone = async (): Promise<never> => {
+      throw new Error('the database does not answer')
+    }
+    const users = { create: gone, get: gone, list: gone, delete: gone }
+    const api = await start({ deps: { users, ready: async () => false } })
+    const status = async (path: string) => [path, (await get(api, path, { 'X-User-Id': UNKNOWN })).status]
+    expect(await Promise.all(['/api/health', '/api/ready', '/api/users/me'].map(status))).toEqual([
+      ['/api/health', 200],
+      ['/api/ready', 503],
+      // A path that needs a user does ask, and fails.
+      ['/api/users/me', 500],
+    ])
+  })
+})
+
 describe('the log', () => {
   test('never has the body that was sent (HTTP-6)', async () => {
     const api = await start()

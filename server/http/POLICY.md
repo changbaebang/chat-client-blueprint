@@ -45,7 +45,7 @@
 
 - **규칙:** `/api/users/me`와 `/api/chats` 아래 전체가 해당한다. 라우트는 사용자 id만 domain에 넘긴다.
 - **이유:** 경로를 더할 때 사용자 검사를 빠뜨리지 않게 한다.
-- **예:** `server/http/guards.ts:72`의 `identifyUser`와 `:79`의 `needsUser`, `server/app.ts:50`. 라우트는 `server/http/routes/users.ts:31`.
+- **예:** `server/http/guards.ts:72`의 `identifyUser`와 `:79`의 `needsUser`, `server/app.ts:49`. 라우트는 `server/http/routes/users.ts:31`.
 - **확인 방법:** HTTP 테스트: `X-User-Id` 없이, 또 없는 id로 부르면 그 경로가 모두 401.
 
 #### HTTP-4. SSE는 `http/sse.ts`만 쓴다 (반드시)

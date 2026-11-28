@@ -43,11 +43,11 @@ export function createApi(deps: ApiDeps, extraRoutes: readonly Route[] = []): Ap
       // 3: Host and Origin, before every /api path (HTTP-7).
       checkOrigin(req)
       if (deps.stopping?.()) throw new DomainError('not_ready', 'The server is shutting down')
-      // 4 and 5: the body, then the user.
+      // 4 and 5: the body, then the user, before the route is looked at (HTTP-3). Only a path that needs one asks
+      // the database: the operations endpoints must answer in their own words when it does not (docs/API.md 8).
       const body = await readJsonBody(req)
-      user = await identifyUser(req, deps.users)
-      // 6 and 8: the paths that need a user come after that check, then the route, or 404.
-      if (needsUser(path)) requireUser(user)
+      if (needsUser(path)) user = requireUser(await identifyUser(req, deps.users))
+      // 6 and 8: the route, or 404.
       if (!match) throw new DomainError('not_found', `No route for ${req.method ?? 'GET'} ${path}`)
       await match.route.handle({ req, res, params: match.params, query, body, reqId, user })
     } catch (error) {

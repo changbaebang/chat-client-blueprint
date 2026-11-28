@@ -13,7 +13,7 @@ export type RequestContext = {
   /** The parsed JSON body, or undefined when the request has none. */
   body: unknown
   reqId: string
-  /** The user X-User-Id names, or null. Never null on a path that needs a user (HTTP-3). */
+  /** On a path that needs a user (HTTP-3) the user X-User-Id names, never null there. null on every other path. */
   user: User | null
 }
 
