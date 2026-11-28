@@ -15,7 +15,7 @@
 | 02 | 패키지와 도구 | stage/02-packages | 반영 | e9cdc93 | 2026-11-19 합류 전 실행(e9cdc93, Bun 1.4.4): `check` 45 pass 0 fail, `test:e2e` 2 passed(8.1초), `test:e2e:build` 2 passed(7.2초). 알려진 한계: `check:imports`는 JSX 글자 속 작은따옴표나 `/`를 그 줄 끝까지 문자열로 읽는다(READING 02) |
 | 03 | 계약 | stage/03-contracts | 반영 | b9c843f | 2026-11-28 합류 전 실행(b9c843f, Bun 1.4.4): `check` 53 pass 0 fail, `test:e2e` 2 passed(10.4초), `test:e2e:build` 2 passed(7.8초). `shared` 정책 승인 |
 | 04 | 기초 UI | stage/04-ui-foundation | 반영 | 229df95 | 2026-11-28 합류 전 실행(229df95, Bun 1.4.4): `check` 81 pass 0 fail, `test:e2e` 41 passed 1 skipped(18.1초), `test:e2e:build` 3 passed(6.4초). 세 엔진은 d31926f에서 123 passed 3 skipped. `components`, `styles`, `lib` 정책 승인. 사람의 UX 확인(UX-10)과 claude.ai 비교(UX-2)는 생략(사람이 정함, 2026-11-28). 직접 확인 1~4번은 결과가 없다 |
-| 05 | 기초 API | stage/05-server-foundation | 대기 | | |
+| 05 | 기초 API | stage/05-server-foundation | 진행 | | |
 | 06 | 관계형 저장소 | stage/06-rdb | 대기 | | |
 | 07 | 문서 저장소 | stage/07-document-store | 대기 | | |
 | 08 | 사용자 | stage/08-users | 대기 | | |
