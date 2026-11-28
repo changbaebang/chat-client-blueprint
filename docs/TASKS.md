@@ -52,7 +52,7 @@
 
 처리한 것:
 
-- 05, `prompts/05-server-foundation.md`에 Vite의 검사 순서와 Ctrl+C 확인이 없던 것: `docs/step-05-notes` 브랜치(2026-11-28, 사람이 정함).
+- 05, `prompts/05-server-foundation.md`에 Vite의 검사 순서와 Ctrl+C 확인이 없던 것: `docs/step-05-notes` 브랜치(2026-11-28, 사람이 정함). main 해시 6ba901e, 합류 전 실행(6ba901e, Bun 1.4.4): `check` 293 pass 0 fail, `test:e2e` 43 passed 1 skipped(24.4초), `test:e2e:build` 5 passed(9.3초).
 - 05, shared 정책 CON-1의 확인 방법이 이미 만든 테스트를 "예정"이라고 하던 것: `stage/05-server-foundation` 브랜치(2026-11-28, 사람이 정함).
 - 02, `src`에서 `process`나 `Buffer`를 써도 tsc가 잡지 않던 것: `tsconfig.web.json`을 더해 웹 코드를 node 타입 없이 다시 본다. `stage/04-ui-foundation` 브랜치(2026-11-28, 사람이 정함).
 - 02, `check:css`가 색 이름(`white`, `black` 등)을 잡지 않던 것: `fix/css-color-names` 브랜치(2026-11-28).
