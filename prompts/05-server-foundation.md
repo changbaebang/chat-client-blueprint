@@ -39,6 +39,8 @@
 
    첫째는 200과 `X-Request-Id`, 둘째는 403 `origin_rejected`다. 개발 서버 창의 로그가 JSON 한 줄씩인지 본다.
 
+   마지막으로 개발 서버 창에서 Ctrl+C를 누른다. `"msg":"server.stopping"`이 한 번 나오고 종료 코드 130으로 끝난다. "Terminate batch job (Y/N)?"처럼 묻는 말이 나오면 Y다. 다시 `bun run dev`를 띄우면 5173에서 뜬다.
+
 3. **검토 지점**
    - `http/sse.ts`의 끊김 판단 줄과, 그것을 보는 테스트가 정말 연결을 끊는지(`AbortController`로 fetch를 끊는지) 읽는다.
    - `config.ts`가 `DATA_RESET_ON_START`를 `.e2e-data`가 아닌 경로에서 거절하는지 본다.
@@ -100,5 +102,6 @@ DESIGN 4.1, 4.7, 4.8, 6.1, 6.4, 9.4, 9.5, 9.8, 11.4절과 12장을 읽는다. �
 
 - **SSE 테스트가 끊기 전에 `onClose`를 부른다.** `req.on('close')`를 쓰고 있다. 2026-11-18에 Node 22와 Bun 1.4로 잰 결과, 이 이벤트는 본문을 다 읽은 직후에 온다. `res.on('close')`와 `res.writableFinished === false`로 바꾼다.
 - **Vite 개발 서버를 거친 SSE가 한꺼번에 온다.** 응답에 압축이 걸렸는지 본다. `Cache-Control: no-transform`이 있는지, 처리기가 Vite의 다른 미들웨어보다 먼저 붙었는지 본다.
+- **evil Host의 응답이 `origin_rejected`가 아니라 Vite의 "Blocked request"다.** Vite 8.3.8은 `configureServer`에서 `use`로 단 처리기보다 자기의 Host 검사와 CORS를 앞에 둔다. 처리기를 `server.middlewares.stack` 맨 앞으로 옮긴다(ADR-021).
 - **Playwright가 서버를 기다리다 시간이 넘는다.** 포트가 다른 실행과 겹치는지 본다. `reuseExistingServer`가 `false`라 겹치면 바로 실패해야 한다. 이전 실행의 bun 프로세스가 남았으면 `Get-Process bun`으로 본다.
 - **Windows에서 종료 로그가 안 남는다.** Playwright는 서버를 강제로 끝낸다. 정상이다. 그래서 시작할 때 복구한다(07단계).
