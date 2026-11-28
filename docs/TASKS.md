@@ -45,3 +45,5 @@
 - 02, `check:css`가 색 이름(`white`, `black` 등)을 잡지 않던 것: `fix/css-color-names` 브랜치(2026-11-28).
 - 03, DESIGN 4장과 `docs/API.md`가 두 벌이던 것: `docs/api-single-source` 브랜치(2026-11-28). DESIGN 4장은 절 제목과 링크만 남겼다.
 - 03, `check:css`가 `hwb()`, `lab()`, `lch()`, `oklab()`, `color()`를 잡지 않던 것: `fix/css-color-functions` 브랜치(2026-11-28).
+
+위 세 브랜치는 2026-11-28에 `fix/css-color-names`(30bb162), `docs/api-single-source`(47da4bc), `fix/css-color-functions`(d0051ee) 순서로 반영했다. 브랜치마다 합류 전 실행이 통과했다. 마지막 실행(d0051ee, Bun 1.4.4): `check` 56 pass 0 fail, `test:e2e` 2 passed(11.3초), `test:e2e:build` 2 passed(10.0초).

@@ -40,6 +40,9 @@
 | 2026-11-28 | `bun run check`(typecheck, 검사 스크립트, 모듈 테스트 53개) | 없음 | 없음 | 53 | 0 | 0 | 명령 전체 2.3초 | 논리 코어 12, 16 GB | b9c843f |
 | 2026-11-28 | `bun run test:e2e` | Chromium, 개발 서버 | 4 | 2 | 0 | 0 | 10.4초(명령 전체 15.8초) | 논리 코어 12, 16 GB | b9c843f |
 | 2026-11-28 | `bun run test:e2e:build` | Chromium, preview | 4 | 2 | 0 | 0 | 7.8초(빌드 포함 12.1초) | 논리 코어 12, 16 GB | b9c843f |
+| 2026-11-28 | `bun run check`(typecheck, 검사 스크립트, 모듈 테스트 56개) | 없음 | 없음 | 56 | 0 | 0 | 명령 전체 3.5초 | 논리 코어 12, 16 GB | d0051ee |
+| 2026-11-28 | `bun run test:e2e` | Chromium, 개발 서버 | 4 | 2 | 0 | 0 | 11.3초(명령 전체 13.3초) | 논리 코어 12, 16 GB | d0051ee |
+| 2026-11-28 | `bun run test:e2e:build` | Chromium, preview | 4 | 2 | 0 | 0 | 10.0초(빌드 포함 14.2초) | 논리 코어 12, 16 GB | d0051ee |
 
 Bun 1.4.4, Windows 11 Home. 시간은 Playwright의 요약 줄이고, 괄호 안은 명령 전체의 벽시계 시간이다.
 
