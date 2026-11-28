@@ -2,6 +2,7 @@ import { Link } from '../../lib/router'
 import { IconButton } from '../ui/icon-button'
 import { PlusIcon, SidebarIcon } from '../ui/icons'
 import { Tooltip } from '../ui/tooltip'
+import { UserMenu } from './user-menu'
 
 type SidebarProps = {
   collapsed: boolean
@@ -32,8 +33,9 @@ export function Sidebar({ collapsed, onToggle, toggleHint }: SidebarProps) {
           <p className="sidebar__empty">No chats yet</p>
         </nav>
       )}
-      {/* The user menu goes here. */}
-      <div className="sidebar__footer" />
+      <div className="sidebar__footer">
+        <UserMenu collapsed={collapsed} />
+      </div>
     </div>
   )
 }

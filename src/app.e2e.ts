@@ -1,8 +1,8 @@
 import { expect, test } from '@playwright/test'
 
-test('the first screen shows the home greeting @smoke', async ({ page }) => {
+test('the first screen of a new browser is the user picker @smoke', async ({ page }) => {
   await page.goto('/')
-  await expect(page.getByRole('heading', { level: 1, name: 'Good morning', exact: true })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1, name: 'Choose a user', exact: true })).toBeVisible()
 })
 
 test('the sample page is not part of the build @smoke', async ({ page }) => {

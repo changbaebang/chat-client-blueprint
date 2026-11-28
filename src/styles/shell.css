@@ -68,9 +68,21 @@
   font-size: var(--font-size-2);
 }
 
-/* Empty until the user menu arrives. */
 .sidebar__footer {
   margin-top: auto;
+}
+
+.user-menu {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.user-menu__name {
+  padding-left: var(--space-1);
+  font-size: var(--font-size-2);
+  font-weight: var(--weight-medium);
 }
 
 .sidebar[data-collapsed='true'] {

@@ -1,4 +1,5 @@
-import { expect, type Page, test } from '@playwright/test'
+import type { Page } from '@playwright/test'
+import { expect, test } from '../../../e2e/fixtures'
 
 async function open(page: Page, path = '/') {
   await page.goto(path)
@@ -13,6 +14,9 @@ async function open(page: Page, path = '/') {
   }
 }
 
+const greeting = (page: Page, name: string) =>
+  page.getByRole('heading', { level: 1, name: `Good morning, ${name}`, exact: true })
+
 // DESIGN 7.3, the Mac row. Playwright's WebKit may report a Mac on Windows, so the key follows what the page reports.
 const modifier = (page: Page) =>
   page.evaluate(() => {
@@ -23,9 +27,9 @@ const modifier = (page: Page) =>
 const widthOf = async (page: Page) =>
   (await page.getByRole('complementary', { name: 'Sidebar', exact: true }).boundingBox())?.width
 
-test('the home screen sits beside an empty sidebar', async ({ page }) => {
+test('the home screen sits beside an empty sidebar', async ({ page, asUser }) => {
   const { sidebar, empty } = await open(page)
-  await expect(page.getByRole('heading', { level: 1, name: 'Good morning', exact: true })).toBeVisible()
+  await expect(greeting(page, asUser.user.displayName)).toBeVisible()
   await expect(sidebar.getByRole('link', { name: 'New chat', exact: true })).toBeVisible()
   await expect(empty).toBeVisible()
   await expect(page).toHaveTitle('Chat')
@@ -86,20 +90,20 @@ test('dragging resizes at once but saves only on release, and the width stays af
   expect(await widthOf(page)).toBe(320)
 })
 
-test('an unknown address shows not found inside the shell, and its link goes home without a page load', async ({ page }) => {
+test('an unknown address shows not found inside the shell, and its link goes home without a page load', async ({ page, asUser }) => {
   const { sidebar } = await open(page, '/nope')
   await expect(page.getByRole('heading', { level: 1, name: 'Page not found', exact: true })).toBeVisible()
   await expect(sidebar).toBeVisible()
   await page.evaluate(() => ((window as unknown as { marker?: boolean }).marker = true))
   await page.getByRole('main').getByRole('link', { name: 'Go to home', exact: true }).click()
-  await expect(page.getByRole('heading', { level: 1, name: 'Good morning', exact: true })).toBeVisible()
+  await expect(greeting(page, asUser.user.displayName)).toBeVisible()
   await expect(page).toHaveURL(/\/$/)
   expect(await page.evaluate(() => (window as unknown as { marker?: boolean }).marker)).toBe(true)
   await page.goBack()
   await expect(page.getByRole('heading', { level: 1, name: 'Page not found', exact: true })).toBeVisible()
 })
 
-test('the app works when browser storage is blocked (LIB-2)', async ({ page }) => {
+test('the app works when browser storage is blocked (LIB-2)', async ({ page, asUser }) => {
   const errors: string[] = []
   page.on('pageerror', (error) => errors.push(error.message))
   await page.addInitScript(() => {
@@ -110,8 +114,15 @@ test('the app works when browser storage is blocked (LIB-2)', async ({ page }) =
       },
     })
   })
-  const { collapse, expand } = await open(page)
+  // Nothing can be stored or read, so the user has to be picked, and is kept while the page lives.
+  await page.goto('/')
+  await page
+    .getByRole('list', { name: 'Users', exact: true })
+    .getByRole('button', { name: asUser.user.displayName, exact: true })
+    .click()
+  await expect(greeting(page, asUser.user.displayName)).toBeVisible()
+  const collapse = page.getByRole('button', { name: 'Collapse sidebar', exact: true })
   await collapse.click()
-  await expect(expand).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Expand sidebar', exact: true })).toBeVisible()
   expect(errors).toEqual([])
 })

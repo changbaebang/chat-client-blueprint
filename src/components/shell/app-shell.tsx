@@ -20,7 +20,8 @@ function storedWidth(): number {
   return Number.isNaN(value) ? WIDTH.initial : Math.min(WIDTH.max, Math.max(WIDTH.min, value))
 }
 
-// The chat and user screens arrive in later steps; until then their addresses are not found.
+// The chat screen arrives in a later step; until then its address is not found. The picker is drawn by user-gate,
+// in place of the shell.
 function screenFor(route: Route) {
   return route.name === 'home' ? <HomeScreen /> : <NotFound />
 }

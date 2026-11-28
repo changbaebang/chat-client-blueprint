@@ -1,0 +1,92 @@
+/* The user picker, and the wait before it is known who is here. */
+
+.user-loading {
+  display: grid;
+  height: 100%;
+  place-items: center;
+}
+
+.user-picker {
+  display: flex;
+  height: 100%;
+  overflow: auto;
+  padding: var(--space-6);
+}
+
+/* The automatic margin centers the box and, unlike centering the flex line, never cuts it off in a low window. */
+.user-picker__box {
+  display: flex;
+  width: 100%;
+  max-width: var(--dialog-width);
+  flex-direction: column;
+  gap: var(--space-4);
+  margin: auto;
+}
+
+/* Only the list grows with the number of users, so it scrolls by itself and the form stays in sight (UX-8). */
+.user-picker__list {
+  display: flex;
+  max-height: 40vh;
+  flex-direction: column;
+  flex: none;
+  gap: var(--space-2);
+  overflow: auto;
+}
+
+.user-picker__list .button {
+  width: 100%;
+  justify-content: flex-start;
+}
+
+/* The scrolling box would cut off a ring drawn outside the button. Room for it would move the buttons out of line. */
+.user-picker__list .button:focus-visible {
+  outline-offset: -2px;
+}
+
+.user-picker__loading {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.user-picker__empty {
+  color: var(--text-muted);
+  font-size: var(--font-size-2);
+}
+
+.user-picker__failed {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.user-picker__problem {
+  color: var(--danger-text);
+  font-size: var(--font-size-2);
+}
+
+.user-picker__form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.user-picker__label {
+  font-size: var(--font-size-2);
+  font-weight: var(--weight-medium);
+}
+
+.user-picker__row {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.user-picker__row .field {
+  min-width: 0;
+  flex: 1;
+}
+
+.user-picker__row .button {
+  flex: none;
+}
