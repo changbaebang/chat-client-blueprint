@@ -43,8 +43,11 @@ for (const theme of ['light', 'dark'] as const) {
       await page.getByRole('button', { name: 'Expand sidebar', exact: true }).hover()
       await expect(page.getByRole('tooltip')).toBeVisible()
       await shot('home-collapsed-tooltip')
+      // The sidebar settings are stored, so they are cleared to show this screen as a first visit sees it.
+      await page.evaluate(() => localStorage.clear())
       await page.goto('/nope')
       await expect(heading(page, 'Page not found')).toBeVisible()
+      await expect(page.getByRole('button', { name: 'Collapse sidebar', exact: true })).toBeVisible()
       await shot('not-found-default')
 
       await page.goto('/dev/ui.html')
@@ -81,7 +84,7 @@ for (const theme of ['light', 'dark'] as const) {
       await expect(page.getByText('Chat renamed', { exact: true })).toBeVisible()
       await shot('parts-toast-shown')
       await page.getByRole('button', { name: 'Show error toast', exact: true }).click()
-      await expect(page.getByText('Could not pin this chat', { exact: true })).toBeVisible()
+      await expect(page.getByText("Couldn't pin this chat", { exact: true })).toBeVisible()
       await shot('parts-toast-error')
 
       // The states a pressable part has to show (UX-4). Disabled ones are in the buttons section above.
