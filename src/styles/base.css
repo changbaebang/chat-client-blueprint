@@ -62,6 +62,14 @@ a {
   outline-offset: 2px;
 }
 
+/*
+ * A heading is no control. It has the focus only when the code sends it there, after what held the focus went away
+ * (DESIGN 3.5), and a ring around it reads as a field.
+ */
+h1[tabindex='-1']:focus-visible {
+  outline: none;
+}
+
 .visually-hidden {
   position: absolute;
   width: 1px;

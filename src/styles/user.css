@@ -13,22 +13,32 @@
   padding: var(--space-6);
 }
 
-/* The automatic margin centers the box and, unlike centering the flex line, never cuts it off in a low window. */
+/*
+ * A centered box of one height, whatever is in it: only what is under the field changes, so the heading and the field
+ * stay where they are (UX-6). The automatic margin, unlike centering the flex line, never cuts it off in a low window.
+ */
 .user-picker__box {
   display: flex;
   width: 100%;
   max-width: var(--dialog-width);
+  height: min(100%, calc(var(--space-7) * 10));
   flex-direction: column;
   gap: var(--space-4);
   margin: auto;
 }
 
-/* Only the list grows with the number of users, so it scrolls by itself and the form stays in sight (UX-8). */
+/* The rest of the box. Only the list grows with the number of users, so it scrolls by itself (UX-8). */
+.user-picker__users {
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+}
+
 .user-picker__list {
   display: flex;
-  max-height: 40vh;
+  min-height: 0;
   flex-direction: column;
-  flex: none;
   gap: var(--space-2);
   overflow: auto;
 }
@@ -70,6 +80,11 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
+}
+
+/* One line of the message's text, empty until there is a message. */
+.user-picker__message {
+  min-height: calc(var(--font-size-2) * var(--leading-2));
 }
 
 .user-picker__label {

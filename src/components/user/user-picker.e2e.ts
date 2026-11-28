@@ -1,5 +1,5 @@
 // The picker screen, F-USER-1, for a browser that has not chosen a user.
-import type { Page, Request } from '@playwright/test'
+import type { Locator, Page, Request } from '@playwright/test'
 import { createUser, expect, listUsers, NO_USER, test, uniqueName, USER_KEY } from '../../../e2e/fixtures'
 
 test.use({ storageState: NO_USER })
@@ -171,6 +171,146 @@ test('while the list is loading it says so', async ({ page, request }, info) => 
   release()
   await expect(userButton(page, user.displayName)).toBeVisible()
   await expect(page.getByText('Loading users', { exact: true })).toHaveCount(0)
+})
+
+// DESIGN 3.5: the focus never drops to the page's body, although the pressed button is disabled or goes away.
+for (const way of ['mouse', 'keyboard'] as const) {
+  const press = async (page: Page, target: Locator) => {
+    if (way === 'mouse') return target.click()
+    await target.focus()
+    await page.keyboard.press('Enter')
+  }
+
+  test(`creating by ${way} keeps the focus in the name field, while it runs and after it fails`, async ({ page }) => {
+    let release: () => void = () => {}
+    const held = new Promise<void>((resolve) => (release = resolve))
+    await page.route('**/api/users', async (route) => {
+      if (!isCreate(route.request())) return route.fallback()
+      await held
+      await route.abort()
+    })
+    await open(page)
+    await nameInput(page).fill('Someone')
+    await press(page, createButton(page))
+    await expect(createButton(page)).toBeDisabled()
+    await expect(nameInput(page)).toBeFocused()
+    release()
+    await expect(page.getByRole('alert')).toBeVisible()
+    await expect(createButton(page)).toBeEnabled()
+    await expect(nameInput(page)).toBeFocused()
+  })
+
+  test(`Try again by ${way} moves the focus to the name field, whether the list then loads or not`, async ({ page, request }, info) => {
+    const user = await createUser(request, uniqueName(info.workerIndex))
+    let reads = 0
+    await page.route('**/api/users', (route) => {
+      reads++
+      return route.abort()
+    })
+    await open(page)
+    const again = page.getByRole('button', { name: 'Try again', exact: true })
+    await expect(again).toBeVisible()
+    const before = reads
+    await press(page, again)
+    // The second failure has arrived.
+    await expect.poll(() => reads).toBeGreaterThan(before)
+    await expect(again).toBeVisible()
+    await expect(nameInput(page)).toBeFocused()
+    await page.unroute('**/api/users')
+    await press(page, again)
+    await expect(userButton(page, user.displayName)).toBeVisible()
+    await expect(nameInput(page)).toBeFocused()
+  })
+}
+
+const madeUp = (total: number) =>
+  Array.from({ length: total }, (_, i) => ({
+    id: `usr_${String.fromCharCode(97 + i).repeat(20)}`,
+    displayName: `Person ${i + 1}`,
+    createdAt: '2026-11-28T00:00:00.000Z',
+  }))
+const topOf = async (target: Locator) => ((await target.boundingBox()) as { y: number }).y
+
+for (const size of [
+  { width: 1280, height: 800 },
+  { width: 1280, height: 480 },
+]) {
+  test(`the heading and the name field never move, in a ${size.width}x${size.height} window (UX-6)`, async ({ page }) => {
+    await page.setViewportSize(size)
+    const places = async () => ({ heading: await topOf(picker(page)), field: await topOf(nameInput(page)) })
+    const seen: Array<{ heading: number; field: number }> = []
+    for (const total of [0, 1, 16]) {
+      let release: () => void = () => {}
+      const held = new Promise<void>((resolve) => (release = resolve))
+      await page.route('**/api/users', async (route) => {
+        await held
+        await route.fulfill({ json: { users: madeUp(total) } })
+      })
+      await open(page)
+      await expect(page.getByText('Loading users', { exact: true })).toHaveCount(1)
+      seen.push(await places())
+      release()
+      await expect(page.getByText('Loading users', { exact: true })).toHaveCount(0)
+      seen.push(await places())
+      await page.unroute('**/api/users')
+    }
+    await page.route('**/api/users', (route) => route.abort())
+    await open(page)
+    await expect(page.getByRole('alert')).toHaveText("Couldn't load users")
+    seen.push(await places())
+    await page.unroute('**/api/users')
+    for (const place of seen) expect(place).toEqual(seen[0] as { heading: number; field: number })
+  })
+}
+
+test('a message under the name field pushes nothing away (UX-6)', async ({ page }) => {
+  await page.route('**/api/users', (route) =>
+    route.request().method() === 'GET'
+      ? route.fulfill({ json: { users: madeUp(3) } })
+      : route.fulfill({ status: 409, json: { error: { code: 'name_taken', message: 'This name is taken' } } }),
+  )
+  await open(page)
+  await expect(userButton(page, 'Person 1')).toBeVisible()
+  const places = async () => [
+    await topOf(picker(page)),
+    await topOf(nameInput(page)),
+    await topOf(userButton(page, 'Person 1')),
+  ]
+  const before = await places()
+  await nameInput(page).fill('Person 1')
+  await nameInput(page).press('Enter')
+  await expect(page.getByRole('alert')).toBeVisible()
+  expect(await places()).toEqual(before)
+  await nameInput(page).fill('Person 10')
+  await expect(page.getByRole('alert')).toHaveCount(0)
+  expect(await places()).toEqual(before)
+})
+
+test('Tab goes from the name field on to the users, also when their list scrolls', async ({ page }) => {
+  await page.route('**/api/users', (route) => route.fulfill({ json: { users: madeUp(16) } }))
+  await open(page)
+  const first = userButton(page, 'Person 1')
+  await expect(first).toBeVisible()
+  // The list does scroll: Firefox would otherwise stop at the scrolling box itself.
+  expect(await users(page).evaluate((el) => el.scrollHeight > el.clientHeight)).toBe(true)
+  await expect(nameInput(page)).toBeFocused()
+  await page.keyboard.press('Tab')
+  await expect(first).toBeFocused()
+  await page.keyboard.press('Shift+Tab')
+  await expect(nameInput(page)).toBeFocused()
+})
+
+test('the heading that gets the focus after the picker draws no ring, the controls still do', async ({ page }, info) => {
+  const name = uniqueName(info.workerIndex)
+  await open(page)
+  await nameInput(page).fill(name)
+  await nameInput(page).press('Enter')
+  await expect(home(page, name)).toBeFocused()
+  const outline = (target: Locator) => target.evaluate((el) => getComputedStyle(el).outlineStyle)
+  expect(await outline(home(page, name))).toBe('none')
+  const menuButton = page.getByRole('button', { name: 'User menu', exact: true })
+  await menuButton.focus()
+  expect(await outline(menuButton)).toBe('solid')
 })
 
 test('with many users the name field stays inside a low window (UX-8)', async ({ page, request }, info) => {

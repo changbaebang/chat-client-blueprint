@@ -1,4 +1,4 @@
-// The picker (F-USER-1): the users there are, oldest first, and a field for a new name.
+// The picker (F-USER-1): a field for a new name and, under it, the users there are, oldest first.
 import { type FormEvent, useEffect, useId, useRef, useState } from 'react'
 import type { User } from '../../../shared/contract'
 import { LIMITS } from '../../../shared/limits'
@@ -26,6 +26,7 @@ export function UserPicker() {
   const [busy, setBusy] = useState(false)
   // The ref answers at once; the state is what the screen shows.
   const sending = useRef(false)
+  const nameRef = useRef<HTMLInputElement>(null)
   const nameId = useId()
   const problemId = useId()
 
@@ -48,6 +49,8 @@ export function UserPicker() {
     const displayName = name.trim()
     if (!displayName || sending.current) return
     sending.current = true
+    // The pressed button is about to be disabled, which would drop its focus to the body (DESIGN 3.5).
+    nameRef.current?.focus()
     setBusy(true)
     setProblem(null)
     try {
@@ -64,36 +67,7 @@ export function UserPicker() {
     <main className="user-picker">
       <div className="user-picker__box">
         <h1>Choose a user</h1>
-        {list.status === 'loading' && (
-          <div className="user-picker__loading" role="status">
-            <span className="visually-hidden">Loading users</span>
-            <Skeleton />
-            <Skeleton />
-            <Skeleton />
-          </div>
-        )}
-        {list.status === 'failed' && (
-          <div className="user-picker__failed">
-            <p className="user-picker__problem" role="alert">
-              Couldn't load users
-            </p>
-            <Button onClick={() => setAttempt((count) => count + 1)}>Try again</Button>
-          </div>
-        )}
-        {list.status === 'ready' &&
-          (list.users.length === 0 ? (
-            <p className="user-picker__empty">No users yet</p>
-          ) : (
-            <ul className="user-picker__list" aria-label="Users">
-              {list.users.map((user) => (
-                <li key={user.id}>
-                  <Button disabled={busy} onClick={() => choose(user)}>
-                    <span className="truncate">{user.displayName}</span>
-                  </Button>
-                </li>
-              ))}
-            </ul>
-          ))}
+        {/* Above the list, so that nothing the list does can move it (UX-6). */}
         <form
           className="user-picker__form"
           onSubmit={(event: FormEvent) => {
@@ -106,6 +80,7 @@ export function UserPicker() {
           </label>
           <div className="user-picker__row">
             <input
+              ref={nameRef}
               id={nameId}
               className="field"
               value={name}
@@ -129,12 +104,56 @@ export function UserPicker() {
               Create user
             </Button>
           </div>
-          {problem && (
-            <p id={problemId} className="user-picker__problem" role="alert">
-              {problem}
-            </p>
-          )}
+          {/* The line is there before there is anything to say, so a message pushes nothing down. */}
+          <div className="user-picker__message">
+            {problem && (
+              <p id={problemId} className="user-picker__problem" role="alert">
+                {problem}
+              </p>
+            )}
+          </div>
         </form>
+        <div className="user-picker__users">
+          {list.status === 'loading' && (
+            <div className="user-picker__loading" role="status">
+              <span className="visually-hidden">Loading users</span>
+              <Skeleton />
+              <Skeleton />
+              <Skeleton />
+            </div>
+          )}
+          {list.status === 'failed' && (
+            <div className="user-picker__failed">
+              <p className="user-picker__problem" role="alert">
+                Couldn't load users
+              </p>
+              <Button
+                onClick={() => {
+                  // This button goes away while the list is read again.
+                  nameRef.current?.focus()
+                  setAttempt((count) => count + 1)
+                }}
+              >
+                Try again
+              </Button>
+            </div>
+          )}
+          {list.status === 'ready' &&
+            (list.users.length === 0 ? (
+              <p className="user-picker__empty">No users yet</p>
+            ) : (
+              // Out of the Tab order: Firefox would stop at a scrolling box, and Tab through the buttons scrolls it anyway.
+              <ul className="user-picker__list" aria-label="Users" tabIndex={-1}>
+                {list.users.map((user) => (
+                  <li key={user.id}>
+                    <Button disabled={busy} onClick={() => choose(user)}>
+                      <span className="truncate">{user.displayName}</span>
+                    </Button>
+                  </li>
+                ))}
+              </ul>
+            ))}
+        </div>
       </div>
     </main>
   )
