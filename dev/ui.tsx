@@ -58,7 +58,7 @@ function TypeScale() {
 }
 
 function Buttons() {
-  const variants = ['primary', 'secondary', 'danger', 'ghost'] as const
+  const variants = ['primary', 'secondary', 'danger'] as const
   return (
     <Section id="buttons" title="Buttons">
       {[false, true].map((disabled) => (
@@ -174,7 +174,7 @@ function Feedback() {
     <Section id="feedback" title="Toast, spinner and skeleton">
       <div className="sample__row">
         <Button onClick={() => toast({ message: 'Chat renamed' })}>Show toast</Button>
-        <Button onClick={() => toast({ message: 'Could not pin this chat', tone: 'error' })}>Show error toast</Button>
+        <Button onClick={() => toast({ message: "Couldn't pin this chat", tone: 'error' })}>Show error toast</Button>
         <Spinner label="Loading" />
       </div>
       <Skeleton />
