@@ -9,7 +9,7 @@
 | 02 | `server/plugin.ts:8` | 개발 서버와 preview 서버에 같은 처리기를 단다 | 웹과 API가 한 프로세스, 한 출처인 이유(ADR-009) | | |
 | 02 | `playwright.config.ts:9` | 워커마다 서버와 데이터 폴더를 따로 띄운다 | e2e가 서로의 데이터를 건드리지 않는 구조다(DESIGN 11.4절) | | |
 | 03 | `shared/contract.ts:109` | `StreamEvent`: 이벤트 7개를 `type`으로 가르는 유니온 | 서버가 쓰고 웹이 읽는 스트림의 모양이 여기 하나뿐이다(CON-2, CON-4). 10단계의 서버와 웹이 둘 다 이것을 쓴다 | | |
-| 03 | `shared/contract.ts:88` | `DuplicateMessageBody`: `messageId`를 `error` 안에 둔 것 | API.md 6절의 본문 모양을 옮긴 것이다(승인 대기). 10단계의 서버와 웹이 이 모양에 기댄다 | | |
+| 03 | `shared/contract.ts:88` | `DuplicateMessageBody`: `messageId`를 `error` 안에 둔 것 | API.md 6절의 본문 모양을 옮긴 것이다(2026-11-28 사람이 정함). 10단계의 서버와 웹이 이 모양에 기댄다 | | |
 | 03 | `scripts/contract-docs.test.ts:1` | 문서의 표를 읽어 `shared`와 맞대는 테스트 | CON-1을 리뷰가 아니라 테스트가 지킨다. 문서만 고치거나 코드만 고치면 실패한다 | | |
 | 03 | `shared/errors.ts:2`~`:20` | `ERROR_CODES`와 `ErrorCode` | 오류 코드가 문자열 유니온이라 새 코드를 더하면 05단계의 상태 표(`Record<ErrorCode, number>`)가 빈칸을 tsc로 잡는다 | | |
 | 02 | `playwright.config.ts:26` | 워커가 `TEST_PARALLEL_INDEX`로 자기 서버를 찾는다 | `--workers`로 바꾸면 서버 수와 어긋나는 이유 | | |
