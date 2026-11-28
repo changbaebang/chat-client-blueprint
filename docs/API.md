@@ -1,6 +1,6 @@
 # API 계약
 
-[DESIGN 4장](DESIGN.md#4-api-계약)에서 옮긴 HTTP 계약이다. `shared/contract.ts`, `shared/errors.ts`, `shared/limits.ts`가 이 문서를 코드로 옮긴다. 둘이 다르면 이 문서의 표를 먼저 고치고 같은 커밋에서 코드를 맞춘다([CON-1](DESIGN.md#93-shared)). 필드를 빼거나 뜻을 바꾸는 변경은 ADR을 남기고, 더할 때는 선택 필드로 더한다(CON-5).
+HTTP 계약의 원본이다. [DESIGN 4장](DESIGN.md#4-api-계약)은 이 문서를 가리킨다. `shared/contract.ts`, `shared/errors.ts`, `shared/limits.ts`가 이 문서를 코드로 옮긴다. 둘이 다르면 이 문서의 표를 먼저 고치고 같은 커밋에서 코드를 맞춘다([CON-1](DESIGN.md#93-shared)). 필드를 빼거나 뜻을 바꾸는 변경은 ADR을 남기고, 더할 때는 선택 필드로 더한다(CON-5).
 
 ## 1. 공통 규칙
 

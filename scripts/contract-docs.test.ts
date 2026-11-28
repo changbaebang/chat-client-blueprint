@@ -1,5 +1,6 @@
-// Keeps the written contract and the code in step (CON-1). Reads the tables of docs/API.md and docs/DESIGN.md and compares
-// them with shared/. Lives in scripts/ because shared/ may not import node:fs (CON-3).
+// Keeps the written contract and the code in step (CON-1). Reads the tables of docs/API.md and the limits of docs/DESIGN.md,
+// compares them with shared/, and keeps DESIGN chapter 4 a pointer to docs/API.md instead of a second copy.
+// Lives in scripts/ because shared/ may not import node:fs (CON-3).
 import { describe, expect, test } from 'bun:test'
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
@@ -62,9 +63,28 @@ describe('stream events', () => {
   })
 })
 
-describe('the two copies of the contract', () => {
-  test('every table of DESIGN chapter 4 is the same as in docs/API.md', () => {
-    const chapter = section(design, '## 4. API 계약')
-    expect(rows(api)).toEqual(rows(chapter))
+/** The anchor of a markdown heading: lower case, punctuation removed, spaces to hyphens. */
+const anchorOf = (heading: string) =>
+  heading
+    .replace(/^#+ /, '')
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}_ -]/gu, '')
+    .replace(/ /g, '-')
+
+describe('one copy of the contract', () => {
+  const chapter = () => section(design, '## 4. API 계약')
+
+  test('DESIGN chapter 4 holds no table or code of its own', () => {
+    expect(rows(chapter())).toEqual([])
+    expect(chapter()).not.toContain('```')
+  })
+
+  test('DESIGN 4.1 to 4.8 link to the headings of docs/API.md, in order', () => {
+    const headings = api.split('\n').filter((l) => l.startsWith('## '))
+    const links = [1, 2, 3, 4, 5, 6, 7, 8].map((n) => {
+      const heading = chapter().split('\n').find((l) => l.startsWith(`### 4.${n} `)) as string
+      return section(chapter(), heading).match(/\]\(API\.md#([^)]+)\)/)?.[1]
+    })
+    expect(links as string[]).toEqual(headings.map(anchorOf))
   })
 })
