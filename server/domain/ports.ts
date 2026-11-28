@@ -1,5 +1,5 @@
 // What domain and http need from outside, as types (DESIGN 9.2). plugin.ts and the tests assemble the real ones,
-// and the type check there shows that server/lib fits them. The store ports come in step 06.
+// and the type check shows that server/lib and server/store fit them. The document store port comes in step 07.
 
 export type Clock = {
   /** Epoch milliseconds. */
@@ -19,4 +19,76 @@ export type Log = {
   info(msg: string, fields?: LogFields): void
   warn(msg: string, fields?: LogFields): void
   error(msg: string, fields?: LogFields): void
+}
+
+// ---------- the relational store (DESIGN 5.1: users and the chat list) ----------
+// Every method returns a promise although SQLite answers at once, so that moving to PostgreSQL leaves domain as it is
+// (DESIGN 5.8). Times are epoch milliseconds (RDB-6); domain turns them into the contract's strings (DOM-7).
+
+/**
+ * The names of the errors the relational store throws (STORE-3). domain may not import the store (DOM-1),
+ * so it tells them apart by Error.name.
+ */
+export type StoreErrorName = 'UniqueViolation' | 'TooManyPins'
+
+export type UserRecord = { id: string; displayName: string; createdAt: number }
+
+export type UserRepo = {
+  /** Throws UniqueViolation when the name is taken, ignoring the case of A to Z (ADR-022). */
+  create(user: UserRecord): Promise<UserRecord>
+  get(id: string): Promise<UserRecord | null>
+  /** Oldest first. */
+  list(): Promise<UserRecord[]>
+  /** The user's chats go with it (RDB-5). False when there is no such user. */
+  delete(id: string): Promise<boolean>
+}
+
+export type ChatRecord = {
+  id: string
+  userId: string
+  title: string | null
+  createdAt: number
+  /** Last activity: the order of the list. Renaming and pinning leave it. */
+  updatedAt: number
+  messageCount: number
+  pinnedAt: number | null
+}
+
+export type NewChat = Pick<ChatRecord, 'id' | 'userId' | 'title' | 'createdAt'>
+
+/** Where the next page starts: after the chat with this time and id, in the order of both, descending. */
+export type ChatCursor = { updatedAt: number; id: string }
+
+export type ChatPageRecords = { chats: ChatRecord[]; next: ChatCursor | null }
+
+/** The copy of a chat's document that the list needs. Absolute values, so writing it again changes nothing (DESIGN 5.4). */
+export type ChatSummaryWrite = {
+  updatedAt: number
+  messageCount: number
+  /** Becomes the title only of a chat that has none. */
+  autoTitle: string | null
+}
+
+/**
+ * The chat list. A method that takes a userId acts only on that user's chats and answers null or false for any other;
+ * what that means to the caller is domain's decision (DOM-3).
+ */
+export type ChatRepo = {
+  /** The chats that are not pinned, newest activity first. limit is at least 1; the caller has checked it. */
+  page(userId: string, limit: number, cursor: ChatCursor | null): Promise<ChatPageRecords>
+  /** The pinned chats, newest pin first. */
+  pinned(userId: string): Promise<ChatRecord[]>
+  get(userId: string, chatId: string): Promise<ChatRecord | null>
+  create(chat: NewChat): Promise<ChatRecord>
+  rename(userId: string, chatId: string, title: string): Promise<ChatRecord | null>
+  /**
+   * A time pins the chat, null unpins it. A pinned chat keeps the time it has.
+   * Throws TooManyPins when the user already has LIMITS.PIN_MAX pinned chats.
+   */
+  setPinned(userId: string, chatId: string, pinnedAt: number | null): Promise<ChatRecord | null>
+  /** Not limited to a user: it follows a write to the chat's own document. Null when the chat is gone. */
+  writeSummary(chatId: string, summary: ChatSummaryWrite): Promise<ChatRecord | null>
+  delete(userId: string, chatId: string): Promise<boolean>
+  /** Every chat of every user, for the recovery (DESIGN 5.5). */
+  allIds(): Promise<string[]>
 }
