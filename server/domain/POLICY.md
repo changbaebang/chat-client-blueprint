@@ -59,7 +59,7 @@
 
 - **규칙:** domain에서 `Date.now`, `Math.random`을 직접 부르지 않는다.
 - **이유:** 테스트가 시간을 고정하고 순서를 재현한다.
-- **예:** `server/domain/ports.ts:5`의 `Clock`, `:13`의 `Ids`. domain의 함수는 아직 없다.
+- **예:** `server/domain/ports.ts:5`의 `Clock`, `:13`의 `Ids`. `server/domain/users.ts:22`.
 - **확인 방법:** 리뷰(`Date.now`, `Math.random` 검색).
 
 #### DOM-6. 답변 잠금은 `finally`에서 푼다 (반드시)
@@ -73,7 +73,7 @@
 
 - **규칙:** `reply`, `ownerId`, `version` 같은 내부 필드는 내지 않는다.
 - **이유:** 저장 모양이 바뀌어도 API가 흔들리지 않게 한다.
-- **예:** 아직 없다.
+- **예:** `server/domain/mappers.ts:8`의 `toUser`.
 - **확인 방법:** HTTP 테스트가 응답에 계약에 없는 필드가 없는지 본다.
 
 #### DOM-8. 취소, 삭제, 종료는 답변의 `done`을 기다린 다음에 응답한다 (반드시)
@@ -95,3 +95,4 @@
 
 - 2026-11-28, DOM-1~DOM-8, DESIGN 9.5절에서 처음 작성, 3c841fb, 05단계. 승인은 10단계.
 - 2026-11-28, DOM-1, DOM-4, DOM-5, 예의 코드 위치를 채움, bc9a225, 05단계.
+- 2026-11-28, DOM-5, DOM-7, 예의 코드 위치를 고침, cb1c80b, 08단계.
