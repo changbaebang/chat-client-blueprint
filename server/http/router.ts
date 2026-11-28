@@ -1,5 +1,6 @@
 // Matches a method and a path against path templates such as /api/chats/:id/responses/:responseId/cancel.
 import type { IncomingMessage, ServerResponse } from 'node:http'
+import type { User } from '../../shared/contract'
 
 export type Method = 'GET' | 'POST' | 'PATCH' | 'DELETE'
 
@@ -12,6 +13,8 @@ export type RequestContext = {
   /** The parsed JSON body, or undefined when the request has none. */
   body: unknown
   reqId: string
+  /** The user X-User-Id names, or null. Never null on a path that needs a user (HTTP-3). */
+  user: User | null
 }
 
 export type Route = {

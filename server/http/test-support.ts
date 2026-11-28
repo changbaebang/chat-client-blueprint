@@ -6,7 +6,7 @@ import type { AddressInfo } from 'node:net'
 import { connect } from 'node:net'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import type { DuplicateMessageBody, HealthBody, ReadyBody } from '../../shared/contract'
+import type { DuplicateMessageBody, HealthBody, ReadyBody, User, UserBody, UserList } from '../../shared/contract'
 import type { ErrorBody, FieldError } from '../../shared/errors'
 import { createApi } from '../app'
 import type { ApiDeps, ApiHandler } from '../app'
@@ -14,6 +14,7 @@ import { loadConfig } from '../config'
 import { createIds } from '../lib/ids'
 import { createLog } from '../lib/log'
 import { isWritable } from '../plugin'
+import { tempStores } from '../test-stores'
 import type { Route } from './router'
 
 /** Every field of a contract type. A field added to or removed from the type fails the type check here. */
@@ -25,6 +26,9 @@ export const DUPLICATE_FIELDS = Object.keys(
   { code: true, message: true, messageId: true } satisfies Record<keyof DuplicateMessageBody['error'], true>,
 )
 export const FIELD_ERROR_FIELDS = Object.keys({ path: true, message: true } satisfies Record<keyof FieldError, true>)
+export const USER_FIELDS = Object.keys({ id: true, displayName: true, createdAt: true } satisfies Record<keyof User, true>)
+export const USER_BODY_FIELDS = Object.keys({ user: true } satisfies Record<keyof UserBody, true>)
+export const USER_LIST_FIELDS = Object.keys({ users: true } satisfies Record<keyof UserList, true>)
 
 export type TestServer = { port: number; url: string; close: () => Promise<void> }
 
@@ -180,10 +184,14 @@ export function captureLines() {
 
 export type TestApiOptions = { routes?: Route[]; deps?: Partial<ApiDeps>; dataDir?: string }
 
-/** Every server gets its own temporary data folder, removed on close. */
+/**
+ * Every server gets its own temporary data folder and its own real stores, both removed on close. The stores are in
+ * a second folder, so a test of GET /api/ready sees only what that route leaves in dataDir.
+ */
 export async function startTestApi(options: TestApiOptions = {}) {
   const temp = mkdtempSync(join(tmpdir(), 'chat-api-'))
   const dataDir = options.dataDir ?? temp
+  const store = await tempStores()
   const log = captureLines()
   let time = 1_000
   const deps: ApiDeps = {
@@ -193,6 +201,7 @@ export async function startTestApi(options: TestApiOptions = {}) {
     clock: { now: () => (time += 7) },
     ids: createIds(),
     ready: async () => isWritable(dataDir),
+    users: store.stores.users,
     ...options.deps,
   }
   const server = await listen(createApi(deps, options.routes))
@@ -203,6 +212,7 @@ export async function startTestApi(options: TestApiOptions = {}) {
     log,
     close: async () => {
       await server.close()
+      store.remove()
       rmSync(temp, { recursive: true, force: true })
     },
   }

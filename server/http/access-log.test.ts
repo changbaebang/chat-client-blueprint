@@ -66,6 +66,8 @@ describe('the access log', () => {
       status: 200,
       // The test clock moves 7 ms per read: once at the start, once at the end.
       ms: 7,
+      // The request named no user.
+      userId: null,
     })
   })
 

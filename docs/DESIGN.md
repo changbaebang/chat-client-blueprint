@@ -537,7 +537,7 @@ e2e가 끝나면 워커마다 데이터 폴더에 `data:check`를 돌려 어긋�
 2. 접근 로그: 응답이 끝나면 한 줄 남긴다([12장](#12-운영과-관측)).
 3. Host 검사, 상태 변경 요청의 Origin 검사.
 4. JSON 본문: 64KB, `application/json`만.
-5. 사용자: `X-User-Id` 머리의 id로 RDB에서 사용자를 찾아 `req.user`를 붙인다. 없거나 모르는 id면 붙이지 않고, 사용자가 필요한 경로가 401로 답한다.
+5. 사용자: `X-User-Id` 머리의 id로 RDB에서 사용자를 찾아 요청의 사용자(경로가 받는 `user`)로 둔다. 없거나 모르는 id면 비워 두고, 사용자가 필요한 경로(`/api/users/me`, `/api/chats` 아래 전체)가 경로를 찾기 전에 401로 답한다.
 6. 경로: `/api/health`, `/api/ready`, `GET`과 `POST /api/users`. 그 뒤로 사용자가 필요한 `/api/users/me`, `/api/chats/*`.
 7. 웹 파일과 `index.html`은 Vite가 낸다. 처리기는 `/api`가 아닌 요청을 맨 앞에서 `next()`로 넘긴다.
 8. `/api`의 없는 경로는 404 `not_found`.

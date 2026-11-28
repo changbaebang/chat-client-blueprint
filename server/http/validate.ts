@@ -1,5 +1,7 @@
 // Input checks (HTTP-9): each function returns the value in its contract type or throws invalid_request with the field.
 // The messages never repeat the value, because they reach the response of a request whose body is private.
+import type { CreateUserInput } from '../../shared/contract'
+import { LIMITS } from '../../shared/limits'
 import { DomainError } from '../domain/errors'
 
 function invalid(path: string, message: string): never {
@@ -48,4 +50,16 @@ export function readId(value: unknown, path: string, prefix: EntityPrefix): stri
 export function readOneOf<const T extends string>(value: unknown, path: string, options: readonly T[]): T {
   if (!(options as readonly unknown[]).includes(value)) return invalid(path, `Must be one of ${options.join(', ')}`)
   return value as T
+}
+
+/** The fields of a request body: every body of the contract is an object. */
+function readObject(value: unknown): Record<string, unknown> {
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) return invalid('body', 'Must be an object')
+  return value as Record<string, unknown>
+}
+
+/** The body of POST /api/users. */
+export function readCreateUserInput(body: unknown): CreateUserInput {
+  const { displayName } = readObject(body)
+  return { displayName: readString(displayName, 'displayName', { min: 1, max: LIMITS.DISPLAY_NAME_MAX }) }
 }

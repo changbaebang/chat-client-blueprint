@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test'
 import { DomainError } from '../domain/errors'
-import { isId, readBoolean, readId, readOneOf, readString } from './validate'
+import { isId, readBoolean, readCreateUserInput, readId, readOneOf, readString } from './validate'
 
 /** The invalid_request the function must throw, as its code and the paths of its fields. */
 function rejection(read: () => unknown) {
@@ -102,6 +102,25 @@ describe('prefixed ids', () => {
   test('isId answers false for the same values without throwing', () => {
     expect(isId(`cht_${body}`, 'cht')).toBe(true)
     for (const value of wrong) expect({ value, is: isId(value, 'cht') }).toEqual({ value, is: false })
+  })
+})
+
+describe('readCreateUserInput', () => {
+  test('returns the contract type with the name trimmed, and nothing else of the body', () => {
+    expect(readCreateUserInput({ displayName: '  Kim  ', id: 'mine' })).toStrictEqual({ displayName: 'Kim' })
+    expect(readCreateUserInput({ displayName: 'a'.repeat(40) })).toStrictEqual({ displayName: 'a'.repeat(40) })
+  })
+
+  test('refuses a name that is missing, empty, too long or not a string', () => {
+    for (const body of [{}, { displayName: '' }, { displayName: '  ' }, { displayName: 'a'.repeat(41) }, { displayName: 1 }]) {
+      expect({ body, rejected: rejection(() => readCreateUserInput(body)) }).toEqual({ body, rejected: invalid('displayName') })
+    }
+  })
+
+  test('refuses a body that is not an object', () => {
+    for (const body of [undefined, null, 'Kim', 1, true, ['Kim']]) {
+      expect({ body, rejected: rejection(() => readCreateUserInput(body)) }).toEqual({ body, rejected: invalid('body') })
+    }
   })
 })
 

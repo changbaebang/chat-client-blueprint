@@ -99,7 +99,8 @@ describe('paths', () => {
       ['GET', '/api/health/'],
       ['POST', '/api/health'],
       ['DELETE', '/api/ready'],
-      ['GET', '/api/chats'],
+      // Not under /api/chats: without a user those paths are 401 before they are 404 (HTTP-3).
+      ['GET', '/api/users/nothing'],
     ] as const) {
       const res = await raw(api.port, { method, path })
       expect({ method, path, status: res.status }).toEqual({ method, path, status: 404 })
