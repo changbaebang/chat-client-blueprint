@@ -38,6 +38,20 @@ test('hovering opens it and moving away closes it', async ({ page }) => {
   await expect(tip).toBeHidden()
 })
 
+// A text field draws its focus ring even after a click, and a browser may carry that over to a focus() call that follows.
+test('a click coming from a focused field does not open it either', async ({ page }) => {
+  const { target, tip, before } = await open(page)
+  await before.click()
+  await expect(before).toBeFocused()
+  await target.hover()
+  await expect(tip).toBeVisible()
+  await page.mouse.down()
+  await page.mouse.up()
+  await expect(target).toBeFocused()
+  await twoFrames(page)
+  await expect(tip).toBeHidden()
+})
+
 test('a click closes it and does not open it again through focus', async ({ page }) => {
   const { target, tip } = await open(page)
   await target.hover()

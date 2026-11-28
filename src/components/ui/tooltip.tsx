@@ -1,4 +1,4 @@
-import { cloneElement, type ReactElement, useEffect, useId, useRef, useState } from 'react'
+import { cloneElement, type ReactElement, useEffect, useId, useState } from 'react'
 
 type TooltipProps = {
   text: string
@@ -10,8 +10,6 @@ type TooltipProps = {
 // The tooltip is placed by CSS inside the anchor, so it follows the anchor and goes away with it (DESIGN 3.5).
 export function Tooltip({ text, side = 'bottom', children }: TooltipProps) {
   const [open, setOpen] = useState(false)
-  // After a press it stays closed until the pointer or the focus leaves: a click never opens it.
-  const pressed = useRef(false)
   const id = useId()
 
   useEffect(() => {
@@ -27,24 +25,16 @@ export function Tooltip({ text, side = 'bottom', children }: TooltipProps) {
     <span
       className="tooltip-anchor"
       onPointerEnter={(event) => {
-        if (event.pointerType === 'mouse' && !pressed.current) setOpen(true)
+        if (event.pointerType === 'mouse') setOpen(true)
       }}
-      onPointerLeave={() => {
-        pressed.current = false
-        setOpen(false)
-      }}
-      onPointerDown={() => {
-        pressed.current = true
-        setOpen(false)
-      }}
+      onPointerLeave={() => setOpen(false)}
+      // DESIGN 3.5: a click never opens it. The press closes what hovering opened.
+      onPointerDown={() => setOpen(false)}
       onFocus={(event) => {
         // DESIGN 3.5: focus opens it only when the browser would draw the focus ring, so not after a click.
-        if (!pressed.current && event.target.matches(':focus-visible')) setOpen(true)
+        if (event.target.matches(':focus-visible')) setOpen(true)
       }}
-      onBlur={() => {
-        pressed.current = false
-        setOpen(false)
-      }}
+      onBlur={() => setOpen(false)}
     >
       {cloneElement(children, { 'aria-describedby': open ? id : undefined })}
       {open && (
