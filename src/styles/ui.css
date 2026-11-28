@@ -1,0 +1,343 @@
+/* The parts of src/components/ui. Everything that can be pressed shows hover, focus-visible, active and disabled (UX-4);
+   the focus ring itself is in base.css. */
+
+.button {
+  display: inline-flex;
+  min-height: var(--control-height);
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  padding: 0 var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-1);
+  background: var(--bg-raised);
+  color: var(--text);
+  cursor: pointer;
+  font-size: var(--font-size-2);
+  font-weight: var(--weight-medium);
+  text-decoration: none;
+  transition: background-color var(--duration-fast);
+}
+
+.button:hover:not(:disabled) {
+  background: var(--bg-hover);
+}
+
+.button:active:not(:disabled) {
+  background: var(--bg-active);
+}
+
+.button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.button[data-variant='primary'] {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.button[data-variant='primary']:hover:not(:disabled) {
+  background: var(--accent-hover);
+}
+
+.button[data-variant='primary']:active:not(:disabled) {
+  background: var(--accent-active);
+}
+
+.button[data-variant='danger'] {
+  border-color: var(--danger);
+  background: var(--danger);
+  color: var(--on-danger);
+}
+
+.button[data-variant='danger']:hover:not(:disabled) {
+  background: var(--danger-hover);
+}
+
+.button[data-variant='danger']:active:not(:disabled) {
+  background: var(--danger-active);
+}
+
+.icon-button {
+  display: inline-grid;
+  width: var(--control-height);
+  height: var(--control-height);
+  flex: none;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-1);
+  background: transparent;
+  color: var(--icon);
+  cursor: pointer;
+  transition: background-color var(--duration-fast);
+}
+
+.icon-button:hover:not(:disabled) {
+  background: var(--bg-hover);
+  color: var(--text);
+}
+
+.icon-button:active:not(:disabled),
+.icon-button[aria-expanded='true'] {
+  background: var(--bg-active);
+}
+
+.icon-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.field {
+  width: 100%;
+  min-height: var(--control-height);
+  padding: 0 var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-1);
+  background: var(--bg);
+}
+
+.field:hover:not(:disabled) {
+  border-color: var(--text-muted);
+}
+
+.field:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.menu {
+  position: relative;
+  display: inline-block;
+}
+
+.menu__list {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + var(--space-1));
+  left: 0;
+  display: flex;
+  min-width: var(--menu-width);
+  flex-direction: column;
+  padding: var(--space-1);
+  border: 1px solid var(--divider);
+  border-radius: var(--radius-2);
+  background: var(--bg-raised);
+  box-shadow: var(--shadow);
+}
+
+.menu__list[data-align='end'] {
+  right: 0;
+  left: auto;
+}
+
+.menu__item {
+  padding: var(--space-2) var(--space-3);
+  border: 0;
+  border-radius: var(--radius-1);
+  background: transparent;
+  cursor: pointer;
+  font-size: var(--font-size-2);
+  text-align: left;
+}
+
+.menu__item:hover:not(:disabled),
+.menu__item:focus-visible {
+  background: var(--bg-hover);
+}
+
+.menu__item:focus-visible {
+  outline-offset: -2px;
+}
+
+.menu__item:active:not(:disabled) {
+  background: var(--bg-active);
+}
+
+.menu__item:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.menu__item[data-danger='true'] {
+  color: var(--danger-text);
+}
+
+/* No border or padding on the dialog itself: a press that lands on it is a press on the backdrop. */
+.dialog {
+  width: min(var(--dialog-width), calc(100vw - var(--space-6)));
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-3);
+  background: var(--bg-raised);
+  box-shadow: var(--shadow);
+  color: var(--text);
+}
+
+.dialog::backdrop {
+  background: var(--backdrop);
+}
+
+.dialog__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-5);
+  border: 1px solid var(--divider);
+  border-radius: var(--radius-3);
+}
+
+.dialog__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+
+/* A dialog focuses its confirm button, and Enter acts on it, so the ring shows even after a mouse click. */
+.dialog [data-autofocus]:focus {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.tooltip-anchor {
+  position: relative;
+  display: inline-flex;
+}
+
+.tooltip {
+  position: absolute;
+  z-index: 30;
+  top: calc(100% + var(--space-2));
+  left: 50%;
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-1);
+  background: var(--bg-tooltip);
+  color: var(--on-tooltip);
+  font-size: var(--font-size-1);
+  pointer-events: none;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+
+.tooltip[data-side='right'] {
+  top: 50%;
+  left: calc(100% + var(--space-2));
+  transform: translateY(-50%);
+}
+
+.toast-stack {
+  position: fixed;
+  z-index: 40;
+  right: var(--space-4);
+  bottom: var(--space-4);
+  display: flex;
+  max-width: min(var(--dialog-width), calc(100vw - var(--space-6)));
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.toast {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-2);
+  background: var(--bg-raised);
+  box-shadow: var(--shadow);
+  font-size: var(--font-size-2);
+}
+
+.toast[data-tone='error'] {
+  border-color: var(--danger-text);
+  color: var(--danger-text);
+}
+
+.skeleton {
+  display: block;
+  width: 100%;
+  border-radius: var(--radius-1);
+  animation: skeleton-pulse 1.4s ease-in-out infinite;
+  background: var(--bg-skeleton);
+}
+
+.skeleton[data-shape='line'] {
+  height: var(--space-3);
+}
+
+.skeleton[data-shape='message'] {
+  height: var(--space-7);
+  border-radius: var(--radius-2);
+}
+
+@keyframes skeleton-pulse {
+  50% {
+    opacity: 0.45;
+  }
+}
+
+.spinner {
+  display: inline-block;
+  width: var(--space-4);
+  height: var(--space-4);
+  border: 2px solid var(--divider);
+  border-top-color: var(--icon);
+  border-radius: var(--radius-round);
+  animation: spinner-turn 0.8s linear infinite;
+}
+
+@keyframes spinner-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.resize-handle {
+  position: relative;
+  width: var(--space-2);
+  flex: none;
+  align-self: stretch;
+  cursor: col-resize;
+  touch-action: none;
+}
+
+.resize-handle::after {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(50% - 1px);
+  width: 2px;
+  background: transparent;
+  content: '';
+  transition: background-color var(--duration-fast);
+}
+
+.resize-handle:hover::after {
+  background: var(--border);
+}
+
+.resize-handle:focus-visible {
+  outline: none;
+}
+
+.resize-handle:focus-visible::after,
+.resize-handle:active::after,
+.resize-handle[data-dragging='true']::after {
+  background: var(--focus);
+}
+
+.resize-handle[aria-disabled='true'] {
+  cursor: default;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton {
+    animation: none;
+  }
+
+  .spinner {
+    animation: none;
+  }
+}

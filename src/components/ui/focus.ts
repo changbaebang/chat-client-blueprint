@@ -1,0 +1,33 @@
+// Focus rules shared by the parts that open and close things (DESIGN 3.5, COMP-7).
+import type { MouseEvent } from 'react'
+
+/**
+ * DESIGN 7.3, the menu row: WebKit does not focus a clicked button. Focusing it here lets a dialog or a menu
+ * find the button that opened it in every engine.
+ */
+export function focusClicked(event: MouseEvent<HTMLElement>): void {
+  event.currentTarget.focus({ preventScroll: true })
+}
+
+/**
+ * Gives focus back after something closed: to the opener, or to the screen's h1 when the opener is gone.
+ * It waits a frame and leaves focus alone if the user has meanwhile moved it somewhere else.
+ */
+export function returnFocus(opener: Element | null, closed: Element | null): void {
+  const target = opener instanceof HTMLElement && opener !== document.body ? opener : null
+  requestAnimationFrame(() => {
+    if (closed instanceof HTMLDialogElement && closed.open) return
+    const now = document.activeElement
+    const lost = !now || now === document.body || now === target || Boolean(closed?.contains(now))
+    if (!lost) return
+    if (target?.isConnected) {
+      target.focus()
+      if (document.activeElement === target) return
+    }
+    // An app-wide question (COMP-5): which heading does the screen on show have?
+    const heading = document.querySelector('h1')
+    if (!heading) return
+    if (!heading.hasAttribute('tabindex')) heading.tabIndex = -1
+    heading.focus()
+  })
+}
