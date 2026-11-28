@@ -7,6 +7,9 @@ import { join } from 'node:path'
 import type { ApiHandler } from './app'
 import { captureLines, listen, raw } from './http/test-support'
 import { chatApi, isWritable, startApi } from './plugin'
+import type { StartOptions } from './plugin'
+import { openStores } from './stores'
+import { OTHER, answer, captureLog, documentFiles, id, plant, seedChat, seedUsers, userMessage } from './test-stores'
 
 const cleanup: Array<() => unknown> = []
 afterEach(async () => {
@@ -19,18 +22,32 @@ function tempRoot() {
   return root
 }
 
-/** A data folder that already holds files, the way an earlier run leaves it. */
-function used(root: string, dir: string) {
-  mkdirSync(join(root, dir, 'chats'), { recursive: true })
-  writeFileSync(join(root, dir, 'app.db'), 'old')
-  writeFileSync(join(root, dir, 'chats', 'cht_old.json'), '{}')
+/** A data folder the way an earlier run leaves it: a user and a chat with its document. */
+async function used(root: string, dir: string, seed?: Parameters<typeof seedChat>[2], documentOwner?: string) {
+  const dataDir = join(root, dir)
+  mkdirSync(dataDir, { recursive: true })
+  const stores = await openStores(dataDir, { log: captureLog().log })
+  await seedUsers(stores)
+  const chat = await seedChat(stores, 1, seed ?? [userMessage(1), answer(2)], documentOwner)
+  stores.close()
+  return { dataDir, chat }
 }
 
-function start(env: Record<string, string>, root = tempRoot()) {
+/** The chats a data folder holds, read without the server. */
+async function chatsIn(dataDir: string) {
+  const stores = await openStores(dataDir, { log: captureLog().log, prepare: false })
+  try {
+    return { rows: await stores.chats.allIds(), documents: await stores.docs.allIds() }
+  } finally {
+    stores.close()
+  }
+}
+
+async function start(env: Record<string, string>, root = tempRoot(), extra: Partial<StartOptions> = {}) {
   const log = captureLines()
   const signals = new EventEmitter()
   const exits: number[] = []
-  const api = startApi({ env, root, write: log.write, signals, exit: (code) => void exits.push(code) })
+  const api = await startApi({ env, root, write: log.write, signals, exit: (code) => void exits.push(code), ...extra })
   cleanup.push(() => api.stop())
   return { api, root, log, signals, exits }
 }
@@ -40,6 +57,7 @@ async function get(handler: ApiHandler, path: string) {
   cleanup.push(server.close)
   return raw(server.port, { path })
 }
+const codeOf = (body: unknown) => (body as { error: { code: string } }).error.code
 
 describe('isWritable', () => {
   test('is true for a folder and leaves nothing in it', () => {
@@ -57,15 +75,16 @@ describe('isWritable', () => {
 })
 
 describe('start', () => {
-  test('creates the data folder under the root and answers health and ready', async () => {
-    const { api, root } = start({})
-    expect(existsSync(join(root, 'data'))).toBe(true)
+  test('creates the data folder with both stores and answers health and ready', async () => {
+    const { api, root } = await start({})
+    expect(existsSync(join(root, 'data', 'app.db'))).toBe(true)
+    expect(readdirSync(join(root, 'data', 'chats'))).toEqual([])
     expect((await get(api.handler, '/api/health')).status).toBe(200)
     expect((await get(api.handler, '/api/ready')).status).toBe(200)
   })
 
-  test('logs server.started with the data folder and the runtime', () => {
-    const { log, root } = start({ DATA_DIR: 'somewhere' })
+  test('logs server.started with the data folder, the runtime and the SQLite version', async () => {
+    const { log, root } = await start({ DATA_DIR: 'somewhere' })
     expect(log.records('server.started')).toEqual([
       {
         t: expect.any(String),
@@ -73,69 +92,146 @@ describe('start', () => {
         msg: 'server.started',
         dataDir: join(root, 'somewhere'),
         runtime: expect.stringMatching(/^(bun|node) \d+\.\d+\.\d+/),
+        sqlite: expect.stringMatching(/^3\.\d+\.\d+$/),
       },
     ])
   })
 
-  test('keeps the data when DATA_RESET_ON_START is off', () => {
+  test('keeps the data when DATA_RESET_ON_START is off', async () => {
     const root = tempRoot()
-    used(root, 'data')
-    start({}, root)
-    expect(readdirSync(join(root, 'data')).sort()).toEqual(['app.db', 'chats'])
+    const { dataDir, chat } = await used(root, 'data')
+    const { api } = await start({}, root)
+    api.stop()
+    expect(await chatsIn(dataDir)).toEqual({ rows: [chat], documents: [chat] })
   })
 
-  test('empties the data folder when DATA_RESET_ON_START is on', () => {
+  test('empties the data folder when DATA_RESET_ON_START is on', async () => {
     const root = tempRoot()
-    used(root, '.e2e-data/w0')
-    used(root, '.e2e-data/w1')
-    used(root, 'data')
-    start({ DATA_DIR: '.e2e-data/w0', DATA_RESET_ON_START: '1' }, root)
-    expect(readdirSync(join(root, '.e2e-data/w0'))).toEqual([])
+    const target = await used(root, '.e2e-data/w0')
+    const neighbour = await used(root, '.e2e-data/w1')
+    const development = await used(root, 'data')
+    const { api } = await start({ DATA_DIR: '.e2e-data/w0', DATA_RESET_ON_START: '1' }, root)
+    api.stop()
+    expect(await chatsIn(target.dataDir)).toEqual({ rows: [], documents: [] })
     // Only that folder.
-    expect(readdirSync(join(root, '.e2e-data/w1')).sort()).toEqual(['app.db', 'chats'])
-    expect(readdirSync(join(root, 'data')).sort()).toEqual(['app.db', 'chats'])
+    expect((await chatsIn(neighbour.dataDir)).documents).toEqual([neighbour.chat])
+    expect((await chatsIn(development.dataDir)).documents).toEqual([development.chat])
   })
 
-  test('refuses to empty a folder outside .e2e-data, and deletes nothing', () => {
+  test('refuses to empty a folder outside .e2e-data, and deletes nothing', async () => {
     const root = tempRoot()
-    used(root, 'data')
-    expect(() => start({ DATA_RESET_ON_START: '1' }, root)).toThrow(/\.e2e-data/)
-    expect(readdirSync(join(root, 'data')).sort()).toEqual(['app.db', 'chats'])
+    const { dataDir, chat } = await used(root, 'data')
+    await expect(start({ DATA_RESET_ON_START: '1' }, root)).rejects.toThrow(/\.e2e-data/)
+    expect(await chatsIn(dataDir)).toEqual({ rows: [chat], documents: [chat] })
   })
 
-  test('throws what is wrong with the settings and creates nothing', () => {
+  test('fails with what is wrong with the settings and creates nothing', async () => {
     const root = tempRoot()
-    expect(() => start({ LOG_LEVEL: 'loud' }, root)).toThrow(/LOG_LEVEL/)
+    await expect(start({ LOG_LEVEL: 'loud' }, root)).rejects.toThrow(/LOG_LEVEL/)
     expect(readdirSync(root)).toEqual([])
   })
 
-  test('throws when the data folder cannot be made', () => {
+  test('fails when the data folder cannot be made', async () => {
     const root = tempRoot()
     writeFileSync(join(root, 'data'), 'a file')
-    expect(() => start({}, root)).toThrow(/data/)
+    await expect(start({}, root)).rejects.toThrow(/data/)
   })
 
   test('writes only the lines of LOG_LEVEL and above', async () => {
-    const { api, log } = start({ LOG_LEVEL: 'error' })
+    const { api, log } = await start({ LOG_LEVEL: 'error' })
     expect((await get(api.handler, '/api/health')).status).toBe(200)
     expect(log.lines).toEqual([])
+  })
+
+  test('removes the temporary files a dead process left', async () => {
+    const root = tempRoot()
+    const { dataDir, chat } = await used(root, 'data')
+    plant(dataDir, `${chat}.json.0a.tmp`, 'half')
+    await start({}, root)
+    expect(Object.keys(documentFiles(dataDir))).toEqual([`${chat}.json`])
+  })
+
+  // DESIGN 6.4: the recovery runs before the handler is mounted.
+  test('repairs the stores before it serves, and logs each fix before server.started', async () => {
+    const root = tempRoot()
+    const { dataDir, chat } = await used(root, 'data', [userMessage(1), answer(2, '', 'streaming')])
+    const { api, log } = await start({}, root)
+    const messages = log.records().map((record) => record.msg)
+    expect(messages.indexOf('recovery.fixed')).toBeGreaterThanOrEqual(0)
+    expect(messages.indexOf('recovery.fixed')).toBeLessThan(messages.indexOf('server.started'))
+    expect(log.records('recovery.fixed')[0]).toMatchObject({ kind: 'streaming_left', chatId: chat })
+    api.stop()
+    const stores = await openStores(dataDir, { log: captureLog().log })
+    expect((await stores.docs.read(chat))?.messages).toHaveLength(1)
+    stores.close()
+  })
+
+  test('starts although something cannot be repaired, and logs it as an error', async () => {
+    const root = tempRoot()
+    const { chat } = await used(root, 'data', [userMessage(1)], OTHER)
+    const { api, log } = await start({}, root)
+    expect((await get(api.handler, '/api/health')).status).toBe(200)
+    expect(log.records('recovery.unfixed')).toEqual([
+      { t: expect.any(String), level: 'error', msg: 'recovery.unfixed', kind: 'owner_mismatch', chatId: chat },
+    ])
+  })
+
+  // ADR-023
+  test('does not start when the database is gone and documents remain', async () => {
+    const root = tempRoot()
+    mkdirSync(join(root, 'data', 'chats'), { recursive: true })
+    writeFileSync(join(root, 'data', 'chats', `${id('cht', 1)}.json`), '{}')
+    const signals = new EventEmitter()
+    await expect(startApi({ env: {}, root, write: () => {}, signals })).rejects.toThrow(/app\.db/)
+    expect(readdirSync(join(root, 'data'))).toEqual(['chats'])
+    expect(readdirSync(join(root, 'data', 'chats'))).toHaveLength(1)
+    expect(signals.listenerCount('SIGINT')).toBe(0)
+  })
+})
+
+describe('GET /api/ready', () => {
+  test('is 503 when the documents folder cannot be written', async () => {
+    const { api, root } = await start({})
+    expect((await get(api.handler, '/api/ready')).status).toBe(200)
+    rmSync(join(root, 'data', 'chats'), { recursive: true })
+    writeFileSync(join(root, 'data', 'chats'), 'not a folder')
+    const res = await get(api.handler, '/api/ready')
+    expect(res.status).toBe(503)
+    expect(codeOf(res.json())).toBe('not_ready')
+  })
+
+  test('is 503 when the database does not answer SELECT 1', async () => {
+    const { api } = await start({})
+    expect((await get(api.handler, '/api/ready')).status).toBe(200)
+    api.stores.close()
+    expect((await get(api.handler, '/api/ready')).status).toBe(503)
+    expect((await get(api.handler, '/api/health')).status).toBe(200)
   })
 })
 
 describe('stop', () => {
   test('logs server.stopping once and refuses new /api requests with 503 not_ready', async () => {
-    const { api, log } = start({})
+    const { api, log } = await start({})
     expect((await get(api.handler, '/api/health')).status).toBe(200)
     api.stop()
     api.stop()
     expect(log.records('server.stopping')).toHaveLength(1)
     const res = await get(api.handler, '/api/health')
     expect(res.status).toBe(503)
-    expect((res.json() as { error: { code: string } }).error.code).toBe('not_ready')
+    expect(codeOf(res.json())).toBe('not_ready')
   })
 
-  test('runs on SIGINT and then ends the process, because the signal no longer does', () => {
-    const { log, signals, exits } = start({})
+  test('closes the database', async () => {
+    const { api, root } = await start({})
+    expect(() => api.stores.ping()).not.toThrow()
+    api.stop()
+    expect(() => api.stores.ping()).toThrow()
+    // On Windows this fails while the file is open.
+    rmSync(join(root, 'data'), { recursive: true })
+  })
+
+  test('runs on SIGINT and then ends the process, because the signal no longer does', async () => {
+    const { log, signals, exits } = await start({})
     expect(signals.listenerCount('SIGINT')).toBe(1)
     signals.emit('SIGINT')
     expect(log.records('server.stopping')).toHaveLength(1)
@@ -143,26 +239,23 @@ describe('stop', () => {
     expect(signals.listenerCount('SIGINT')).toBe(0)
   })
 
-  test('leaves the ending of the process to another SIGINT listener', () => {
-    const { signals, exits, log } = start({})
+  test('leaves the ending of the process to another SIGINT listener', async () => {
+    const { signals, exits, log } = await start({})
     signals.on('SIGINT', () => {})
     signals.emit('SIGINT')
     expect(log.records('server.stopping')).toHaveLength(1)
     expect(exits).toEqual([])
   })
 
-  test('takes its SIGINT listener away', () => {
-    const { api, signals } = start({})
+  test('takes its SIGINT listener away', async () => {
+    const { api, signals } = await start({})
     api.stop()
     expect(signals.listenerCount('SIGINT')).toBe(0)
   })
 
   test('runs when the HTTP server closes', async () => {
-    const log = captureLines()
-    const signals = new EventEmitter()
     const httpServer = createServer()
-    const api = startApi({ env: {}, root: tempRoot(), write: log.write, signals, httpServer })
-    cleanup.push(() => api.stop())
+    const { api, log, signals } = await start({}, tempRoot(), { httpServer })
     await new Promise<void>((done) => httpServer.listen(0, '127.0.0.1', done))
     expect(log.records('server.stopping')).toEqual([])
     await new Promise((done) => httpServer.close(done))
@@ -193,13 +286,14 @@ describe('chatApi', () => {
       const stack: Array<{ route: string; handle: unknown }> = [vites]
       const middlewares = { stack, use: (handle: ApiHandler) => void stack.push({ route: '', handle }) }
       const server = { config: { root }, middlewares, httpServer }
+      // Vite waits for the hook, so the handler is there once the stores are ready.
       await (chatApi()[hook] as unknown as (s: typeof server) => unknown)(server)
       expect(stack).toHaveLength(2)
       expect(stack[1]).toBe(vites)
       const handler = stack[0]?.handle as ApiHandler
-      expect(existsSync(join(root, '.e2e-data/plugin'))).toBe(true)
+      expect(existsSync(join(root, '.e2e-data/plugin', 'app.db'))).toBe(true)
       expect(process.listenerCount('SIGINT')).toBe(listeners + 1)
-      expect((await get(handler, '/api/health')).status).toBe(200)
+      expect((await get(handler, '/api/ready')).status).toBe(200)
       await new Promise<void>((done) => httpServer.listen(0, '127.0.0.1', done))
       await new Promise((done) => httpServer.close(done))
       expect(process.listenerCount('SIGINT')).toBe(listeners)

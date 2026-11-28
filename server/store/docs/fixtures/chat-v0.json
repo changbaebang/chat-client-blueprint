@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 0,
+  "chatId": "cht_zzzzzzzzzzzzzzzzzzzb",
+  "ownerId": "usr_zzzzzzzzzzzzzzzzzzzb",
+  "version": 3,
+  "createdAt": "2026-11-18T09:00:00.000Z",
+  "updatedAt": "2026-11-18T09:00:02.000Z",
+  "messages": [
+    {
+      "id": "msg_zzzzzzzzzzzzzzzzzzzb",
+      "role": "user",
+      "content": "Plan a three-day trip to Jeju",
+      "status": "completed",
+      "createdAt": "2026-11-18T09:00:01.000Z",
+      "clientMessageId": "9b1f6c1e-3c2a-4a8e-a1f0-5d6c2b7e8f90"
+    },
+    {
+      "id": "msg_zzzzzzzzzzzzzzzzzzzc",
+      "role": "assistant",
+      "content": "Here's a plan",
+      "status": "completed",
+      "createdAt": "2026-11-18T09:00:02.000Z",
+      "responseId": "rsp_zzzzzzzzzzzzzzzzzzzb",
+      "reply": { "provider": "mock", "model": "mock-1", "endedBy": "completed" }
+    }
+  ]
+}

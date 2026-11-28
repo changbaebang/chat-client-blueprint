@@ -69,6 +69,15 @@ describe('create and read', () => {
     expect(await chats.get('usr_me', id(2))).toBeNull()
   })
 
+  // The recovery looks a chat up to learn whose it is, so it asks without a user (DESIGN 5.5).
+  test('find gives a chat of any user, and null for an unknown id', async () => {
+    const mine = await make(1)
+    const yours = await make(2, 2, 'usr_you')
+    expect(await chats.find(id(1))).toEqual(mine)
+    expect(await chats.find(id(2))).toEqual(yours)
+    expect(await chats.find(id(3))).toBeNull()
+  })
+
   test('allIds gives the chats of every user', async () => {
     await make(2)
     await make(1)
