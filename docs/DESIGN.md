@@ -743,7 +743,7 @@ chat-client-blueprint/       설계, 단계 프롬프트, 앱이 한 저장소�
 │  │  ├─ recovery.ts         두 저장소 맞추기
 │  │  └─ mappers.ts          저장 모양을 계약 모양으로
 │  ├─ store/                 ★ STORE, RDB, DOC
-│  │  ├─ rdb/                database.ts, migrations.ts, users.ts, chats.ts
+│  │  ├─ rdb/                database.ts, migrations.ts, users.ts, chats.ts, errors.ts, test-support.ts
 │  │  └─ docs/               chat-documents.ts, document-schema.ts, atomic-write.ts
 │  ├─ reply/                 ★ REPLY. mock-provider.ts, mock-answers.ts, directives.ts
 │  └─ lib/                   ★ SLIB. log.ts, clock.ts, ids.ts, mutex.ts, retry.ts, random.ts

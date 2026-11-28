@@ -25,3 +25,10 @@
 | 05 | `server/plugin.ts:107` | `use`로 단 처리기를 Vite의 검사보다 앞으로 옮기는 세 줄(ADR-021) | HTTP 테스트는 `createApi`를 직접 붙여서 이 문제를 보지 못했다. 실제 서버의 스모크만 본다 | | |
 | 05 | `server/http/guards.ts:37` | 허용하는 Host의 정규식(`:30`)과 Origin의 호스트, 포트 비교 | DNS 재바인딩과 다른 출처의 상태 변경을 막는 곳이다(HTTP-7) | | |
 | 05 | `server/http/body.ts:26` | JSON 파서의 오류 문구를 버리는 곳 | 파서의 문구에는 본문이 들어 있어 응답과 로그로 샐 수 있다(HTTP-6) | | |
+| 06 | `server/store/rdb/migrations.ts:5` | 첫 마이그레이션의 SQL이 DESIGN 5.2절과 같은지: `STRICT`, 외래 키와 `ON DELETE CASCADE`(`:16`), 부분 인덱스 둘 | 데이터 설계의 원본이다. 같은지는 테스트도 본다. 적용한 마이그레이션은 고치지 않는다(RDB-1) | | |
+| 06 | `server/store/rdb/chats.ts:23` | 다음 페이지의 `WHERE`: `pinned_at IS NULL`(부분 인덱스)과 행 값 비교. `:74`~`:79`는 하나 더 받아 다음이 있는지 보는 곳 | OR로 쓰면 인덱스 범위를 못 쓴다(RDB-3). 바꾼 변이에서 실행 계획 테스트가 실패했다 | | |
+| 06 | `server/store/rdb/chats.ts:53` | `message_count`를 더하지 않고 받은 값으로 쓰고, 제목은 `COALESCE(title, ?)`로 한 번만 | 요약을 다시 써도 결과가 같아야 복구가 단순하다(DESIGN 5.4절) | | |
+| 06 | `server/store/rdb/chats.ts:105` | 고정 수를 세고 쓰는 것을 `immediate` 트랜잭션 하나로 | `BEGIN`만 쓰면 쓰기 잠금 없이 센다(RDB-4). 바꾼 변이에서 잠금 테스트가 실패했다 | | |
+| 06 | `server/store/rdb/database.ts:36` | `tx`: 던지면 되돌리고, 약속을 돌려주는 함수는 거절한다 | 비동기 함수는 일이 끝나기 전에 커밋된다 | | |
+| 06 | `server/domain/ports.ts:76` | `ChatRepo`의 모든 메서드가 `Promise`를 돌려주고, 남의 채팅에는 `null`이나 `false` | PostgreSQL로 옮겨도 domain이 그대로다(DESIGN 5.8절). 404로 바꾸는 판단은 domain 몫이다 | | |
+| 06 | `scripts/reset.ts:29` | 프로젝트 폴더를 담는 경로를 거절하는 곳 | 이 줄이 없으면 `DATA_DIR=.`로 저장소가 지워진다. 없앤 변이에서 테스트 6개가 실패했다 | | |

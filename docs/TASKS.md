@@ -49,6 +49,7 @@
 | 05 | `server.started` 로그의 SQLite 버전(DESIGN 12장)과 `/api/ready`의 `SELECT 1`(API.md 8장)은 아직 없다. RDB를 서버에 붙이지 않았다. DB를 열고 닫는 것(DESIGN 6.4절)도 같다 | 저장소를 서버에 붙이는 단계. 06단계는 단계 문서의 범위대로 저장소만 만든다(사람이 정함, 2026-11-28) |
 | 05 | 형식이 틀린 경로의 id를 404로 답하는 코드는 아직 없다(ADR-020). `validate.ts`의 `isId`만 있다 | 09단계 |
 | 05 | 종료할 때 답변을 멈추고 기다리는 것과 `server.stopping` 로그의 진행 중 답변 수(DESIGN 6.4절, 12장)는 아직 없다 | 10단계 |
+| 06 | `ChatRepo.allIds()`는 id만 준다. DESIGN 5.5절의 복구는 채팅마다 소유자와 요약(`message_count`, `updated_at`)도 비교한다. 포트에 읽는 메서드가 더 필요하다 | 07단계 |
 
 처리한 것:
 
