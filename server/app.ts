@@ -1,28 +1,64 @@
+// The API as one (req, res, next) handler: it takes /api and passes everything else on (DESIGN 6.1).
+// plugin.ts mounts it on Vite; the HTTP tests mount the same function on a node:http server.
 import type { IncomingMessage, ServerResponse } from 'node:http'
+import type { Config } from './config'
+import { DomainError } from './domain/errors'
+import type { Clock, Ids, Log } from './domain/ports'
+import { readJsonBody } from './http/body'
+import { sendError } from './http/errors'
+import { assignRequestId, checkOrigin, identifyUser, logRequest } from './http/guards'
+import { createRouter } from './http/router'
+import type { Route } from './http/router'
+import { healthRoutes } from './http/routes/health'
 
 export type Next = (error?: unknown) => void
 export type ApiHandler = (req: IncomingMessage, res: ServerResponse, next: Next) => void
 
-// Step 02 skeleton. Step 05 fills in the request pipeline (DESIGN 6.1).
-export function createApi(): ApiHandler {
+export type ApiDeps = {
+  config: Config
+  log: Log
+  clock: Clock
+  ids: Ids
+  /** Whether the server can do its work, for GET /api/ready. */
+  ready: () => Promise<boolean>
+  /** True once the server has started to stop; every /api request is then 503 (DESIGN 6.4). */
+  stopping?: () => boolean
+}
+
+/** extraRoutes lets a test add routes that the app does not have. */
+export function createApi(deps: ApiDeps, extraRoutes: readonly Route[] = []): ApiHandler {
+  const router = createRouter([...healthRoutes(deps), ...extraRoutes])
+
+  async function handle(req: IncomingMessage, res: ServerResponse, path: string, query: URLSearchParams) {
+    // 1 and 2: request id and access log. The match is only looked up here, for the route name in the log.
+    const reqId = assignRequestId(res, deps.ids)
+    const match = router.match(req.method ?? 'GET', path)
+    logRequest(req, res, { log: deps.log, clock: deps.clock, reqId, route: match?.route.path ?? null })
+    try {
+      // 3: Host and Origin, before every /api path (HTTP-7).
+      checkOrigin(req)
+      if (deps.stopping?.()) throw new DomainError('not_ready', 'The server is shutting down')
+      // 4 and 5: the body, then the user.
+      const body = await readJsonBody(req)
+      identifyUser()
+      // 6 and 8: the route, or 404.
+      if (!match) throw new DomainError('not_found', `No route for ${req.method ?? 'GET'} ${path}`)
+      await match.route.handle({ req, res, params: match.params, query, body, reqId })
+    } catch (error) {
+      // 9: errors.
+      sendError(res, error, { log: deps.log, reqId })
+    }
+  }
+
   return (req, res, next) => {
-    const path = (req.url ?? '/').split('?')[0] ?? '/'
+    // 7: anything outside /api is Vite's, untouched.
+    const url = req.url ?? '/'
+    const mark = url.indexOf('?')
+    const path = mark < 0 ? url : url.slice(0, mark)
     if (path !== '/api' && !path.startsWith('/api/')) {
       next()
       return
     }
-    if (req.method === 'GET' && path === '/api/health') {
-      sendJson(res, 200, { status: 'ok' })
-      return
-    }
-    sendJson(res, 404, { error: { code: 'not_found', message: `No route for ${req.method ?? 'GET'} ${path}` } })
+    void handle(req, res, path, new URLSearchParams(mark < 0 ? '' : url.slice(mark + 1)))
   }
-}
-
-function sendJson(res: ServerResponse, status: number, body: unknown): void {
-  const text = JSON.stringify(body)
-  res.statusCode = status
-  res.setHeader('Content-Type', 'application/json; charset=utf-8')
-  res.setHeader('Content-Length', Buffer.byteLength(text))
-  res.end(text)
 }
