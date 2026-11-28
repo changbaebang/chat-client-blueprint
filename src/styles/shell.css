@@ -1,0 +1,119 @@
+/* The app frame and the screens that belong to it. --sidebar-width is set on .app-shell by the code (STYLE-8). */
+
+.app-shell {
+  display: flex;
+  height: 100%;
+}
+
+.app-shell__sidebar {
+  position: relative;
+  width: var(--sidebar-width);
+  flex: none;
+  border-right: 1px solid var(--divider);
+  background: var(--bg-sidebar);
+}
+
+.app-shell[data-collapsed='true'] .app-shell__sidebar {
+  width: var(--sidebar-rail);
+}
+
+/* The handle straddles the sidebar's edge, so the sidebar keeps exactly its width. */
+.app-shell__sidebar > .resize-handle {
+  position: absolute;
+  z-index: 10;
+  top: 0;
+  right: calc(-1 * var(--space-1));
+  bottom: 0;
+}
+
+.app-shell__main {
+  min-width: 0;
+  flex: 1;
+  overflow: auto;
+}
+
+.sidebar {
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-3);
+}
+
+.sidebar__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.sidebar__name {
+  padding-left: var(--space-1);
+  font-weight: var(--weight-bold);
+}
+
+.sidebar__new {
+  justify-content: flex-start;
+}
+
+.sidebar__list {
+  min-height: 0;
+  flex: 1;
+  overflow: auto;
+}
+
+.sidebar__empty {
+  padding: var(--space-2) var(--space-1);
+  color: var(--text-muted);
+  font-size: var(--font-size-2);
+}
+
+/* Empty until the user menu arrives. */
+.sidebar__footer {
+  margin-top: auto;
+}
+
+.sidebar[data-collapsed='true'] {
+  align-items: center;
+  padding: var(--space-3) var(--space-2);
+}
+
+.sidebar[data-collapsed='true'] .sidebar__new {
+  width: var(--control-height);
+  justify-content: center;
+  padding: 0;
+}
+
+.home,
+.not-found,
+.screen-error {
+  display: flex;
+  min-height: 100%;
+  max-width: var(--content-max);
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--space-4);
+  margin: 0 auto;
+  padding: var(--space-6);
+}
+
+.not-found,
+.screen-error {
+  align-items: center;
+  text-align: center;
+}
+
+.not-found__text {
+  color: var(--text-muted);
+}
+
+.home__greeting {
+  text-align: center;
+}
+
+/* Where the composer will sit. */
+.home__composer {
+  min-height: calc(var(--space-7) * 2);
+  border: 1px solid var(--divider);
+  border-radius: var(--radius-3);
+}
