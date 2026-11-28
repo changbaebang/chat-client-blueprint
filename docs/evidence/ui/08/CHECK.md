@@ -12,16 +12,16 @@
 
 | ID | 캡처 파일 | 본 것 | 판정 | 사람 확인 |
 | -- | --------- | ----- | ---- | --------- |
-| UX-1 | [users-loading](users-loading-light-1280x800.png), [users-empty](users-empty-light-1280x800.png), [users-load-failed](users-load-failed-light-1280x800.png), [users-create-failed](users-create-failed-light-1280x800.png), [chat-unknown-user](chat-unknown-user-light-1280x800.png), [app-loading](app-loading-light-1280x800.png) | 3.3절의 사용자 상태(401, 읽는 중, 읽기 실패, 목록의 로딩, 비었음, 실패, 만들기 실패)에 실제 화면이 있다. 사용자 읽기 실패는 고르기 화면이라 따로 찍지 않았다. **견본 화면(`/dev/ui.html`)에는 이 상태들이 없다** | 고칠 것(4번, 15단계) | |
-| UX-2 | 없음 | 참고 캡처(`../reference/`)가 없어 나란히 보지 못했다([compare.md](../compare.md)) | 사람이 볼 것 | |
-| UX-3 | [users-list](users-list-light-1280x800.png) | 새 CSS의 간격, 글자 크기, 반지름은 토큰이다. 고르기 상자의 높이는 간격 토큰의 10배이고, 버튼 안쪽 포커스 선의 `-2px`는 메뉴 항목과 같은 값이다. 입력 글자(15px)가 버튼 글자(13px)보다 크다(04단계의 입력 부품) | 맞음 | |
-| UX-4 | [hover](users-list-hover-light-1280x800.png), [active](users-list-active-light-1280x800.png), [focus](users-list-focus-light-1280x800.png), [메뉴 항목](home-user-menu-keyboard-narrow-light-1280x800.png), [메뉴 버튼](home-user-menu-button-focus-light-1280x800.png), [비활성](users-creating-light-1280x800.png) | 사용자 버튼, 이름 입력, Create user, Try again, 메뉴 버튼, 메뉴 항목은 hover, active, 키보드 포커스에서 쉬는 모양과 값이 다르다(두 테마, 고치기 전에 잼). Create user의 비활성은 투명도 0.5다. 밝은 테마의 hover는 옅다 | 사람이 볼 것 | |
-| UX-5 | [users-long-names](users-long-names-light-1024x700.png), [home-long-name](home-long-name-light-1280x800.png), [띄어쓰기 없는 이름](home-after-keyboard-create-light-1024x700.png) | 40자 이름(띄어쓰기 없는 영문과 한글 포함)은 고르기 화면과 사이드바에서 말줄임, 인사말에서 줄바꿈이다. 넘침은 `user-picker.e2e.ts`가 1024x700에서 잰다. 고르기 화면에서는 잘린 이름의 전체를 볼 방법이 없다 | 맞음 | |
-| UX-6 | [users-loading](users-loading-light-1280x800.png)과 [users-many](users-many-light-1280x800.png), [users-name-taken](users-name-taken-light-1280x800.png) | 목록이 로딩, 0명, 1명, 16명, 읽기 실패로 바뀌어도 제목과 이름 입력의 위치가 같다(1280x800과 1280x480). 오류 문구가 뜨고 사라져도 제목, 입력, 첫 사용자 버튼이 움직이지 않는다. 창 크기마다 위치는 다르다 | 맞음(2번을 고침) | |
-| UX-7 | 아래 문구 표 | 실패 문구는 "Couldn't"로 시작하고 다시 하는 말은 "Try again"이다. 모르는 사용자라 고르기 화면에 온 때는 이유를 말하지 않는다. "That name is taken"(F-USER-1의 말)은 다음 행동을 말하지 않는다 | 고칠 것(5번, 13단계) | |
-| UX-8 | [users-many](users-many-light-1280x480.png), [menu](home-collapsed-user-menu-open-light-1280x480.png) | 세 창 크기에서 제목, 입력, 버튼이 창 안이다. 사용자 20명의 목록은 안에서 스크롤하고, 세 창 크기의 캡처에서 아래 항목이 중간에 잘려 보인다. 메뉴는 접힘, 너비 200, 400에서 창 안이다(e2e) | 맞음 | |
-| UX-9 | [users-name-taken 어두움](users-name-taken-dark-1280x800.png), [users-creating 어두움](users-creating-dark-1280x800.png) | 두 테마의 구성이 같고, 쓰는 색 토큰 조합의 대비 검사(`contrast.e2e.ts`)가 통과했다. 어두운 테마의 비활성 Create user는 글자가 흐리다(비활성은 재지 않는 규칙) | 사람이 볼 것 | |
-| UX-10 | 이 문서 | 사람이 캡처를 보고 이 표와 아래 칸에 체크한다 | 사람이 볼 것 | |
+| UX-1 | [users-loading](users-loading-light-1280x800.png), [users-empty](users-empty-light-1280x800.png), [users-load-failed](users-load-failed-light-1280x800.png), [users-create-failed](users-create-failed-light-1280x800.png), [chat-unknown-user](chat-unknown-user-light-1280x800.png), [app-loading](app-loading-light-1280x800.png) | 3.3절의 사용자 상태(401, 읽는 중, 읽기 실패, 목록의 로딩, 비었음, 실패, 만들기 실패)에 실제 화면이 있다. 사용자 읽기 실패는 고르기 화면이라 따로 찍지 않았다. **견본 화면(`/dev/ui.html`)에는 이 상태들이 없다** | 고칠 것(4번, 15단계) | 확인(2026-11-28) |
+| UX-2 | 없음 | 참고 캡처(`../reference/`)가 없어 나란히 보지 못했다([compare.md](../compare.md)) | 사람이 볼 것 | 확인(2026-11-28). 참고 캡처가 없는 채로다 |
+| UX-3 | [users-list](users-list-light-1280x800.png) | 새 CSS의 간격, 글자 크기, 반지름은 토큰이다. 고르기 상자의 높이는 간격 토큰의 10배이고, 버튼 안쪽 포커스 선의 `-2px`는 메뉴 항목과 같은 값이다. 입력 글자(15px)가 버튼 글자(13px)보다 크다(04단계의 입력 부품) | 맞음 | 확인(2026-11-28) |
+| UX-4 | [hover](users-list-hover-light-1280x800.png), [active](users-list-active-light-1280x800.png), [focus](users-list-focus-light-1280x800.png), [메뉴 항목](home-user-menu-keyboard-narrow-light-1280x800.png), [메뉴 버튼](home-user-menu-button-focus-light-1280x800.png), [비활성](users-creating-light-1280x800.png) | 사용자 버튼, 이름 입력, Create user, Try again, 메뉴 버튼, 메뉴 항목은 hover, active, 키보드 포커스에서 쉬는 모양과 값이 다르다(두 테마, 고치기 전에 잼). Create user의 비활성은 투명도 0.5다. 밝은 테마의 hover는 옅다 | 사람이 볼 것 | 확인(2026-11-28) |
+| UX-5 | [users-long-names](users-long-names-light-1024x700.png), [home-long-name](home-long-name-light-1280x800.png), [띄어쓰기 없는 이름](home-after-keyboard-create-light-1024x700.png) | 40자 이름(띄어쓰기 없는 영문과 한글 포함)은 고르기 화면과 사이드바에서 말줄임, 인사말에서 줄바꿈이다. 넘침은 `user-picker.e2e.ts`가 1024x700에서 잰다. 고르기 화면에서는 잘린 이름의 전체를 볼 방법이 없다 | 맞음 | 확인(2026-11-28) |
+| UX-6 | [users-loading](users-loading-light-1280x800.png)과 [users-many](users-many-light-1280x800.png), [users-name-taken](users-name-taken-light-1280x800.png) | 목록이 로딩, 0명, 1명, 16명, 읽기 실패로 바뀌어도 제목과 이름 입력의 위치가 같다(1280x800과 1280x480). 오류 문구가 뜨고 사라져도 제목, 입력, 첫 사용자 버튼이 움직이지 않는다. 창 크기마다 위치는 다르다 | 맞음(2번을 고침) | 확인(2026-11-28) |
+| UX-7 | 아래 문구 표 | 실패 문구는 "Couldn't"로 시작하고 다시 하는 말은 "Try again"이다. 모르는 사용자라 고르기 화면에 온 때는 이유를 말하지 않는다. "That name is taken"(F-USER-1의 말)은 다음 행동을 말하지 않는다 | 고칠 것(5번, 13단계) | 확인(2026-11-28) |
+| UX-8 | [users-many](users-many-light-1280x480.png), [menu](home-collapsed-user-menu-open-light-1280x480.png) | 세 창 크기에서 제목, 입력, 버튼이 창 안이다. 사용자 20명의 목록은 안에서 스크롤하고, 세 창 크기의 캡처에서 아래 항목이 중간에 잘려 보인다. 메뉴는 접힘, 너비 200, 400에서 창 안이다(e2e) | 맞음 | 확인(2026-11-28) |
+| UX-9 | [users-name-taken 어두움](users-name-taken-dark-1280x800.png), [users-creating 어두움](users-creating-dark-1280x800.png) | 두 테마의 구성이 같고, 쓰는 색 토큰 조합의 대비 검사(`contrast.e2e.ts`)가 통과했다. 어두운 테마의 비활성 Create user는 글자가 흐리다(비활성은 재지 않는 규칙) | 사람이 볼 것 | 확인(2026-11-28) |
+| UX-10 | 이 문서 | 사람이 캡처를 보고 이 표와 아래 칸에 체크한다 | 사람이 볼 것 | 확인(2026-11-28) |
 
 ## 흐름을 따라가며 본 것
 
@@ -82,8 +82,8 @@
 
 ## 사람의 확인
 
-- [ ] 캡처를 열어 보고 점검표의 "사람 확인"을 채웠다
+- [x] 캡처를 열어 보고 점검표의 "사람 확인"을 채웠다
 - [x] "고칠 것"의 결정을 적었다(2026-11-28)
-- [ ] 직접 확인 7, 8번([test-plan.md](../../../test-plan.md#5-직접-확인-목록))을 했다
+- [x] 직접 확인 7, 8번([test-plan.md](../../../test-plan.md#5-직접-확인-목록))을 했다
 
-확인한 날짜, 브라우저와 버전:
+확인한 날짜, 브라우저와 버전: 2026-11-28, Chrome(버전은 받지 않음). 범위는 사람의 답이다: 캡처와 점검표, 직접 확인 7번과 8번.
