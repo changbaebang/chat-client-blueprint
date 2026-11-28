@@ -94,14 +94,19 @@ export function startApi(options: StartOptions): { handler: ApiHandler; stop: ()
 }
 
 export function chatApi(): Plugin {
-  // The handler goes on before Vite's own middlewares, so /api is answered here, Host check included.
   const mount = (server: {
     config: { root: string }
-    middlewares: { use(handler: ApiHandler): unknown }
+    middlewares: { use(handler: ApiHandler): unknown; stack: unknown[] }
     httpServer: StartOptions['httpServer']
   }) => {
     const api = startApi({ root: server.config.root, httpServer: server.httpServer })
+    // Vite has mounted its Host check and CORS before it calls this hook. The API has to come before both (ADR-021):
+    // it refuses a foreign Host in the words of the contract and lets no other origin in, a local port included.
+    // Whatever it passes on with next() still goes through Vite's checks. use() appends, so move the entry to the front.
+    // This leans on the middleware list of connect; the smoke tests ask the real servers whether it still holds.
     server.middlewares.use(api.handler)
+    const { stack } = server.middlewares
+    stack.unshift(stack.pop())
   }
   return { name: 'chat-api', configureServer: mount, configurePreviewServer: mount }
 }
