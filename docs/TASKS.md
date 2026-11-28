@@ -49,10 +49,11 @@
 | 05 | `server.started` 로그의 SQLite 버전(DESIGN 12장)과 `/api/ready`의 `SELECT 1`(API.md 8장)은 아직 없다. RDB가 없다 | 06단계 |
 | 05 | 형식이 틀린 경로의 id를 404로 답하는 코드는 아직 없다(ADR-020). `validate.ts`의 `isId`만 있다 | 09단계 |
 | 05 | 종료할 때 답변을 멈추고 기다리는 것과 `server.stopping` 로그의 진행 중 답변 수(DESIGN 6.4절, 12장)는 아직 없다 | 10단계 |
-| 05 | shared 정책 CON-1의 확인 방법은 "응답의 필드 목록을 맞대는 HTTP 테스트는 예정"이라고 한다. 05단계가 `health`, `ready`, 오류 본문의 테스트를 만들었다. 승인된 정책이라 고치지 않았다 | 05단계 검토에서 사람이 정한다 |
+| 05 | `prompts/05-server-foundation.md`의 "막히면"에는 Vite의 Host 검사와 CORS가 플러그인보다 앞이라는 것이 없다(ADR-021) | 블루프린트 문서라 `docs/…` 브랜치에서 따로 고친다. 고칠지는 사람이 정한다 |
 
 처리한 것:
 
+- 05, shared 정책 CON-1의 확인 방법이 이미 만든 테스트를 "예정"이라고 하던 것: `stage/05-server-foundation` 브랜치(2026-11-28, 사람이 정함).
 - 02, `src`에서 `process`나 `Buffer`를 써도 tsc가 잡지 않던 것: `tsconfig.web.json`을 더해 웹 코드를 node 타입 없이 다시 본다. `stage/04-ui-foundation` 브랜치(2026-11-28, 사람이 정함).
 - 02, `check:css`가 색 이름(`white`, `black` 등)을 잡지 않던 것: `fix/css-color-names` 브랜치(2026-11-28).
 - 03, DESIGN 4장과 `docs/API.md`가 두 벌이던 것: `docs/api-single-source` 브랜치(2026-11-28). DESIGN 4장은 절 제목과 링크만 남겼다.
