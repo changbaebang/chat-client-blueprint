@@ -86,6 +86,13 @@
 | 2026-11-28 | `bun run test:e2e:build`(teardown 포함) | Chromium, preview | 4 | 6 | 0 | 0 | 10.8초(빌드 포함 14.2초) | 논리 코어 12, 16 GB | c139e23 |
 | 2026-11-28 | `bun run test:e2e:all src/components/user src/components/shell src/app.e2e.ts src/components/ui/menu.e2e.ts` | Chromium, Firefox, WebKit, 개발 서버 | 4 | 168 | 0 | 3 | 3.0분(명령 전체 178.6초) | 논리 코어 12, 16 GB | c139e23 |
 | 2026-11-28 | `SCREENS_STAGE=08 bun run test:screens`(teardown 포함) | Chromium, 개발 서버 | 4 | 6 | 0 | 0 | 42.5초 | 논리 코어 12, 16 GB | 8a7bd11(`@screens`에 상태를 더한 작업 트리) |
+| 2026-11-28 | `bun run check`(typecheck 둘, 검사 스크립트, 모듈과 HTTP 테스트 609개) | 없음 | 없음 | 609 | 0 | 0 | 명령 전체 32.4초 | 논리 코어 12, 16 GB | 4e5d781 |
+| 2026-11-28 | `bun run test:e2e`(teardown 포함) | Chromium, 개발 서버 | 4 | 89 | 0 | 1 | 49.2초(명령 전체 52.4초) | 논리 코어 12, 16 GB | 4e5d781 |
+| 2026-11-28 | `bun run test:smoke`(teardown 포함) | Chromium, 개발 서버 | 4 | 5 | 0 | 1 | 18.5초(명령 전체 21.1초) | 논리 코어 12, 16 GB | 4e5d781 |
+| 2026-11-28 | `bun run test:e2e:build`(teardown 포함) | Chromium, preview | 4 | 6 | 0 | 0 | 14.9초(빌드 포함 20.9초) | 논리 코어 12, 16 GB | 4e5d781 |
+| 2026-11-28 | `SCREENS_STAGE=08 bun run test:screens`(첫 실행. 1건은 `Unable to capture screenshot` 오류) | Chromium, 개발 서버 | 4 | 5 | 1 | 0 | 47.1초(명령 전체 49.4초) | 논리 코어 12, 16 GB | 4e5d781 |
+| 2026-11-28 | `SCREENS_STAGE=08 bun run test:screens`(한 번 다시) | Chromium, 개발 서버 | 4 | 6 | 0 | 0 | 46.1초(명령 전체 48.8초) | 논리 코어 12, 16 GB | 4e5d781 |
+| 2026-11-28 | `bun run test:e2e:all`(전체, teardown 포함) | Chromium, Firefox, WebKit, 개발 서버 | 4 | 267 | 0 | 3 | 4.3분(명령 전체 259.7초) | 논리 코어 12, 16 GB | 4e5d781 |
 
 Bun 1.4.4, Windows 11 Home. 시간은 Playwright의 요약 줄이고, 괄호 안은 명령 전체의 벽시계 시간이다.
 
