@@ -14,7 +14,7 @@
 - [ ] `CLAUDE.md`는 `@AGENTS.md` 한 줄이다.
 - [ ] `.claude/settings.json`이 DESIGN 10.2절과 같다.
 - [ ] `docs/`에 `DESIGN.md`, `DECISIONS.md`, `TASKS.md`, `test-plan.md`가 있다.
-- [ ] `docs/READING.md`(빈 표)와 `docs/evidence/README.md`가 있다.
+- [ ] `docs/evidence/README.md`가 있다.
 - [ ] 새 세션에서 규칙을 알고 있는지와 `data/` 편집이 거부되는지 시험했다(프롬프트 3).
 - [ ] `.gitattributes`, `.gitignore`, `.editorconfig`가 있다.
 - [ ] 포트폴리오 문서(`prompts/`, 루트의 `TASKS.md`, `docs/DESIGN.md`)는 바뀌지 않았다. 루트의 `README.md`에는 "앱" 절만 더해졌다.
@@ -69,8 +69,6 @@ DESIGN.md에 없는 규칙을 지어내지 않는다. 필요해 보이는 규칙
      12 대기열(선택), 13 예외 상황, 14 단축키와 접근성, 15 결함 찾기, 16 결함 고치기, 17 마무리.
      맨 위에 "진행 방식: 기본" 한 줄을 두고(DESIGN 10.5절. 기본, 빠른 모드, 가벼운 주기 중 사람이 고른다), 그 아래 안정 기준(AGENTS.md 14장)을 한 문단으로 둔다. 00과 01은 반영으로 둔다(이 커밋이 01의 반영이다). 브랜치 이름은 stage/<번호>-<영어 이름>이다(01은 main).
    - docs/test-plan.md: DESIGN 11장을 옮긴 뼈대. "잰 시간" 표와 "직접 확인 목록"은 머리줄만 둔다.
-   - docs/READING.md: 표 하나. 열은 단계, 파일:줄, 무엇을 보나, 왜 중요한가, 읽음(빈 칸), 내 말로(빈 칸).
-     맨 위에 "사람이 읽고 체크한다. 질문이 나올 핵심 15~20곳을 먼저 읽는다." 한 줄.
    - docs/evidence/README.md: 화면 캡처(ui/<단계>/), 일반 AI 에이전트 웹앱 캡처(ui/reference/), 측정표, 직접 확인 기록을 둔다는 한 문단.
    - README.md: 이미 있는 포트폴리오 소개다. 끝에 "## 앱" 절을 더하고 "준비 중" 한 줄만 쓴다(17단계에서 채운다).
 3. git add 뒤 git status --short 로 바뀐 파일 목록을 보인다.
