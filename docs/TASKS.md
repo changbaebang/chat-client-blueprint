@@ -39,9 +39,9 @@
 | 02 | 00단계 문서는 Bun을 winget으로 설치한다고 가정하지만, 이 PC의 Bun은 npm 전역 설치였다. npm 설치는 Node에 기대므로 "Git만 설치된 PC"라는 전제와도 다르다 | 00단계 "막히면"에 더할 것. 블루프린트 문서라 `docs/…` 브랜치에서 따로 고친다 |
 | 03 | `response.failed`의 `error.code`가 `ErrorCode` 전체다. 권장안: 서버가 쓰는 코드를 정해 좁힌다 | 10단계에서 웹이 이 코드로 분기하기 전 |
 | 03 | e2e 서버 로그에 Vite의 `configLoader: 'native'` 경고가 나온다(확장자 없는 import: `vite.config.ts:3`, `server/plugin.ts:2`). 지금은 통과한다 | Vite의 주 버전을 올리기 전 |
-| 03 | `check:css`의 색 함수 검사는 `hwb()`, `lab()`, `lch()`, `oklab()`, `color()`를 잡지 않는다. 색 이름 검사를 넣다가 코드에서 봤다 | 04단계 전에 넣을지 정한다 |
 
 처리한 것:
 
 - 02, `check:css`가 색 이름(`white`, `black` 등)을 잡지 않던 것: `fix/css-color-names` 브랜치(2026-11-28).
 - 03, DESIGN 4장과 `docs/API.md`가 두 벌이던 것: `docs/api-single-source` 브랜치(2026-11-28). DESIGN 4장은 절 제목과 링크만 남겼다.
+- 03, `check:css`가 `hwb()`, `lab()`, `lch()`, `oklab()`, `color()`를 잡지 않던 것: `fix/css-color-functions` 브랜치(2026-11-28).
