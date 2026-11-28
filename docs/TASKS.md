@@ -13,7 +13,7 @@
 | 00 | 환경 준비 | 없음 | 반영 | | 파일을 만들지 않는 단계 |
 | 01 | 저장소와 에이전트 규칙 | main | 반영 | d613a8d | 해시는 02단계 브랜치의 첫 커밋에서 채웠다 |
 | 02 | 패키지와 도구 | stage/02-packages | 반영 | e9cdc93 | 2026-11-19 합류 전 실행(e9cdc93, Bun 1.4.4): `check` 45 pass 0 fail, `test:e2e` 2 passed(8.1초), `test:e2e:build` 2 passed(7.2초). 알려진 한계: `check:imports`는 JSX 글자 속 작은따옴표나 `/`를 그 줄 끝까지 문자열로 읽는다(READING 02) |
-| 03 | 계약 | stage/03-contracts | 진행 | | |
+| 03 | 계약 | stage/03-contracts | 반영 | b9c843f | 2026-11-28 합류 전 실행(b9c843f, Bun 1.4.4): `check` 53 pass 0 fail, `test:e2e` 2 passed(10.4초), `test:e2e:build` 2 passed(7.8초). `shared` 정책 승인 |
 | 04 | 기초 UI | stage/04-ui-foundation | 대기 | | |
 | 05 | 기초 API | stage/05-server-foundation | 대기 | | |
 | 06 | 관계형 저장소 | stage/06-rdb | 대기 | | |
@@ -37,6 +37,7 @@
 | --------- | ---- | ---- |
 | 02 | `tsconfig.json` 하나에 DOM과 node 타입이 함께 있어, `src`에서 `process`나 `Buffer`를 써도 tsc가 잡지 않는다 | 03~04단계에서 화면 코드가 생길 때 |
 | 02 | `check:css`는 `white`, `black` 같은 색 이름을 잡지 않는다. DESIGN 9.13절이 정한 범위의 빈틈이다 | 04단계 전에 넣을지 정한다 |
+| 02 | 00단계 문서는 Bun을 winget으로 설치한다고 가정하지만, 이 PC의 Bun은 npm 전역 설치였다. npm 설치는 Node에 기대므로 "Git만 설치된 PC"라는 전제와도 다르다 | 00단계 "막히면"에 더할 것. 블루프린트 문서라 `docs/…` 브랜치에서 따로 고친다 |
 | 03 | `response.failed`의 `error.code`가 `ErrorCode` 전체다. 권장안: 서버가 쓰는 코드를 정해 좁힌다 | 10단계에서 웹이 이 코드로 분기하기 전 |
 | 03 | DESIGN 4장과 `docs/API.md`가 두 벌이다. 권장안: DESIGN 4장을 "`docs/API.md`가 원본이다"라는 링크로 줄이고, 두 벌의 표를 맞대는 `scripts/contract-docs.test.ts`도 함께 고친다 | 03단계 반영 뒤 |
-| 02 | 00단계 문서는 Bun을 winget으로 설치한다고 가정하지만, 이 PC의 Bun은 npm 전역 설치였다. npm 설치는 Node에 기대므로 "Git만 설치된 PC"라는 전제와도 다르다 | 00단계 "막히면"에 더할 것. 블루프린트 문서라 `docs/…` 브랜치에서 따로 고친다 |
+| 03 | e2e 서버 로그에 Vite의 `configLoader: 'native'` 경고가 나온다(확장자 없는 import: `vite.config.ts:3`, `server/plugin.ts:2`). 지금은 통과한다 | Vite의 주 버전을 올리기 전 |
