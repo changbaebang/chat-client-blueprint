@@ -1,0 +1,138 @@
+/* Design tokens. The only file with color values and theme rules (STYLE-4, STYLE-6).
+   Spacing, type, line height and radius use these steps and nothing between them (UX-3). */
+
+:root {
+  /* Space: 4, 8, 12, 16, 24, 32, 48 */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+
+  /* Type: 12, 13, 15, 18, 28 */
+  --font-size-1: 12px;
+  --font-size-2: 13px;
+  --font-size-3: 15px;
+  --font-size-4: 18px;
+  --font-size-5: 28px;
+
+  /* Line height: headings, body */
+  --leading-1: 1.25;
+  --leading-2: 1.5;
+
+  /* Radius: controls, floating boxes, large boxes */
+  --radius-1: 6px;
+  --radius-2: 10px;
+  --radius-3: 16px;
+  --radius-round: 999px;
+
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-bold: 600;
+  --font-sans: 'Geist Variable', system-ui, 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;
+
+  --duration-fast: 120ms;
+  --duration-medium: 200ms;
+
+  /* Fixed sizes */
+  --control-height: 32px;
+  --sidebar-rail: 56px;
+  --content-max: 768px;
+  --menu-width: 180px;
+  --dialog-width: 420px;
+
+  /* Light theme */
+  color-scheme: light;
+  --bg: #ffffff;
+  --bg-sidebar: #f6f5f3;
+  --bg-raised: #ffffff;
+  --bg-hover: #eceae6;
+  --bg-active: #e1ded8;
+  --bg-skeleton: #e4e1db;
+  --bg-tooltip: #1c1b19;
+  --on-tooltip: #ffffff;
+  --text: #1c1b19;
+  --text-muted: #55524c;
+  --accent-text: #2348b8;
+  --danger-text: #a1251d;
+  --icon: #55524c;
+  --border: #75716a;
+  --divider: #e0ddd7;
+  --focus: #2f5bd7;
+  --accent: #2f5bd7;
+  --accent-hover: #284fbd;
+  --accent-active: #2143a1;
+  --on-accent: #ffffff;
+  --danger: #b3261e;
+  --danger-hover: #9c211a;
+  --danger-active: #861c16;
+  --on-danger: #ffffff;
+  --backdrop: rgb(0 0 0 / 45%);
+  --shadow: 0 8px 24px rgb(0 0 0 / 14%);
+}
+
+/* Dark theme: the system setting, unless data-theme asks for light. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    color-scheme: dark;
+    --bg: #1b1b1a;
+    --bg-sidebar: #141413;
+    --bg-raised: #252523;
+    --bg-hover: #30302d;
+    --bg-active: #3b3b37;
+    --bg-skeleton: #33332f;
+    --bg-tooltip: #edece8;
+    --on-tooltip: #1b1b1a;
+    --text: #edece8;
+    --text-muted: #b4b1a9;
+    --accent-text: #9db6ff;
+    --danger-text: #ff9a91;
+    --icon: #b4b1a9;
+    --border: #8b887f;
+    --divider: #34342f;
+    --focus: #9db6ff;
+    --accent: #8aa8ff;
+    --accent-hover: #9db6ff;
+    --accent-active: #b3c6ff;
+    --on-accent: #0d1530;
+    --danger: #ff8a80;
+    --danger-hover: #ff9d94;
+    --danger-active: #ffb3ac;
+    --on-danger: #2a0906;
+    --backdrop: rgb(0 0 0 / 60%);
+    --shadow: 0 8px 24px rgb(0 0 0 / 45%);
+  }
+}
+
+/* The same dark values when data-theme asks for dark. Keep both blocks alike. */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #1b1b1a;
+  --bg-sidebar: #141413;
+  --bg-raised: #252523;
+  --bg-hover: #30302d;
+  --bg-active: #3b3b37;
+  --bg-skeleton: #33332f;
+  --bg-tooltip: #edece8;
+  --on-tooltip: #1b1b1a;
+  --text: #edece8;
+  --text-muted: #b4b1a9;
+  --accent-text: #9db6ff;
+  --danger-text: #ff9a91;
+  --icon: #b4b1a9;
+  --border: #8b887f;
+  --divider: #34342f;
+  --focus: #9db6ff;
+  --accent: #8aa8ff;
+  --accent-hover: #9db6ff;
+  --accent-active: #b3c6ff;
+  --on-accent: #0d1530;
+  --danger: #ff8a80;
+  --danger-hover: #ff9d94;
+  --danger-active: #ffb3ac;
+  --on-danger: #2a0906;
+  --backdrop: rgb(0 0 0 / 60%);
+  --shadow: 0 8px 24px rgb(0 0 0 / 45%);
+}
