@@ -83,9 +83,9 @@
 | `server/store` | `server/store/POLICY.md` | 승인 |
 | `server/reply` | `server/reply/POLICY.md` | 없음 |
 | `server/lib` | `server/lib/POLICY.md` | 승인 |
-| `src/api` | `src/api/POLICY.md` | 없음 |
+| `src/api` | `src/api/POLICY.md` | 작성 중 |
 | `src/lib` | `src/lib/POLICY.md` | 승인 |
-| `src/state` | `src/state/POLICY.md` | 없음 |
+| `src/state` | `src/state/POLICY.md` | 작성 중 |
 | `src/components` | `src/components/POLICY.md` | 승인 |
 | `src/styles` | `src/styles/POLICY.md` | 승인 |
 
