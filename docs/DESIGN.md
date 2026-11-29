@@ -1283,6 +1283,7 @@ server  와  src 는 서로 가져오지 않는다(EDGE-1)
 | `store.retry` | `op`, `code`, `attempt` | Windows의 파일 잠금이 얼마나 자주 나는지 |
 | `recovery.fixed` | `kind`, `chatId`, 임시 파일이면 `file` | 두 저장소가 얼마나 자주 어긋나는지 |
 | `recovery.unfixed`(level `error`) | `kind`, `chatId` | 사람이 원인을 봐야 하는 어긋남(`ownerId`가 다름, 깨진 문서) |
+| `chat.document_left`(level `warn`) | `chatId`, `code` | 채팅을 지웠는데 문서 파일이 남았다. 삭제는 성공이고 복구가 파일을 지운다(5.4절) |
 | `server.started`, `server.stopping` | 데이터 폴더, 런타임과 SQLite 버전, 진행 중 답변 수 | |
 | `error` | `reqId`, `name`, `message`, `stack` | 요청 본문은 남기지 않는다(HTTP-6) |
 

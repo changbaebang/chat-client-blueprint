@@ -198,7 +198,10 @@ describe('GET /api/users/me', () => {
 
 describe('the paths that need a user (HTTP-3)', () => {
   const CHAT = `cht_${'a'.repeat(20)}`
-  /** Routes the app does not have yet, so that a test can see who reaches a route under /api/chats. */
+  /**
+   * Routes the app does not have, so that a test can see who reaches a route under /api/chats. The chat routes
+   * themselves are checked in chats.test.ts.
+   */
   function probes() {
     const seen: Array<string | undefined> = []
     const route = (method: Route['method'], path: string): Route => ({
@@ -211,24 +214,20 @@ describe('the paths that need a user (HTTP-3)', () => {
       },
     })
     const routes = [
-      route('GET', '/api/chats'),
-      route('POST', '/api/chats'),
-      route('GET', '/api/chats/:id'),
-      route('PATCH', '/api/chats/:id'),
-      route('DELETE', '/api/chats/:id'),
-      route('GET', '/api/chats/:id/messages'),
+      route('GET', '/api/chats/:id/probe'),
+      route('POST', '/api/chats/probe/new'),
+      route('PATCH', '/api/chats/:id/probe'),
+      route('DELETE', '/api/chats/:id/probe'),
     ]
     return { routes, seen }
   }
 
   const requests = [
-    ['GET', '/api/chats'],
-    ['GET', '/api/chats?pinned=true'],
-    ['POST', '/api/chats'],
-    ['GET', `/api/chats/${CHAT}`],
-    ['PATCH', `/api/chats/${CHAT}`],
-    ['DELETE', `/api/chats/${CHAT}`],
-    ['GET', `/api/chats/${CHAT}/messages`],
+    ['GET', `/api/chats/${CHAT}/probe`],
+    ['GET', `/api/chats/${CHAT}/probe?pinned=true`],
+    ['POST', '/api/chats/probe/new'],
+    ['PATCH', `/api/chats/${CHAT}/probe`],
+    ['DELETE', `/api/chats/${CHAT}/probe`],
   ] as const
 
   for (const [method, path] of requests) {

@@ -1,6 +1,16 @@
 import { describe, expect, test } from 'bun:test'
 import { DomainError } from '../domain/errors'
-import { isId, readBoolean, readCreateUserInput, readId, readOneOf, readString } from './validate'
+import {
+  isId,
+  readBoolean,
+  readChatListQuery,
+  readCreateChatInput,
+  readCreateUserInput,
+  readId,
+  readOneOf,
+  readString,
+  readUpdateChatInput,
+} from './validate'
 
 /** The invalid_request the function must throw, as its code and the paths of its fields. */
 function rejection(read: () => unknown) {
@@ -120,6 +130,84 @@ describe('readCreateUserInput', () => {
   test('refuses a body that is not an object', () => {
     for (const body of [undefined, null, 'Kim', 1, true, ['Kim']]) {
       expect({ body, rejected: rejection(() => readCreateUserInput(body)) }).toEqual({ body, rejected: invalid('body') })
+    }
+  })
+})
+
+describe('readChatListQuery', () => {
+  const read = (query: string) => readChatListQuery(new URLSearchParams(query))
+
+  test('gives a limit of 20 and no cursor when the query says nothing', () => {
+    expect(read('')).toStrictEqual({ limit: 20 })
+    expect(read('other=1')).toStrictEqual({ limit: 20 })
+  })
+
+  test('takes a limit of 1 to 50 and a cursor as it is', () => {
+    expect(read('limit=1')).toStrictEqual({ limit: 1 })
+    expect(read('limit=50&cursor=abc')).toStrictEqual({ limit: 50, cursor: 'abc' })
+  })
+
+  test('asks for the pinned list with pinned=true, whatever else is there', () => {
+    expect(read('pinned=true')).toStrictEqual({ pinned: true })
+    expect(read('pinned=true&limit=0&cursor=')).toStrictEqual({ pinned: true })
+  })
+
+  test('refuses a limit that is no whole number from 1 to 50, an empty cursor and another value of pinned', () => {
+    for (const [query, path] of [
+      ['limit=0', 'limit'],
+      ['limit=51', 'limit'],
+      ['limit=', 'limit'],
+      ['limit=1.0', 'limit'],
+      ['limit=%201', 'limit'],
+      ['limit=0x1', 'limit'],
+      ['cursor=', 'cursor'],
+      ['pinned=false', 'pinned'],
+      ['pinned=True', 'pinned'],
+    ] as const) {
+      expect({ query, rejected: rejection(() => read(query)) }).toEqual({ query, rejected: invalid(path) })
+    }
+  })
+})
+
+describe('readCreateChatInput', () => {
+  test('takes no body, an empty object and a title, which it cleans', () => {
+    expect(readCreateChatInput(undefined)).toStrictEqual({})
+    expect(readCreateChatInput({})).toStrictEqual({})
+    expect(readCreateChatInput({ title: '  a   b ', pinned: true })).toStrictEqual({ title: 'a b' })
+  })
+
+  test('refuses a title of the wrong kind or length', () => {
+    for (const title of [null, 1, '', '  ', 'a'.repeat(121)]) {
+      expect({ title, rejected: rejection(() => readCreateChatInput({ title })) }).toEqual({ title, rejected: invalid('title') })
+    }
+  })
+
+  test('refuses a body that is not an object', () => {
+    for (const body of [null, [], 'x', 1]) {
+      expect({ body, rejected: rejection(() => readCreateChatInput(body)) }).toEqual({ body, rejected: invalid('body') })
+    }
+  })
+})
+
+describe('readUpdateChatInput', () => {
+  test('returns the fields that are named, the title cleaned', () => {
+    expect(readUpdateChatInput({ title: ' a  b ' })).toStrictEqual({ title: 'a b' })
+    expect(readUpdateChatInput({ pinned: false, id: 'x' })).toStrictEqual({ pinned: false })
+    expect(readUpdateChatInput({ title: 'a', pinned: true })).toStrictEqual({ title: 'a', pinned: true })
+  })
+
+  test('refuses a body that names neither field or is not an object', () => {
+    for (const body of [undefined, null, [], {}, { name: 'x' }]) {
+      expect({ body, rejected: rejection(() => readUpdateChatInput(body)) }).toEqual({ body, rejected: invalid('body') })
+    }
+  })
+
+  test('refuses a field of the wrong kind or length', () => {
+    for (const title of [null, '', 'a'.repeat(121)]) {
+      expect({ title, rejected: rejection(() => readUpdateChatInput({ title })) }).toEqual({ title, rejected: invalid('title') })
+    }
+    for (const pinned of [null, 'true', 1]) {
+      expect({ pinned, rejected: rejection(() => readUpdateChatInput({ pinned })) }).toEqual({ pinned, rejected: invalid('pinned') })
     }
   })
 })

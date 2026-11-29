@@ -83,6 +83,8 @@ export async function startApi(options: StartOptions): Promise<{ handler: ApiHan
     clock,
     ids: createIds(),
     users: stores.users,
+    chats: stores.chats,
+    docs: stores.docs,
     // A database that does not answer makes ping throw, which the route also reads as not ready.
     ready: async () => {
       stores.ping()

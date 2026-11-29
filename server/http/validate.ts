@@ -1,6 +1,6 @@
 // Input checks (HTTP-9): each function returns the value in its contract type or throws invalid_request with the field.
 // The messages never repeat the value, because they reach the response of a request whose body is private.
-import type { CreateUserInput } from '../../shared/contract'
+import type { ChatListQuery, CreateChatInput, CreateUserInput, UpdateChatInput } from '../../shared/contract'
 import { LIMITS } from '../../shared/limits'
 import { DomainError } from '../domain/errors'
 
@@ -62,4 +62,49 @@ function readObject(value: unknown): Record<string, unknown> {
 export function readCreateUserInput(body: unknown): CreateUserInput {
   const { displayName } = readObject(body)
   return { displayName: readString(displayName, 'displayName', { min: 1, max: LIMITS.DISPLAY_NAME_MAX }) }
+}
+
+/** The longest cursor the server makes is far shorter; anything longer is not read at all. */
+const CURSOR_MAX = 200
+
+/** A whole number from 1 to PAGE_LIMIT_MAX, written with digits only. */
+function readLimit(value: string): number {
+  if (!/^[1-9]\d*$/.test(value) || Number(value) > LIMITS.PAGE_LIMIT_MAX) {
+    return invalid('limit', `Must be a number from 1 to ${LIMITS.PAGE_LIMIT_MAX}`)
+  }
+  return Number(value)
+}
+
+/** The query of GET /api/chats. The pinned list takes no other query. What the cursor holds is domain's to read. */
+export function readChatListQuery(query: URLSearchParams): ChatListQuery {
+  const pinned = query.get('pinned')
+  if (pinned !== null) {
+    readOneOf(pinned, 'pinned', ['true'])
+    return { pinned: true }
+  }
+  const limit = query.get('limit')
+  const cursor = query.get('cursor')
+  return {
+    limit: limit === null ? LIMITS.PAGE_LIMIT_DEFAULT : readLimit(limit),
+    ...(cursor === null ? {} : { cursor: readString(cursor, 'cursor', { min: 1, max: CURSOR_MAX, spaces: 'keep' }) }),
+  }
+}
+
+const readTitle = (value: unknown) => readString(value, 'title', { min: 1, max: LIMITS.TITLE_MAX, spaces: 'collapse' })
+
+/** The body of POST /api/chats, which may be left out altogether. */
+export function readCreateChatInput(body: unknown): CreateChatInput {
+  if (body === undefined) return {}
+  const { title } = readObject(body)
+  return title === undefined ? {} : { title: readTitle(title) }
+}
+
+/** The body of PATCH /api/chats/:id: title, pinned or both. */
+export function readUpdateChatInput(body: unknown): UpdateChatInput {
+  const { title, pinned } = readObject(body)
+  if (title === undefined && pinned === undefined) return invalid('body', 'Must name title or pinned')
+  return {
+    ...(title === undefined ? {} : { title: readTitle(title) }),
+    ...(pinned === undefined ? {} : { pinned: readBoolean(pinned, 'pinned') }),
+  }
 }

@@ -4,12 +4,13 @@ import type { IncomingMessage, ServerResponse } from 'node:http'
 import type { User } from '../shared/contract'
 import type { Config } from './config'
 import { DomainError } from './domain/errors'
-import type { Clock, Ids, Log, UserRepo } from './domain/ports'
+import type { ChatDocs, ChatRepo, Clock, Ids, Log, UserRepo } from './domain/ports'
 import { readJsonBody } from './http/body'
 import { sendError } from './http/errors'
 import { assignRequestId, checkOrigin, identifyUser, logRequest, needsUser, requireUser } from './http/guards'
 import { createRouter } from './http/router'
 import type { Route } from './http/router'
+import { chatRoutes } from './http/routes/chats'
 import { healthRoutes } from './http/routes/health'
 import { userRoutes } from './http/routes/users'
 
@@ -22,6 +23,8 @@ export type ApiDeps = {
   clock: Clock
   ids: Ids
   users: UserRepo
+  chats: ChatRepo
+  docs: ChatDocs
   /** Whether the server can do its work, for GET /api/ready. */
   ready: () => Promise<boolean>
   /** True once the server has started to stop; every /api request is then 503 (DESIGN 6.4). */
@@ -30,7 +33,7 @@ export type ApiDeps = {
 
 /** extraRoutes lets a test add routes that the app does not have. */
 export function createApi(deps: ApiDeps, extraRoutes: readonly Route[] = []): ApiHandler {
-  const router = createRouter([...healthRoutes(deps), ...userRoutes(deps), ...extraRoutes])
+  const router = createRouter([...healthRoutes(deps), ...userRoutes(deps), ...chatRoutes(deps), ...extraRoutes])
 
   async function handle(req: IncomingMessage, res: ServerResponse, path: string, query: URLSearchParams) {
     // 1 and 2: request id and access log. The match is only looked up here, for the route name in the log.

@@ -6,7 +6,16 @@ import type { AddressInfo } from 'node:net'
 import { connect } from 'node:net'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import type { DuplicateMessageBody, HealthBody, ReadyBody, User, UserBody, UserList } from '../../shared/contract'
+import type {
+  ChatPage,
+  ChatSummary,
+  DuplicateMessageBody,
+  HealthBody,
+  ReadyBody,
+  User,
+  UserBody,
+  UserList,
+} from '../../shared/contract'
 import type { ErrorBody, FieldError } from '../../shared/errors'
 import { createApi } from '../app'
 import type { ApiDeps, ApiHandler } from '../app'
@@ -29,6 +38,18 @@ export const FIELD_ERROR_FIELDS = Object.keys({ path: true, message: true } sati
 export const USER_FIELDS = Object.keys({ id: true, displayName: true, createdAt: true } satisfies Record<keyof User, true>)
 export const USER_BODY_FIELDS = Object.keys({ user: true } satisfies Record<keyof UserBody, true>)
 export const USER_LIST_FIELDS = Object.keys({ users: true } satisfies Record<keyof UserList, true>)
+export const CHAT_SUMMARY_FIELDS = Object.keys(
+  {
+    id: true,
+    title: true,
+    createdAt: true,
+    updatedAt: true,
+    messageCount: true,
+    pinnedAt: true,
+    answering: true,
+  } satisfies Record<keyof ChatSummary, true>,
+)
+export const CHAT_PAGE_FIELDS = Object.keys({ chats: true, nextCursor: true } satisfies Record<keyof ChatPage, true>)
 
 export type TestServer = { port: number; url: string; close: () => Promise<void> }
 
@@ -202,6 +223,8 @@ export async function startTestApi(options: TestApiOptions = {}) {
     ids: createIds(),
     ready: async () => isWritable(dataDir),
     users: store.stores.users,
+    chats: store.stores.chats,
+    docs: store.stores.docs,
     ...options.deps,
   }
   const server = await listen(createApi(deps, options.routes))
@@ -210,6 +233,9 @@ export async function startTestApi(options: TestApiOptions = {}) {
     dataDir,
     temp,
     log,
+    /** The stores behind the API, and their folder: for what no request can set up or see. */
+    stores: store.stores,
+    storeDir: store.dataDir,
     close: async () => {
       await server.close()
       store.remove()
