@@ -11,12 +11,35 @@ type MenuProps = {
   items: MenuItem[]
   /** Which edge of the button the list lines up with. */
   align?: 'start' | 'end'
-  /** Whether the list opens below the button or above it. */
-  side?: 'bottom' | 'top'
+  /** Whether the list opens below the button or above it; auto takes the side that has room (F-LIST-5). */
+  side?: 'bottom' | 'top' | 'auto'
+}
+
+/** The nearest box around the element that scrolls up and down, or null when only the window does. */
+function scrollBox(element: Element): Element | null {
+  for (let at = element.parentElement; at; at = at.parentElement) {
+    const { overflowY } = getComputedStyle(at)
+    if (overflowY === 'auto' || overflowY === 'scroll') return at
+  }
+  return null
+}
+
+/** Below the button if the list, at its real height, fits there or has no more room above; otherwise above. */
+function sideWithRoom(button: Element, list: Element): 'bottom' | 'top' {
+  const box = scrollBox(button)?.getBoundingClientRect()
+  const top = Math.max(0, box?.top ?? 0)
+  const bottom = Math.min(window.innerHeight, box?.bottom ?? window.innerHeight)
+  const from = button.getBoundingClientRect()
+  const drawn = list.getBoundingClientRect()
+  // The height of the list and its gap to the button, on whichever side it is drawn right now.
+  const needed = drawn.height + Math.max(drawn.top - from.bottom, from.top - drawn.bottom)
+  const below = bottom - from.bottom
+  return below >= needed || below >= from.top - top ? 'bottom' : 'top'
 }
 
 export function Menu({ label, icon, items, align = 'start', side = 'bottom' }: MenuProps) {
   const [open, setOpen] = useState(false)
+  const [chosen, setChosen] = useState<'bottom' | 'top'>('bottom')
   const rootRef = useRef<HTMLDivElement>(null)
   const triggerRef = useRef<HTMLButtonElement>(null)
   const listRef = useRef<HTMLDivElement>(null)
@@ -25,9 +48,14 @@ export function Menu({ label, icon, items, align = 'start', side = 'bottom' }: M
   const enabledItems = () =>
     Array.from(listRef.current?.querySelectorAll<HTMLButtonElement>('[role="menuitem"]:not(:disabled)') ?? [])
 
+  // Before the list is painted: measured, put on its side, and its first item focused without scrolling anything.
   useLayoutEffect(() => {
-    if (open) enabledItems()[0]?.focus()
-  }, [open])
+    if (!open) return
+    if (side === 'auto' && triggerRef.current && listRef.current) {
+      setChosen(sideWithRoom(triggerRef.current, listRef.current))
+    }
+    enabledItems()[0]?.focus({ preventScroll: true })
+  }, [open, side])
 
   useEffect(() => {
     if (!open) return
@@ -42,7 +70,8 @@ export function Menu({ label, icon, items, align = 'start', side = 'bottom' }: M
   }, [open])
 
   const closeToButton = () => {
-    triggerRef.current?.focus()
+    // Closing leaves the scroll where it is (F-LIST-5).
+    triggerRef.current?.focus({ preventScroll: true })
     setOpen(false)
   }
 
@@ -84,7 +113,7 @@ export function Menu({ label, icon, items, align = 'start', side = 'bottom' }: M
         {icon}
       </IconButton>
       {open && (
-        <div ref={listRef} id={listId} className="menu__list" role="menu" aria-label={label} data-align={align} data-side={side}>
+        <div ref={listRef} id={listId} className="menu__list" role="menu" aria-label={label} data-align={align} data-side={side === 'auto' ? chosen : side}>
           {items.map((item) => (
             <button
               key={item.id}
