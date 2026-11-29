@@ -2,9 +2,10 @@
 // sent with every request. This file knows no addresses; the components move the user around (STATE-7).
 import { createContext, type ReactNode, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import type { User } from '../../shared/contract'
-import { ApiError, onUnauthorized, setUserId } from '../api/client'
+import { onUnauthorized, setUserId } from '../api/client'
 import * as usersApi from '../api/users'
 import { readStored, removeStored, writeStored } from '../lib/storage'
+import { readOnceMore } from './read-again'
 
 /** F-USER-2. */
 const KEY = 'chat:user'
@@ -22,15 +23,7 @@ export type UserValue = State & {
 
 const UserContext = createContext<UserValue | null>(null)
 
-/** GET /api/users/me, once more when no answer came (DESIGN 3.3). An answer is not asked for again, failing or not. */
-async function readMe(): Promise<User> {
-  try {
-    return (await usersApi.me()).user
-  } catch (error) {
-    if (error instanceof ApiError) throw error
-    return (await usersApi.me()).user
-  }
-}
+const readMe = async (): Promise<User> => (await readOnceMore(() => usersApi.me())).user
 
 export function UserProvider({ children }: { children: ReactNode }) {
   const [storedId] = useState(() => readStored(KEY, ''))
