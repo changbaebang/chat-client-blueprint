@@ -27,7 +27,7 @@
 
 - **규칙:** `ui`는 다른 하위 폴더를 가져오지 않고, 나머지는 표의 마지막 칸만 가져온다.
 - **이유:** 순환을 막고, 바꿀 때 영향이 미치는 범위를 표로 안다.
-- **예:** `src/components/shell/app-shell.tsx:6`~`:8`이 `home`과 `ui`를 가져온다.
+- **예:** `src/components/shell/app-shell.tsx:6`~`:9`이 `chat`, `home`, `ui`를 가져오고, `chat`의 `src/components/chat/chat-menu.tsx:3`은 `ui`를 가져온다.
 - **확인 방법:** `check:imports`.
 
 #### COMP-2. `ui`의 부품은 props로만 동작한다. state, api, 화면 문구를 모른다 (반드시)
@@ -48,35 +48,35 @@
 
 - **규칙:** 한 화면의 훅은 그 폴더에, 여러 폴더의 훅은 `src/lib`에 둔다.
 - **이유:** 쓰는 곳 가까이 둔다.
-- **예:** 아직 해당하는 훅이 없다.
+- **예:** `src/components/chat/use-chat-actions.ts:24`의 훅은 채팅 메뉴가 있는 폴더에 있다. `shell`도 쓰는 것은 "알려진 차이"를 본다.
 - **확인 방법:** 리뷰.
 
 #### COMP-5. 문서 전체에서 요소를 찾는 코드는 앱 전체에 묻는 질문에만 쓴다 (기본)
 
 - **규칙:** `document.querySelector`는 "열린 다이얼로그가 있나" 같은 앱 전체의 질문에만 쓴다. 화면의 요소는 ref로 잡는다.
 - **이유:** 같은 화면이 둘 뜨면 엉뚱한 입력창에 포커스가 간다.
-- **예:** `src/components/shell/app-shell.tsx:48`(열린 다이얼로그나 메뉴), `src/components/ui/focus.ts:28`(화면의 `h1`).
+- **예:** `src/components/shell/app-shell.tsx:50`(열린 다이얼로그나 메뉴), `src/components/ui/focus.ts:28`(화면의 `h1`). 행의 메뉴 버튼은 ref 안에서 찾는다(`src/components/shell/chat-row.tsx:35`).
 - **확인 방법:** 리뷰.
 
 #### COMP-6. 많이 그려지는 목록 항목만 memo로 감싼다 (기본)
 
 - **규칙:** 채팅 행과 끝난 메시지처럼 많이 그려지는 항목만 memo로 감싼다.
 - **이유:** 필요한 곳에만 비용을 쓴다.
-- **예:** 아직 해당하는 항목이 없다.
+- **예:** `src/components/shell/chat-row.tsx:22`의 채팅 행. 행이 받는 `focus`는 `src/components/shell/chat-list.tsx:64`에서 같은 참조를 지킨다.
 - **확인 방법:** e2e의 렌더 횟수.
 
 #### COMP-7. 열고 닫는 UI는 닫힐 때 연 곳으로, 그곳이 사라졌으면 화면의 `h1`로 포커스를 돌려준다 (기본)
 
 - **규칙:** 포커스가 `body`로 떨어지지 않게 한다. 그사이 사용자가 옮긴 포커스는 건드리지 않는다(DESIGN 3.5절).
 - **이유:** 포커스가 `body`로 떨어지면 키보드 사용자가 길을 잃는다.
-- **예:** `src/components/ui/focus.ts:16`, 쓰는 곳은 `src/components/ui/dialog.tsx:25`, `menu.tsx:37`, `toast.tsx:60`.
+- **예:** `src/components/ui/focus.ts:16`, 쓰는 곳은 `src/components/ui/dialog.tsx:25`, `menu.tsx:65`, `toast.tsx:60`, 채팅을 지운 뒤는 `src/components/chat/use-chat-actions.ts:54`. 자리를 옮긴 행은 `src/components/shell/chat-row.tsx:35`가 포커스를 받는다.
 - **확인 방법:** e2e.
 
 #### COMP-8. 글 입력에서 Enter를 처리하는 곳은 모두 조합 중을 거른다 (반드시)
 
 - **규칙:** DESIGN 7.3절의 조건으로 거른다.
 - **이유:** 한글 마지막 글자가 두 번 들어가거나 조합 중에 보내진다.
-- **예:** `src/components/user/user-picker.tsx:100`.
+- **예:** `src/components/user/user-picker.tsx:100`, `src/components/chat/chat-name-input.tsx:43`.
 - **확인 방법:** e2e.
 
 #### COMP-9. 사용자 글과 답변을 HTML 문자열로 넣지 않는다 (반드시)
@@ -92,7 +92,7 @@
 
 ## 알려진 차이
 
-없음.
+- COMP-4: `chat/use-chat-actions.ts`는 `chat`과 `shell`이 함께 쓰지만 `chat`에 둔다. state와 `ui`의 토스트를 가져와서 `src/lib`으로 옮길 수 없다(LIB-1). (해석, 2026-11-29)
 
 ## 변경 기록
 
@@ -100,3 +100,4 @@
 - 2026-11-28, COMP-1~COMP-9, 승인(사람이 정함), 4159db4, 사람의 승인, 04단계.
 - 2026-11-28, COMP-5, COMP-7, COMP-8, 예의 코드 위치를 고침, 9012eba, 08단계.
 - 2026-11-28, COMP-8, 예의 코드 위치를 고침, 4e5d781, 08단계의 화면 점검 뒤.
+- 2026-11-29, COMP-1, COMP-4~COMP-8, 예를 09단계의 파일로 채우고 코드 위치를 고침. COMP-4의 알려진 차이를 더함(해석), bc9f6d0, 09단계.

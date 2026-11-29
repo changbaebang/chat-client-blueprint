@@ -7,7 +7,7 @@
 맡는 일:
 
 - 여러 화면이 함께 보는 데이터를 갖고, 서버와 맞추고, 바꾸는 일
-- 사용자. 채팅 목록, 채팅별 메시지와 답변과 대기열, 초안(09, 10, 12단계 예정)
+- 사용자, 채팅 목록. 채팅별 메시지와 답변과 대기열, 초안(10, 12단계 예정)
 
 맡지 않는 일:
 
@@ -33,28 +33,28 @@
 
 - **규칙:** 한 파일에 한 주제다.
 - **이유:** 찾기 쉽게 한다.
-- **예:** `src/state/user.tsx:35`의 Provider와 `src/state/user.tsx:89`의 훅.
+- **예:** `src/state/user.tsx:28`의 Provider와 `src/state/user.tsx:82`의 훅. 채팅 목록은 `src/state/chat-list.tsx:56`과 `:195`.
 - **확인 방법:** 리뷰.
 
 #### STATE-2. context 값은 렌더마다 새로 만들지 않는다 (반드시)
 
 - **규칙:** 값이 바뀔 때만 새 객체를 만든다.
 - **이유:** 값이 바뀔 때마다 그 아래가 모두 다시 그려진다.
-- **예:** `src/state/user.tsx:85`.
+- **예:** `src/state/user.tsx:78`, `src/state/chat-list.tsx:172`.
 - **확인 방법:** e2e의 렌더 횟수.
 
 #### STATE-3. Provider 밖에서 읽으면 던진다 (반드시)
 
 - **규칙:** 읽는 훅이 Provider가 없음을 알아채고 던진다.
 - **이유:** 빈 값으로 조용히 도는 화면을 막는다.
-- **예:** `src/state/user.tsx:91`.
+- **예:** `src/state/user.tsx:84`, `src/state/chat-list.tsx:197`.
 - **확인 방법:** 리뷰.
 
 #### STATE-4. 서버 요청은 state가 한다 (기본)
 
 - **규칙:** 한 화면에서만 쓰는 한 번 읽기만 컴포넌트가 직접 부른다.
 - **이유:** 같은 데이터를 두 곳이 따로 갖지 않게 한다.
-- **예:** 사용자 만들기는 `src/state/user.tsx:54`, 고르기 화면만 쓰는 목록 읽기는 `src/components/user/user-picker.tsx:37`.
+- **예:** 사용자 만들기는 `src/state/user.tsx:47`, 채팅 목록의 읽기는 `src/state/chat-list.tsx:68`, 고르기 화면만 쓰는 목록 읽기는 `src/components/user/user-picker.tsx:37`.
 - **확인 방법:** 리뷰.
 
 #### STATE-5. state는 components를 가져오지 않는다 (반드시)
@@ -75,7 +75,7 @@
 
 - **규칙:** 이동이 필요하면 부른 컴포넌트가 넘긴 `leave`를 순서의 그 자리에서 부르고, `leave`는 불리는 순간의 주소를 보고 이동할지 정한다.
 - **이유:** 삭제한 뒤 홈으로 가는 순서를 화면이 정한다(F-DELETE-1). 지우는 사이에 다른 채팅으로 옮긴 사용자를 홈으로 끌고 가지 않는다.
-- **예:** `src/state/user.tsx:47`는 잊기만 하고, 이동은 `src/components/shell/user-menu.tsx:13`가 한다.
+- **예:** `src/state/use-delete-chat.ts:16`은 받은 `leave`를 부를 뿐이고, 주소를 보고 이동하는 것은 `src/components/chat/use-chat-actions.ts:48`이다. 사용자도 `src/state/user.tsx:40`은 잊기만 하고, 이동은 `src/components/shell/user-menu.tsx:13`가 한다.
 - **확인 방법:** `check:imports`(router 가져오기 금지), e2e(F-DELETE-1).
 
 #### STATE-8. 열쇠마다 나뉘고 자주 바뀌는 데이터는 외부 저장소와 `useSyncExternalStore`로 둔다 (기본)
@@ -89,35 +89,35 @@
 
 - **규칙:** 예: 답변의 요약을 목록에 반영, 채팅 삭제.
 - **이유:** 순서가 한 곳에 있어야 한다.
-- **예:** 아직 없다.
+- **예:** `src/state/use-delete-chat.ts:11`의 채팅 삭제.
 - **확인 방법:** 리뷰.
 
 #### STATE-10. effect의 비동기 결과는 지금도 유효할 때만 반영한다 (반드시)
 
 - **규칙:** effect가 다시 돌면 cleanup의 `ignore`로 버리고, 요청을 끊어야 하면 `AbortController`를 쓴다.
 - **이유:** 빠르게 채팅을 바꾸면 늦게 온 응답이 지금 화면을 덮는다.
-- **예:** `src/state/user.tsx:68`.
+- **예:** `src/state/user.tsx:61`.
 - **확인 방법:** e2e: 응답 순서를 고정한 테스트.
 
 #### STATE-11. 사용자에게 속한 state는 사용자가 바뀌면 사라진다 (반드시)
 
 - **규칙:** Provider에 `key={user.id}`, 저장 열쇠에 사용자 id.
 - **이유:** 다음 사용자에게 앞 사용자의 채팅이 보이면 정보 유출이다.
-- **예:** 아직 없다(09단계 예정).
+- **예:** `src/app.tsx:12`.
 - **확인 방법:** e2e(F-USER-3).
 
 #### STATE-12. 화면 없이 볼 수 있는 규칙은 순수 함수로 떼어 모듈 테스트한다 (기본)
 
 - **규칙:** 예: 목록 합치기, 날짜 그룹, 대기열 전이.
 - **이유:** 모듈 테스트가 e2e보다 훨씬 빠르다.
-- **예:** 아직 없다.
+- **예:** `src/state/chat-list-rules.ts:21`(읽은 것 합치기), `:98`(날짜 그룹). 테스트는 `src/state/chat-list-rules.test.ts`.
 - **확인 방법:** 테스트 파일.
 
 #### STATE-13. 목록을 바꾸는 갱신은 함수형으로 한다 (반드시)
 
 - **규칙:** `set(prev => next)`. 서버 응답은 목록을 덮지 않고 합친다. 개수 같은 파생 판단은 갱신 함수 안에서 한다.
 - **이유:** 첫 페이지 응답이 늦게 오면 그사이 만든 채팅이 사라질 수 있다.
-- **예:** 아직 없다(09단계 예정).
+- **예:** `src/state/chat-list.tsx:70`은 읽은 응답을 함수형 갱신으로 합친다(`src/state/chat-list-rules.ts:21`).
 - **확인 방법:** e2e(F-LIST-1).
 
 #### STATE-14. `useSyncExternalStore`의 스냅샷은 바뀌지 않았으면 같은 참조다 (반드시)
@@ -148,3 +148,4 @@
 - 2026-11-28, STATE-1~STATE-7, STATE-10, 예의 코드 위치를 채움, 9012eba, 08단계.
 - 2026-11-28, STATE-1~STATE-15, 승인(사람이 정함). 에이전트가 적은 "규칙"과 "이유" 문장을 함께 승인함, 43369d0, 사람의 승인(보고의 권장안에 "권장대로 하고"라고 답함), 08단계.
 - 2026-11-28, STATE-4, 예의 코드 위치를 고침, 4e5d781, 08단계의 화면 점검 뒤.
+- 2026-11-29, STATE-1~STATE-4, STATE-7, STATE-9~STATE-13, 예를 09단계의 파일로 채우고 코드 위치를 고침. 범위의 "예정"에서 채팅 목록을 뺌, bc9f6d0, 09단계.
