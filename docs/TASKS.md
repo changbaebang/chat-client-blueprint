@@ -18,7 +18,7 @@
 | 05 | 기초 API | stage/05-server-foundation | 반영 | 5f284e1 | 2026-11-28 합류 전 실행(5f284e1, Bun 1.4.4): `check` 293 pass 0 fail, `test:e2e` 43 passed 1 skipped(25.3초), `test:e2e:build` 5 passed(8.3초). 05단계의 e2e 파일(`src/app.e2e.ts`)은 bc9a225에서 세 엔진 12 passed 3 skipped. `http`, `lib` 정책 승인(사람이 정함), `domain`은 작성 중(승인은 10단계). 직접 확인 5번(Ctrl+C)은 통과(2026-11-28, 반영 뒤에 받음, [출력](evidence/05-ctrl-c.md)). 검토 프롬프트는 받은 결과가 없다 |
 | 06 | 관계형 저장소 | stage/06-rdb | 반영 | 316c881 | 2026-11-28 합류 전 실행(316c881, Bun 1.4.4): `check` 385 pass 0 fail, `test:e2e` 43 passed 1 skipped(21.4초), `test:e2e:build` 5 passed(8.7초). `server/store` 정책은 작성 중(DOC 규칙을 더해 07단계에서 승인). 저장소는 아직 서버에 붙이지 않았다(사람이 정함). 단계의 확인 명령과 검토 프롬프트는 받은 결과가 없다 |
 | 07 | 문서 저장소 | stage/07-document-store | 반영 | 39976c4 | 2026-11-28 합류 전 실행(39976c4, Bun 1.4.4): `check` 503 pass 0 fail, `test:e2e` 43 passed 1 skipped(25.9초), `test:e2e:build` 5 passed(8.8초). e2e 뒤 워커 넷의 `data:check`는 어긋남 0(채팅을 만드는 e2e는 아직 없다). `server/store` 정책 승인(사람이 "각각 다 봤고 문제는 확인되지 않았다"며 반영을 지시한 것을 승인으로 해석). 직접 확인 6번 통과(출력은 받지 않음). 검토 프롬프트의 출력은 받지 않았다 |
-| 08 | 사용자 | stage/08-users | 반영 | 0a85d95 | 2026-11-29 합류 전 실행(0a85d95, Bun 1.4.4): `check` 609 pass 0 fail, `test:e2e` 89 passed 1 skipped(49.2초), `test:e2e:build` 6 passed(7.8초). 세 엔진 전체는 4e5d781에서 267 passed 3 skipped(2026-11-28, 그 뒤로 앱과 테스트 코드는 같다). `api`, `state` 정책 승인(사람이 정함). 화면 점검은 사람이 확인(2026-11-28). 고칠 것 1~3번은 고치고 4번은 15단계, 5번은 13단계. 직접 확인 7, 8번 통과(출력은 받지 않음). 검토 프롬프트는 구현한 세션이 받아 봤고 독립 검토는 받지 않았다. 그 지적 둘은 고치지 않고 "나중에 볼 것"에 적었다 |
+| 08 | 사용자 | stage/08-users | 반영 | 0a85d95 | 2026-11-29 합류 전 실행(0a85d95, Bun 1.4.4): `check` 609 pass 0 fail, `test:e2e` 89 passed 1 skipped(49.2초), `test:e2e:build` 6 passed(7.8초). 세 엔진 전체는 4e5d781에서 267 passed 3 skipped(2026-11-28, 그 뒤로 앱과 테스트 코드는 같다). `api`, `state` 정책 승인(사람이 정함). 화면 점검은 사람이 확인(2026-11-28). 고칠 것 1~3번은 고치고 4번은 15단계, 5번은 13단계. 직접 확인 7, 8번 통과(출력은 받지 않음). 검토 프롬프트는 구현한 세션이 받아 봤고 독립 검토는 받지 않았다. 그 지적 둘은 반영 뒤 `fix/step-08-review` 브랜치에서 고쳤다(아래 "처리한 것") |
 | 09 | 채팅 목록 | stage/09-chat-list | 대기 | | |
 | 10 | 대화와 스트리밍 | stage/10-conversation | 대기 | | |
 | 11 | 새 채팅과 동기화 | stage/11-new-chat-sync | 대기 | | |
@@ -56,14 +56,13 @@
 | 08 | `ApiError`는 `X-Request-Id`를 담지 않는다. 오류 안내의 "Reference: …"(DESIGN 12장)에 필요하다 | 13단계 |
 | 08 | 견본 화면(`/dev/ui.html`)에 사용자 고르기의 상태가 없다(UX-1, 화면 점검 4번) | 15단계(사람이 정함) |
 | 08 | 모르는 사용자라 고르기 화면에 온 이유를 말하지 않는다(UX-7, 화면 점검 5번). 문구를 DESIGN 3.3절에 먼저 정한다 | 13단계(사람이 정함) |
-| 08 | `src/components/user/user-gate.e2e.ts`의 "Back을 눌러도 고르기 화면으로 돌아가지 않는다" 단언은, 주소를 바꾸지 않고 추가해도 gate가 바로 다시 보내 통과할 것으로 보인다. 코드를 읽은 판단이고 변이로는 확인하지 못했다(권한 검사에서 거부). 권장안: 앞 주소를 하나 두고, Back 뒤에 그 주소인지 본다 | 09단계를 시작할 때(권장) |
-| 08 | DESIGN 3.1절(`/users` 행), 3.3절(사용자 상태 여섯 행), 3.5절(두 항목), 9.9절(API-4, API-6의 뒤 문장)에 사람이 정한 내용을 더하면서 "사람이 정함"과 날짜(2026-11-28)를 붙이지 않았다(AGENTS.md 9장) | 09단계를 시작할 때(권장) |
 
 처리한 것:
 
+- 08, Back 단언이 결함을 잡지 못하던 것: `fix/step-08-review` 브랜치(2026-11-29). `user-gate.tsx`의 주소 바꾸기를 추가로 바꾼 변이에서 옛 테스트는 통과했고(Chromium), 새 테스트는 세 엔진에서 실패했다. 변이는 되돌렸고 `cmp`로 원본과 같다.
+- 08, DESIGN 3.1, 3.3, 3.5, 9.9절에서 빠진 "사람이 정함"과 날짜: `fix/step-08-review` 브랜치(2026-11-29). 3.1절의 "Switch user"도 함께 붙였다.
 - 04, 메뉴가 열려 있을 때 `mod+\`를 실행하지 않는 테스트: `stage/08-users` 브랜치(`src/components/user/user-menu.e2e.ts`).
 - 04, 홈 인사말: 시간대와 상관없이 "Good morning, {이름}"으로 고정(사람이 정함, 2026-11-28). `stage/08-users` 브랜치.
-
 - 단계 진행 문서의 정리: `docs/tidy-process-docs` 브랜치(2026-11-28, 사람이 정함). main 해시 c742ae8, 합류 전 실행(c742ae8, Bun 1.4.4): `check` 503 pass 0 fail, `test:e2e` 43 passed 1 skipped(23.5초), `test:e2e:build` 5 passed(10.2초).
 - 05, `server.started`의 SQLite 버전, `/api/ready`의 `SELECT 1`, 서버가 DB를 열고 닫는 것: `stage/07-document-store` 브랜치.
 - 06, 복구가 읽을 포트 메서드: `ChatRepo.find`를 더함. `stage/07-document-store` 브랜치.
