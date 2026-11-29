@@ -51,6 +51,9 @@ function subscribe(listener: () => void): () => void {
 
 const currentPath = () => window.location.pathname
 
+/** The screen of the address at this moment, for a decision made after something was awaited (STATE-7). */
+export const currentRoute = (): Route => matchRoute(currentPath())
+
 export function useRoute(): { path: string; route: Route } {
   const path = useSyncExternalStore(subscribe, currentPath)
   return useMemo(() => ({ path, route: matchRoute(path) }), [path])
