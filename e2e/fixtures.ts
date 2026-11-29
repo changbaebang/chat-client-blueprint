@@ -2,7 +2,7 @@
 // A test that imports `test` from here opens its pages as that user. To start without one, a test says
 // test.use({ storageState: NO_USER }) or imports from @playwright/test.
 import { type APIRequestContext, test as base, expect } from '@playwright/test'
-import type { CreateUserInput, UserBody, UserList, User } from '../shared/contract'
+import type { ChatSummary, CreateChatInput, CreateUserInput, UpdateChatInput, UserBody, UserList, User } from '../shared/contract'
 
 /** Where the browser keeps the chosen user's id (F-USER-2). Written out here: the tests check this very key. */
 export const USER_KEY = 'chat:user'
@@ -26,9 +26,22 @@ export async function listUsers(request: APIRequestContext): Promise<User[]> {
   return ((await res.json()) as UserList).users
 }
 
+/** A chat of the user the request context calls as. Chats made one after another are newer one after another. */
+export async function createChat(api: APIRequestContext, title?: string): Promise<ChatSummary> {
+  const res = await api.post('/api/chats', { data: (title === undefined ? {} : { title }) satisfies CreateChatInput })
+  expect(res.status(), 'POST /api/chats').toBe(201)
+  return (await res.json()) as ChatSummary
+}
+
+export async function changeChat(api: APIRequestContext, chatId: string, change: UpdateChatInput): Promise<ChatSummary> {
+  const res = await api.patch(`/api/chats/${chatId}`, { data: change })
+  expect(res.status(), 'PATCH /api/chats/:id').toBe(200)
+  return (await res.json()) as ChatSummary
+}
+
 export type AsUser = {
   user: User
-  /** Calls the API as this user. Later steps create chats with it. */
+  /** Calls the API as this user. */
   api: APIRequestContext
 }
 

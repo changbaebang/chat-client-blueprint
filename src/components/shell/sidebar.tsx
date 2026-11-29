@@ -1,7 +1,9 @@
+import { useRef } from 'react'
 import { Link } from '../../lib/router'
 import { IconButton } from '../ui/icon-button'
 import { PlusIcon, SidebarIcon } from '../ui/icons'
 import { Tooltip } from '../ui/tooltip'
+import { ChatList } from './chat-list'
 import { UserMenu } from './user-menu'
 
 type SidebarProps = {
@@ -14,6 +16,7 @@ type SidebarProps = {
 // Collapsed, it is a rail of icons. The toggle stays the same element in both shapes, so it keeps the focus.
 export function Sidebar({ collapsed, onToggle, toggleHint }: SidebarProps) {
   const toggleLabel = collapsed ? 'Expand sidebar' : 'Collapse sidebar'
+  const listRef = useRef<HTMLElement>(null)
   return (
     <div className="sidebar" data-collapsed={collapsed}>
       <div className="sidebar__header">
@@ -29,8 +32,8 @@ export function Sidebar({ collapsed, onToggle, toggleHint }: SidebarProps) {
         <span className={collapsed ? 'visually-hidden' : undefined}>New chat</span>
       </Link>
       {!collapsed && (
-        <nav className="sidebar__list" aria-label="Chats">
-          <p className="sidebar__empty">No chats yet</p>
+        <nav className="sidebar__list" aria-label="Chats" ref={listRef} tabIndex={-1}>
+          <ChatList list={listRef} />
         </nav>
       )}
       <div className="sidebar__footer">

@@ -1,15 +1,26 @@
+import type { ReactNode } from 'react'
 import { AppShell } from './components/shell/app-shell'
 import { ToastProvider } from './components/ui/toast'
 import { UserGate } from './components/user/user-gate'
-import { UserProvider } from './state/user'
+import { ChatListProvider } from './state/chat-list'
+import { UserProvider, useUser } from './state/user'
 
-// The provider order of DESIGN 7.1. Later steps add the chat providers, keyed by the user, around the shell.
+// The chats belong to a user: another user gets a new provider, with nothing of the one before (STATE-11, F-USER-3).
+function ChatsOfUser({ children }: { children: ReactNode }) {
+  const current = useUser()
+  if (current.status !== 'chosen') return null
+  return <ChatListProvider key={current.user.id}>{children}</ChatListProvider>
+}
+
+// The provider order of DESIGN 7.1. Step 10 adds the provider of the messages inside the list's.
 export function App() {
   return (
     <UserProvider>
       <ToastProvider dismissLabel="Dismiss">
         <UserGate>
-          <AppShell />
+          <ChatsOfUser>
+            <AppShell />
+          </ChatsOfUser>
         </UserGate>
       </ToastProvider>
     </UserProvider>

@@ -72,6 +72,77 @@
   margin-top: auto;
 }
 
+.chat-group__title {
+  padding: var(--space-2) var(--space-2) var(--space-1);
+  color: var(--text-muted);
+  font-size: var(--font-size-1);
+  font-weight: var(--weight-medium);
+}
+
+.chat-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  border-radius: var(--radius-1);
+}
+
+.chat-row:hover {
+  background: var(--bg-hover);
+}
+
+.chat-row[data-active='true'] {
+  background: var(--bg-active);
+}
+
+.chat-row__link {
+  display: flex;
+  min-width: 0;
+  min-height: var(--control-height);
+  flex: 1;
+  align-items: center;
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-1);
+  color: var(--text);
+  font-size: var(--font-size-2);
+  text-decoration: none;
+}
+
+.chat-row__link:active {
+  background: var(--bg-active);
+}
+
+/* Inside a box that scrolls, a ring outside the row would be cut off. */
+.chat-row__link:focus-visible,
+.chat-row .icon-button:focus-visible {
+  outline-offset: -2px;
+}
+
+.chat-row .chat-name {
+  font-size: var(--font-size-2);
+}
+
+.chat-list__loading {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-2);
+}
+
+.chat-list__problem {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-2);
+  color: var(--danger-text);
+  font-size: var(--font-size-2);
+}
+
+/* The mark at the end of the list; coming into sight, it asks for the next page. */
+.chat-list__more {
+  height: 1px;
+}
+
 .user-menu {
   display: flex;
   align-items: center;

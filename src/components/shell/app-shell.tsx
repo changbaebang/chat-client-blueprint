@@ -3,6 +3,7 @@ import { matchesShortcut } from '../../lib/keys'
 import { isMac } from '../../lib/platform'
 import { type Route, useRoute } from '../../lib/router'
 import { readStored, writeStored } from '../../lib/storage'
+import { ChatScreen } from '../chat/chat-screen'
 import { HomeScreen } from '../home/home-screen'
 import { NotFound } from '../home/not-found'
 import { ResizeHandle } from '../ui/resize-handle'
@@ -20,10 +21,11 @@ function storedWidth(): number {
   return Number.isNaN(value) ? WIDTH.initial : Math.min(WIDTH.max, Math.max(WIDTH.min, value))
 }
 
-// The chat screen arrives in a later step; until then its address is not found. The picker is drawn by user-gate,
-// in place of the shell.
+// The picker is drawn by user-gate, in place of the shell.
 function screenFor(route: Route) {
-  return route.name === 'home' ? <HomeScreen /> : <NotFound />
+  if (route.name === 'home') return <HomeScreen />
+  if (route.name === 'chat') return <ChatScreen chatId={route.chatId} notFound={<NotFound />} />
+  return <NotFound />
 }
 
 export function AppShell() {
