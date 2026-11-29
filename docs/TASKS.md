@@ -61,6 +61,7 @@
 
 - 08, Back 단언이 결함을 잡지 못하던 것: `fix/step-08-review` 브랜치(2026-11-29). `user-gate.tsx`의 주소 바꾸기를 추가로 바꾼 변이에서 옛 테스트는 통과했고(Chromium), 새 테스트는 세 엔진에서 실패했다. 변이는 되돌렸고 `cmp`로 원본과 같다.
 - 08, DESIGN 3.1, 3.3, 3.5, 9.9절에서 빠진 "사람이 정함"과 날짜: `fix/step-08-review` 브랜치(2026-11-29). 3.1절의 "Switch user"도 함께 붙였다.
+- 위 두 항목의 반영: main 해시 af16b24, 합류 전 실행(af16b24, Bun 1.4.4): `check` 609 pass 0 fail, `test:e2e` 89 passed 1 skipped(41.3초), `test:e2e:build` 6 passed(8.0초). 고친 테스트 파일(`user-gate.e2e.ts`)은 ea9cd7a의 내용으로 세 엔진 51 passed.
 - 04, 메뉴가 열려 있을 때 `mod+\`를 실행하지 않는 테스트: `stage/08-users` 브랜치(`src/components/user/user-menu.e2e.ts`).
 - 04, 홈 인사말: 시간대와 상관없이 "Good morning, {이름}"으로 고정(사람이 정함, 2026-11-28). `stage/08-users` 브랜치.
 - 단계 진행 문서의 정리: `docs/tidy-process-docs` 브랜치(2026-11-28, 사람이 정함). main 해시 c742ae8, 합류 전 실행(c742ae8, Bun 1.4.4): `check` 503 pass 0 fail, `test:e2e` 43 passed 1 skipped(23.5초), `test:e2e:build` 5 passed(10.2초).
