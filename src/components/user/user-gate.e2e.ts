@@ -55,15 +55,18 @@ test.describe('a browser without a user', () => {
 
   test('goes back to the address it asked for, query included, after picking a user', async ({ page, request }, info) => {
     const user = await createUser(request, uniqueName(info.workerIndex))
+    // A page before the app, for Back to lead to.
+    await page.goto('/api/health')
     await page.goto(`${CHAT}?from=link`)
     await expect(picker(page)).toBeVisible()
     expect(address(page)).toBe(withNext(`${CHAT}?from=link`))
     await userButton(page, user.displayName).click()
     await expect(sidebar(page)).toBeVisible()
     expect(address(page)).toBe(`${CHAT}?from=link`)
-    // The picker was replaced, not added: Back does not return to it.
+    // The picker was replaced, not added: one Back leaves the app. Had it been added, Back would reach the picker,
+    // which sends a chosen user straight on again, and the user would be held in the app.
     await page.goBack()
-    await expect(picker(page)).toHaveCount(0)
+    await expect(page).toHaveURL('/api/health')
   })
 
   test('goes back to the address it asked for after creating a user', async ({ page }, info) => {
