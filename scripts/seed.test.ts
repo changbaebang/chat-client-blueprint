@@ -21,13 +21,107 @@ function project() {
   cleanup.push(folder.remove)
   const root = folder.dir
   const data = join(root, 'data')
-  const run = async (env: Record<string, string> = {}) => {
+  const run = async (env: Record<string, string> = {}, now?: number) => {
     const lines: string[] = []
-    const code = await seed({ root, env, write: (line) => void lines.push(line) })
+    const code = await seed({ root, env, write: (line) => void lines.push(line), ...(now === undefined ? {} : { now: () => now }) })
     return { code, out: lines.join('\n') }
   }
   return { root, data, run }
 }
+
+/** Every chat of the user of this name, pinned or not. */
+const chatsOf = (data: string, name: string) =>
+  withStores(data, async (stores) => {
+    const user = (await stores.users.list()).find((each) => each.displayName === name)
+    if (!user) throw new Error(`no user ${name}`)
+    const recent = await stores.chats.page(user.id, 100, null)
+    return { recent: recent.chats, pinned: await stores.chats.pinned(user.id) }
+  })
+
+/** Local calendar days between the time and now: 0 is today. */
+function daysAgo(time: number, now: number) {
+  const midnight = (value: number) => new Date(value).setHours(0, 0, 0, 0)
+  return Math.round((midnight(now) - midnight(time)) / 86_400_000)
+}
+
+describe('data:seed, the chats of Demo', () => {
+  /** The date groups of the sidebar (DESIGN 3.1), by days ago. */
+  const groups = (times: number[], now: number) => {
+    const days = times.map((time) => daysAgo(time, now))
+    return {
+      today: days.filter((d) => d === 0).length,
+      yesterday: days.filter((d) => d === 1).length,
+      week: days.filter((d) => d >= 2 && d <= 7).length,
+      month: days.filter((d) => d >= 8 && d <= 30).length,
+      older: days.filter((d) => d > 30).length,
+    }
+  }
+
+  for (const [what, now] of [
+    ['in the afternoon', new Date(2026, 10, 18, 15, 0, 0).getTime()],
+    ['just after midnight', new Date(2026, 10, 18, 0, 0, 30).getTime()],
+    ['just before midnight', new Date(2026, 10, 18, 23, 59, 59).getTime()],
+  ] as const) {
+    test(`makes 45 chats in every date group, two of them pinned, ${what}`, async () => {
+      const { data, run } = project()
+      expect((await run({}, now)).code).toBe(0)
+      const { recent, pinned } = await chatsOf(data, 'Demo')
+      expect(pinned).toHaveLength(2)
+      expect(recent).toHaveLength(43)
+      const all = [...recent, ...pinned]
+      expect(groups(all.map((chat) => chat.updatedAt), now)).toEqual({ today: 9, yesterday: 9, week: 9, month: 9, older: 9 })
+      for (const chat of all) {
+        expect(chat.updatedAt).toBeLessThanOrEqual(now)
+        expect(chat.title?.length).toBeGreaterThan(0)
+        expect(chat.messageCount).toBe(0)
+      }
+      for (const chat of pinned) expect(chat.pinnedAt).toBeLessThanOrEqual(now)
+      // One of the pinned chats is old enough to be on a later page, where the sidebar has to show it all the same.
+      expect(pinned.some((chat) => daysAgo(chat.updatedAt, now) > 30)).toBe(true)
+    })
+  }
+
+  test('says how many it made, and makes none the second time', async () => {
+    const { data, run } = project()
+    expect((await run()).out).toContain('45 chats')
+    const before = await chatsOf(data, 'Demo')
+    const { code, out } = await run()
+    expect(code).toBe(0)
+    expect(out).toContain('has chats')
+    expect(await chatsOf(data, 'Demo')).toEqual(before)
+  })
+
+  test('gives them to a user demo that has none, and nothing to anyone else', async () => {
+    const { data, run } = project()
+    mkdirSync(data)
+    await withStores(data, async (stores) => {
+      await stores.users.create({ id: `usr_${'a'.repeat(20)}`, displayName: 'demo', createdAt: 1 })
+      await stores.users.create({ id: `usr_${'b'.repeat(20)}`, displayName: 'Kim', createdAt: 2 })
+    })
+    await run()
+    expect((await chatsOf(data, 'demo')).recent).toHaveLength(43)
+    expect(await chatsOf(data, 'Kim')).toEqual({ recent: [], pinned: [] })
+  })
+
+  for (const [what, pinned] of [
+    ['a chat', false],
+    ['only a pinned chat', true],
+  ] as const) {
+    test(`leaves a Demo that has ${what} as it is`, async () => {
+      const { data, run } = project()
+      mkdirSync(data)
+      await withStores(data, async (stores) => {
+        const userId = `usr_${'a'.repeat(20)}`
+        await stores.users.create({ id: userId, displayName: 'Demo', createdAt: 1 })
+        await stores.chats.create({ id: `cht_${'a'.repeat(20)}`, userId, title: 'mine', createdAt: 1 })
+        if (pinned) await stores.chats.setPinned(userId, `cht_${'a'.repeat(20)}`, 2)
+      })
+      expect((await run()).out).toContain('has chats')
+      const after = await chatsOf(data, 'Demo')
+      expect([...after.recent, ...after.pinned].map((chat) => chat.title)).toEqual(['mine'])
+    })
+  }
+})
 
 async function withStores<T>(data: string, use: (stores: Awaited<ReturnType<typeof openStores>>) => Promise<T>) {
   const stores = await openStores(data, { log: captureLog().log })
