@@ -244,6 +244,7 @@
 | 채팅 읽기 실패 | "Couldn't open this chat"과 Try again. 404면 찾을 수 없음 화면을 보이고 목록에서도 뺀다 |
 | 전송 전 실패(409, 413, 네트워크) | 임시 메시지를 빼고 쓴 글을 입력창에 돌려준다. 입력창 위에 이유를 보인다. 이미 답변 중이면 "This chat is already answering. Try again in a moment.", 메시지가 가득 차면 "This chat is full at 400 messages. Start a new chat to go on.", 그 밖은 "Couldn't send your message. It is back in the input." |
 | 답변 실패 | 답에 "The answer failed", 입력창 위에 "The answer failed. Send your message again." |
+| 새 채팅 만들기 실패 | 홈에 머물고 쓴 글은 그대로다. 입력창 위에 "Couldn't start the chat. Your message is still here." |
 | 답변 중 연결이 끊김 | 받은 글을 유지한 채 서버와 다시 맞춘다. 서버가 `incomplete`로 저장했으면 "Stopped"로 보인다 |
 | 사용자가 멈추거나 화면을 떠나며 끊은 요청 | 오류로 보이지 않는다. 받은 글은 남는다(F-STOP-2, STATE-10) |
 | 화면 하나가 렌더 중에 던짐 | 그 화면만 오류 경계가 잡아 "Something went wrong"과 Reload를 보인다. 사이드바는 남는다 |
@@ -256,7 +257,7 @@
 | 사용자 만들기 실패 | 입력칸 아래에 같은 이름이면 "That name is taken", 그 밖은 "Couldn't create the user. Try again.". 입력은 남는다 |
 | 서버가 꺼짐 | 요청마다 실패를 보인다. 자동 재시도는 목록 첫 읽기와 지금 사용자 읽기(`GET /api/users/me`)에만 한 번 |
 
-"지금 사용자를 읽는 중"부터 "사용자 만들기 실패"까지의 여섯 행은 사람이 정함(2026-11-28). "목록 첫 페이지 실패", "고정 목록 읽기 실패", "채팅의 이름 바꾸기, 고정, 해제, 삭제 실패"의 세 행은 사람이 정함(2026-11-30). "답변 실패" 행과 "전송 전 실패"의 문구 셋은 사람이 정함(2026-11-30).
+"지금 사용자를 읽는 중"부터 "사용자 만들기 실패"까지의 여섯 행은 사람이 정함(2026-11-28). "목록 첫 페이지 실패", "고정 목록 읽기 실패", "채팅의 이름 바꾸기, 고정, 해제, 삭제 실패"의 세 행은 사람이 정함(2026-11-30). "답변 실패" 행과 "전송 전 실패"의 문구 셋은 사람이 정함(2026-11-30). "새 채팅 만들기 실패" 행은 사람이 정함(2026-11-30).
 
 ### 3.4 단축키
 
