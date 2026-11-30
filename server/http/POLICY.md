@@ -45,7 +45,7 @@
 
 - **규칙:** `/api/users/me`와 `/api/chats` 아래 전체가 해당한다. 라우트는 사용자 id만 domain에 넘긴다.
 - **이유:** 경로를 더할 때 사용자 검사를 빠뜨리지 않게 한다.
-- **예:** `server/http/guards.ts:72`의 `identifyUser`와 `:79`의 `needsUser`, `server/app.ts:52`. 라우트는 `server/http/routes/users.ts:31`.
+- **예:** `server/http/guards.ts:72`의 `identifyUser`와 `:79`의 `needsUser`, `server/app.ts:71`. 라우트는 `server/http/routes/users.ts:31`.
 - **확인 방법:** HTTP 테스트: `X-User-Id` 없이, 또 없는 id로 부르면 그 경로가 모두 401.
 
 #### HTTP-4. SSE는 `http/sse.ts`만 쓴다 (반드시)
@@ -73,7 +73,7 @@
 
 - **규칙:** 검사의 조건은 [API.md 1장](../../docs/API.md#1-공통-규칙)의 "출처 검사"다. 개발 서버와 preview 서버에서도 이 검사가 Vite의 검사보다 먼저다: 처리기를 Vite의 미들웨어 맨 앞에 둔다(ADR-021). 사람이 정함, 2026-11-28.
 - **이유:** DNS 재바인딩과 다른 사이트의 요청을 막는다.
-- **예:** `server/app.ts:47`, `server/http/guards.ts:42`, `server/plugin.ts:130`.
+- **예:** `server/app.ts:66`, `server/http/guards.ts:42`, `server/plugin.ts:165`.
 - **확인 방법:** HTTP 테스트(`server/http/guards.test.ts`). 실제 개발 서버와 preview 서버는 스모크 e2e(`src/app.e2e.ts`).
 
 #### HTTP-8. 응답 본문은 domain이 돌려준 계약 값이다 (기본)
@@ -107,3 +107,4 @@
 - 2026-11-28, HTTP-1~HTTP-9, 승인(사람이 정함), 6b67987, 사람의 승인, 05단계.
 - 2026-11-28, HTTP-1, HTTP-3, HTTP-6~HTTP-9, 예의 코드 위치를 고침, cb1c80b, 08단계.
 - 2026-11-29, HTTP-1, HTTP-3, HTTP-7, HTTP-9, 예의 코드 위치를 고침, be1bd7d, 09단계.
+- 2026-11-30, HTTP-3, HTTP-7, 예의 코드 위치를 고침, 4e5963c, 10단계.

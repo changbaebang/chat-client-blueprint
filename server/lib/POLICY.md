@@ -28,7 +28,7 @@
 
 - **규칙:** `server/domain`의 타입도 가져오지 않는다. `ports.ts`의 타입에 맞는지는 조립하는 곳에서 tsc가 본다.
 - **이유:** 모두가 가져오는 폴더라 순환이 생긴다.
-- **예:** `server/lib`의 파일은 `node:crypto`와 서로만 가져온다. 맞는지는 `server/plugin.ts:80`에서 tsc가 본다.
+- **예:** `server/lib`의 파일은 `node:crypto`와 서로만 가져온다. 맞는지는 `server/plugin.ts:99`에서 tsc가 본다.
 - **확인 방법:** `check:imports`, tsc.
 
 #### SLIB-2. 서버 코드의 로그는 `lib/log.ts`만 쓴다 (반드시)
@@ -49,7 +49,7 @@
 
 - **규칙:** 둘 이상의 폴더가 쓰거나 [DESIGN 9.8절](../../docs/DESIGN.md#98-serverlib)이 이름을 적은 도구만 lib에 둔다.
 - **이유:** lib이 잡동사니가 되지 않게 한다.
-- **예:** `server/plugin.ts:18`의 `isWritable`은 서버를 조립하는 곳만 써서 lib에 두지 않는다.
+- **예:** `server/plugin.ts:34`의 `isWritable`은 서버를 조립하는 곳만 써서 lib에 두지 않는다.
 - **확인 방법:** 리뷰.
 
 ## 예외
@@ -65,3 +65,4 @@
 - 2026-11-28, SLIB-1~SLIB-4, DESIGN 9.8절에서 처음 작성, 3c841fb, 05단계.
 - 2026-11-28, SLIB-1~SLIB-4, 예의 코드 위치를 채움, bc9a225, 05단계.
 - 2026-11-28, SLIB-1~SLIB-4, 승인(사람이 정함), 6b67987, 사람의 승인, 05단계.
+- 2026-11-30, SLIB, 예의 코드 위치를 고침, 4e5963c, 10단계.
