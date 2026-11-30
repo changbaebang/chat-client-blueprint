@@ -583,7 +583,7 @@ type ReplyTurn = { role: 'user' | 'assistant'; content: string }
 interface ReplyProvider {
   readonly name: string     // 'mock'
   readonly model: string    // 'mock-1'
-  describe?(request): Record<string, unknown> // 답변 기록(reply)에 더할 값. mock은 seed (해석, 10단계)
+  describe?(request): Record<string, unknown> // 답변 기록(reply)에 더할 값. mock은 seed (사람이 정함, 2026-11-30)
   stream(request: { chatId: string; history: ReplyTurn[]; input: string }, signal: AbortSignal): AsyncIterable<string>
 }
 ```
