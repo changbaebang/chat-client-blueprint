@@ -10,6 +10,7 @@ import {
   isLaterPage,
   isPinnedList,
   nav,
+  savedChange,
   notOnBody,
   openHome,
   pick,
@@ -188,10 +189,12 @@ test('a pin stays after a reload and shows in another browser (F-LIST-3)', async
   await createChat(asUser.api, 'plain')
   await createChat(asUser.api, 'to pin')
   await openHome(page)
+  const saved = savedChange(page)
   await pick(page, 'to pin', 'Pin')
   const pinned = group(page, 'Pinned')
   await expect(pinned.getByRole('link', { name: 'to pin', exact: true })).toBeVisible()
   await expect(rowLink(page, 'to pin')).toHaveCount(1)
+  await saved
   await page.reload()
   await expect(pinned.getByRole('link', { name: 'to pin', exact: true })).toBeVisible()
   // A new browser context of the same user.

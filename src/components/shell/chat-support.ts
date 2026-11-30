@@ -38,6 +38,15 @@ export function sentTo(page: Page, method: string) {
   return seen
 }
 
+/**
+ * The server's answer to the next change of a chat. Ask for it before the action and wait for it before a reload or a
+ * second browser: the screen changes first, and a reload would cut the request off.
+ */
+export const savedChange = (page: Page) =>
+  page.waitForResponse(
+    (response) => response.request().method() === 'PATCH' && isOneChat(new URL(response.url())) && response.ok(),
+  )
+
 /** DESIGN 3.5: whatever went away, the focus is on something and not on the page's body, a moment later too. */
 export async function notOnBody(page: Page) {
   const kept = await page.evaluate(

@@ -1,7 +1,7 @@
 // Renaming in place, from a row and from the header (F-RENAME-1), and the chat screen's title.
 import type { Page } from '@playwright/test'
 import { changeChat, createChat, expect, test } from '../../../e2e/fixtures'
-import { gate, group, headerButton, heading, isOneChat, item, nav, notOnBody, openHome, pick, rowButton, rowLink, sentTo, toast } from './chat-support'
+import { gate, group, headerButton, heading, isOneChat, item, nav, notOnBody, openHome, pick, rowButton, rowLink, savedChange, sentTo, toast } from './chat-support'
 
 const nameField = (page: Page) => page.getByRole('textbox', { name: 'Chat name', exact: true })
 
@@ -134,8 +134,10 @@ test('renaming a pinned chat shows in the pinned row, and the chat keeps its pla
   await createChat(asUser.api, 'other')
   await renaming(page)
   await nameField(page).fill('after')
+  const saved = savedChange(page)
   await nameField(page).press('Enter')
   await expect(group(page, 'Pinned').getByRole('link', { name: 'after', exact: true })).toBeVisible()
+  await saved
   await page.reload()
   await expect(group(page, 'Pinned').getByRole('link', { name: 'after', exact: true })).toBeVisible()
 })
@@ -213,5 +215,7 @@ for (const change of ['Pin', 'Rename'] as const) {
     await expect(rowLink(page, 'gone')).toHaveCount(0)
     await expect(rowLink(page, 'too late')).toHaveCount(0)
     await expect(rowLink(page, 'here')).toBeVisible()
+    // The row that held the focus is gone.
+    await notOnBody(page)
   })
 }
