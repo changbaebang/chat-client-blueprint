@@ -109,6 +109,9 @@
 | 2026-11-30 | `bun run test:e2e`(teardown 포함) | Chromium, 개발 서버 | 4 | 145 | 0 | 1 | 1.1분(명령 전체 66초) | 논리 코어 12, 16 GB | 1d6abf4와 ef6b983의 코드(커밋 전) |
 | 2026-11-30 | `bun run test:smoke`(teardown 포함) | Chromium, 개발 서버 | 4 | 5 | 0 | 1 | 20.2초(명령 전체 28초) | 논리 코어 12, 16 GB | 1d6abf4와 ef6b983의 코드(커밋 전) |
 | 2026-11-30 | `chat-delete.e2e.ts`의 "leaves the screen" 하나를 `--repeat-each=10` | Firefox, 개발 서버 | 4 | 10 | 0 | 0 | 1.0분(명령 전체 61초) | 논리 코어 12, 16 GB | 1d6abf4와 ef6b983의 코드(커밋 전) |
+| 2026-11-30 | `bun run check`(합류 전) | 없음 | 없음 | 750 | 0 | 0 | 명령 전체 24초 | 논리 코어 12, 16 GB | 5f72bc6 |
+| 2026-11-30 | `bun run test:e2e`(합류 전, teardown 포함) | Chromium, 개발 서버 | 4 | 145 | 0 | 1 | 1.2분(명령 전체 73초) | 논리 코어 12, 16 GB | 5f72bc6 |
+| 2026-11-30 | `bun run test:e2e:build`(합류 전, teardown 포함) | Chromium, preview | 4 | 6 | 0 | 0 | 10.1초(빌드 포함 17초) | 논리 코어 12, 16 GB | 5f72bc6 |
 
 Bun 1.4.4, Windows 11 Home. 시간은 Playwright의 요약 줄이고, 괄호 안은 명령 전체의 벽시계 시간이다.
 
