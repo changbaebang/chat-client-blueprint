@@ -7,11 +7,14 @@ export class ApiError extends Error {
   override readonly name = 'ApiError'
   readonly status: number
   readonly code: ErrorCode
+  /** With duplicate_message: the message the server already has. */
+  readonly messageId: string | undefined
 
-  constructor(status: number, code: ErrorCode, message: string) {
+  constructor(status: number, code: ErrorCode, message: string, messageId?: string) {
     super(message)
     this.status = status
     this.code = code
+    this.messageId = messageId
   }
 }
 
@@ -33,10 +36,11 @@ export function onUnauthorized(listener: () => void): () => void {
 type RequestOptions = { method?: 'GET' | 'POST' | 'PATCH' | 'DELETE'; body?: unknown; signal?: AbortSignal }
 
 /**
- * Sends the request and returns the JSON of the answer, or undefined for a 204. A failure the server answers with is
- * thrown as ApiError; without an answer, the error of fetch itself is thrown (also when the signal ends it).
+ * Sends the request and returns the response of a success, for what reads it by itself: request() and the streams.
+ * A failure the server answers with is thrown as ApiError; without an answer, the error of fetch itself is thrown
+ * (also when the signal ends it).
  */
-export async function request<T>(path: string, { method = 'GET', body, signal }: RequestOptions = {}): Promise<T> {
+export async function open(path: string, { method = 'GET', body, signal }: RequestOptions = {}): Promise<Response> {
   const sentAs = userId
   const headers: Record<string, string> = {}
   if (body !== undefined) headers['Content-Type'] = 'application/json'
@@ -48,6 +52,13 @@ export async function request<T>(path: string, { method = 'GET', body, signal }:
     if (res.status === 401 && sentAs !== null && sentAs === userId) for (const listener of unauthorized) listener()
     throw await failureOf(res)
   }
+  return res
+}
+
+/** The JSON of the answer to a request, or undefined for a 204. Fails like open(). */
+export async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
+  const res = await open(path, options)
+  const { signal } = options
   if (res.status === 204) return undefined as T
   try {
     return (await res.json()) as T
@@ -59,8 +70,14 @@ export async function request<T>(path: string, { method = 'GET', body, signal }:
 
 /** The ApiError of a failed answer. Something between may answer instead of the API, without its error body. */
 async function failureOf(res: Response): Promise<ApiError> {
-  const body = (await res.json().catch(() => null)) as { error?: { code?: unknown; message?: unknown } } | null
-  const { code, message } = body?.error ?? {}
+  type Body = { error?: { code?: unknown; message?: unknown; messageId?: unknown } }
+  const body = (await res.json().catch(() => null)) as Body | null
+  const { code, message, messageId } = body?.error ?? {}
   const known = ERROR_CODES.find((each) => each === code)
-  return new ApiError(res.status, known ?? 'internal_error', typeof message === 'string' ? message : 'The request failed')
+  return new ApiError(
+    res.status,
+    known ?? 'internal_error',
+    typeof message === 'string' ? message : 'The request failed',
+    typeof messageId === 'string' ? messageId : undefined,
+  )
 }
