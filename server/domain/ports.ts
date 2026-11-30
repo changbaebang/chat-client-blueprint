@@ -159,3 +159,23 @@ export type ChatDocs = {
   tempFiles(): Promise<string[]>
   removeTempFile(name: string): Promise<void>
 }
+
+// ---------- the answer generator (DESIGN 6.2, REPLY-1) ----------
+
+export type ReplyTurn = { role: 'user' | 'assistant'; content: string }
+
+export type ReplyRequest = {
+  chatId: string
+  /** The messages before the new one that have text, oldest first. */
+  history: ReplyTurn[]
+  input: string
+}
+
+export type ReplyProvider = {
+  readonly name: string
+  readonly model: string
+  /** What this generator wants kept in the record of an answer, such as its seed. */
+  describe?(request: ReplyRequest): Record<string, unknown>
+  /** The pieces of the answer. It stops at the signal, also while it waits (REPLY-2). */
+  stream(request: ReplyRequest, signal: AbortSignal): AsyncIterable<string>
+}
