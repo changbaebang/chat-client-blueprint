@@ -46,6 +46,28 @@ test('follows a growing answer until the wheel turns up, and again after Jump to
   await idle(page)
 })
 
+// DESIGN 7.3, the wheel row. A wheel made by the test moves nothing, so only the wheel itself can stop the following:
+// the order in Firefox, where the next piece may arrive before the list has moved.
+test('a wheel turned up stops the following before the list moves: the next piece does not pull it', async ({ page, asUser }) => {
+  const chat = await createChat(asUser.api, 'long')
+  await say(asUser.api, chat.id, TALL)
+  await page.goto(`/chats/${chat.id}`)
+  await expect.poll(() => fromEnd(page)).toBeLessThan(2)
+  await submit(page, '[[mock:long]]')
+  const from = await height(page)
+  await expect.poll(() => height(page)).toBeGreaterThan(from + 100)
+  const held = await list(page).evaluate((el) => {
+    el.dispatchEvent(new WheelEvent('wheel', { deltaY: -120, bubbles: true }))
+    return el.scrollTop
+  })
+  const then = await height(page)
+  await expect.poll(() => height(page)).toBeGreaterThan(then + 100)
+  expect(await scrollTop(page)).toBe(held)
+  await expect(jump(page)).toBeVisible()
+  await stopButton(page).click()
+  await idle(page)
+})
+
 test('a message sent from further up goes to the end, and another chat starts at its end', async ({ page, asUser }) => {
   const one = await createChat(asUser.api, 'one')
   await say(asUser.api, one.id, TALL)
