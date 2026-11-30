@@ -128,6 +128,9 @@
 | 2026-11-30 | `bun run test:e2e:all src/components/home src/components/shell/chat-sync` | Chromium, Firefox, WebKit, 개발 서버 | 4 | 45 | 0 | 0 | 1.6분(명령 전체 98초) | 논리 코어 12, 16 GB | 5e96901 |
 | 2026-11-30 | `bun run test:smoke`(teardown 포함) | Chromium, 개발 서버 | 4 | 7 | 0 | 1 | 16.8초(명령 전체 18초) | 논리 코어 12, 16 GB | 5e96901 |
 | 2026-11-30 | `bun run test:e2e:all src/components/shell/chat-sync` | Chromium, Firefox, WebKit, 개발 서버 | 4 | 15 | 0 | 0 | 1.0분 | 논리 코어 12, 16 GB | a66b20e |
+| 2026-11-30 | `bun run check`(합류 전) | 없음 | 없음 | 918 | 0 | 0 | 명령 전체 31초 | 논리 코어 12, 16 GB | aa9ee6d |
+| 2026-11-30 | `bun run test:e2e`(합류 전, teardown 포함) | Chromium, 개발 서버 | 4 | 188 | 0 | 1 | 2.0분(명령 전체 120초) | 논리 코어 12, 16 GB | aa9ee6d |
+| 2026-11-30 | `bun run test:e2e:build`(합류 전, teardown 포함) | Chromium, preview | 4 | 8 | 0 | 0 | 16.7초(빌드 포함 23초) | 논리 코어 12, 16 GB | aa9ee6d |
 
 Bun 1.4.4, Windows 11 Home. 시간은 Playwright의 요약 줄이고, 괄호 안은 명령 전체의 벽시계 시간이다.
 
