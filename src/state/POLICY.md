@@ -75,7 +75,7 @@
 
 - **규칙:** 이동이 필요하면 부른 컴포넌트가 넘긴 `leave`를 순서의 그 자리에서 부르고, `leave`는 불리는 순간의 주소를 보고 이동할지 정한다.
 - **이유:** 삭제한 뒤 홈으로 가는 순서를 화면이 정한다(F-DELETE-1). 지우는 사이에 다른 채팅으로 옮긴 사용자를 홈으로 끌고 가지 않는다.
-- **예:** `src/state/use-delete-chat.ts:16`은 받은 `leave`를 부를 뿐이고, 주소를 보고 이동하는 것은 `src/components/chat/use-chat-actions.ts:48`이다. 사용자도 `src/state/user.tsx:40`은 잊기만 하고, 이동은 `src/components/shell/user-menu.tsx:13`가 한다.
+- **예:** `src/state/use-delete-chat.ts:16`은 받은 `leave`를 부를 뿐이고, 주소를 보고 이동하는 것은 `src/components/chat/use-chat-actions.ts:47`이다. 사용자도 `src/state/user.tsx:40`은 잊기만 하고, 이동은 `src/components/shell/user-menu.tsx:13`가 한다.
 - **확인 방법:** `check:imports`(router 가져오기 금지), e2e(F-DELETE-1).
 
 #### STATE-8. 열쇠마다 나뉘고 자주 바뀌는 데이터는 외부 저장소와 `useSyncExternalStore`로 둔다 (기본)
@@ -149,3 +149,4 @@
 - 2026-11-28, STATE-1~STATE-15, 승인(사람이 정함). 에이전트가 적은 "규칙"과 "이유" 문장을 함께 승인함, 43369d0, 사람의 승인(보고의 권장안에 "권장대로 하고"라고 답함), 08단계.
 - 2026-11-28, STATE-4, 예의 코드 위치를 고침, 4e5d781, 08단계의 화면 점검 뒤.
 - 2026-11-29, STATE-1~STATE-4, STATE-7, STATE-9~STATE-13, 예를 09단계의 파일로 채우고 코드 위치를 고침. 범위의 "예정"에서 채팅 목록을 뺌, bc9f6d0, 09단계.
+- 2026-11-30, STATE-7, 예의 코드 위치를 고침, 1d6abf4, 09단계.

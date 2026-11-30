@@ -48,28 +48,28 @@
 
 - **규칙:** 한 화면의 훅은 그 폴더에, 여러 폴더의 훅은 `src/lib`에 둔다.
 - **이유:** 쓰는 곳 가까이 둔다.
-- **예:** `src/components/chat/use-chat-actions.ts:24`의 훅은 채팅 메뉴가 있는 폴더에 있다. `shell`도 쓰는 것은 "알려진 차이"를 본다.
+- **예:** `src/components/chat/use-chat-actions.ts:23`의 훅은 채팅 메뉴가 있는 폴더에 있다. `shell`도 쓰는 것은 "알려진 차이"를 본다.
 - **확인 방법:** 리뷰.
 
 #### COMP-5. 문서 전체에서 요소를 찾는 코드는 앱 전체에 묻는 질문에만 쓴다 (기본)
 
 - **규칙:** `document.querySelector`는 "열린 다이얼로그가 있나" 같은 앱 전체의 질문에만 쓴다. 화면의 요소는 ref로 잡는다.
 - **이유:** 같은 화면이 둘 뜨면 엉뚱한 입력창에 포커스가 간다.
-- **예:** `src/components/shell/app-shell.tsx:50`(열린 다이얼로그나 메뉴), `src/components/ui/focus.ts:28`(화면의 `h1`). 행의 메뉴 버튼은 ref 안에서 찾는다(`src/components/shell/chat-row.tsx:35`).
+- **예:** `src/components/shell/app-shell.tsx:50`(열린 다이얼로그나 메뉴), `src/components/ui/focus.ts:28`(화면의 `h1`). 행의 메뉴 버튼은 ref 안에서 찾는다(`src/components/shell/chat-row.tsx:38`).
 - **확인 방법:** 리뷰.
 
 #### COMP-6. 많이 그려지는 목록 항목만 memo로 감싼다 (기본)
 
 - **규칙:** 채팅 행과 끝난 메시지처럼 많이 그려지는 항목만 memo로 감싼다.
 - **이유:** 필요한 곳에만 비용을 쓴다.
-- **예:** `src/components/shell/chat-row.tsx:22`의 채팅 행. 행이 받는 `focus`는 `src/components/shell/chat-list.tsx:64`에서 같은 참조를 지킨다.
+- **예:** `src/components/shell/chat-row.tsx:23`의 채팅 행. 행이 받는 `focus`는 `src/components/shell/chat-list.tsx:64`에서 같은 참조를 지킨다.
 - **확인 방법:** e2e의 렌더 횟수.
 
 #### COMP-7. 열고 닫는 UI는 닫힐 때 연 곳으로, 그곳이 사라졌으면 화면의 `h1`로 포커스를 돌려준다 (기본)
 
 - **규칙:** 포커스가 `body`로 떨어지지 않게 한다. 그사이 사용자가 옮긴 포커스는 건드리지 않는다(DESIGN 3.5절).
 - **이유:** 포커스가 `body`로 떨어지면 키보드 사용자가 길을 잃는다.
-- **예:** `src/components/ui/focus.ts:16`, 쓰는 곳은 `src/components/ui/dialog.tsx:25`, `menu.tsx:65`, `toast.tsx:60`, 채팅을 지운 뒤는 `src/components/chat/use-chat-actions.ts:54`. 자리를 옮긴 행은 `src/components/shell/chat-row.tsx:35`가 포커스를 받는다.
+- **예:** `src/components/ui/focus.ts:16`, 쓰는 곳은 `src/components/ui/dialog.tsx:25`, `menu.tsx:65`, `toast.tsx:60`. 포커스를 쥔 채 사라질 수 있는 부품은 `src/components/ui/focus.ts:40`의 훅을 쓴다(`src/components/shell/chat-row.tsx:28`, `src/components/chat/chat-screen.tsx:79`). 자리를 옮긴 행은 `src/components/shell/chat-row.tsx:38`이 포커스를 받는다.
 - **확인 방법:** e2e.
 
 #### COMP-8. 글 입력에서 Enter를 처리하는 곳은 모두 조합 중을 거른다 (반드시)
@@ -101,3 +101,4 @@
 - 2026-11-28, COMP-5, COMP-7, COMP-8, 예의 코드 위치를 고침, 9012eba, 08단계.
 - 2026-11-28, COMP-8, 예의 코드 위치를 고침, 4e5d781, 08단계의 화면 점검 뒤.
 - 2026-11-29, COMP-1, COMP-4~COMP-8, 예를 09단계의 파일로 채우고 코드 위치를 고침. COMP-4의 알려진 차이를 더함(해석), bc9f6d0, 09단계.
+- 2026-11-30, COMP-4~COMP-7, 예의 코드 위치를 고침. COMP-7의 예에 사라지는 부품의 훅을 더함, 1d6abf4, 09단계.

@@ -103,8 +103,20 @@
 | 2026-11-29 | `bun test server/http/routes/chats.test.ts server/domain` | 없음 | 없음 | 135 | 0 | 0 | 4.5초 | 논리 코어 12, 16 GB | be1bd7d의 코드(커밋 전) |
 | 2026-11-29 | `bun run test:smoke`(teardown 포함) | Chromium, 개발 서버 | 4 | 5 | 0 | 1 | 11.9초 | 논리 코어 12, 16 GB | be1bd7d의 코드(커밋 전) |
 | 2026-11-29 | `bun run check`(typecheck 둘, 검사 스크립트, 모듈과 HTTP 테스트 725개) | 없음 | 없음 | 725 | 0 | 0 | 명령 전체 39.3초(`bun test`는 34.2초. 같은 날 앞 실행의 `bun test`는 13.8초와 15.5초였고 차이의 원인은 확인하지 않음) | 논리 코어 12, 16 GB | be1bd7d |
+| 2026-11-30 | `bun run test:e2e:all src/components/shell/chat- src/components/ui/menu.e2e.ts`(Firefox에서 삭제 뒤 포커스가 `body`인 결함으로 1건 실패) | Chromium, Firefox, WebKit, 개발 서버 | 4 | 191 | 1 | 0 | 4.0분(명령 전체 246초) | 논리 코어 12, 16 GB | f8fb802와 새로고침을 고친 테스트(커밋 전) |
+| 2026-11-30 | `bun run check`(typecheck 둘, 검사 스크립트, 모듈과 HTTP 테스트 750개) | 없음 | 없음 | 750 | 0 | 0 | 명령 전체 22초 | 논리 코어 12, 16 GB | 1d6abf4와 ef6b983의 코드(커밋 전) |
+| 2026-11-30 | `bun run test:e2e:all src/components/shell/chat- src/components/ui/menu.e2e.ts` | Chromium, Firefox, WebKit, 개발 서버 | 4 | 192 | 0 | 0 | 3.5분(명령 전체 209초) | 논리 코어 12, 16 GB | 1d6abf4와 ef6b983의 코드(커밋 전) |
+| 2026-11-30 | `bun run test:e2e`(teardown 포함) | Chromium, 개발 서버 | 4 | 145 | 0 | 1 | 1.1분(명령 전체 66초) | 논리 코어 12, 16 GB | 1d6abf4와 ef6b983의 코드(커밋 전) |
+| 2026-11-30 | `bun run test:smoke`(teardown 포함) | Chromium, 개발 서버 | 4 | 5 | 0 | 1 | 20.2초(명령 전체 28초) | 논리 코어 12, 16 GB | 1d6abf4와 ef6b983의 코드(커밋 전) |
+| 2026-11-30 | `chat-delete.e2e.ts`의 "leaves the screen" 하나를 `--repeat-each=10` | Firefox, 개발 서버 | 4 | 10 | 0 | 0 | 1.0분(명령 전체 61초) | 논리 코어 12, 16 GB | 1d6abf4와 ef6b983의 코드(커밋 전) |
 
 Bun 1.4.4, Windows 11 Home. 시간은 Playwright의 요약 줄이고, 괄호 안은 명령 전체의 벽시계 시간이다.
+
+### 낮은 창의 행 메뉴(F-LIST-5)
+
+창 1280x400, 채팅 25개에서 메뉴 높이 117px, 목록 영역 높이 244px였다. 맨 위 행과 맨 아래 행의 메뉴가 목록 영역에서 잘리는 길이는 위아래 모두 0px이다(Chromium, Firefox, WebKit, 2026-11-30).
+
+가운데 행은 재지 않았다. 목록 영역(244px)이 메뉴 둘(234px)에 간격과 행 높이를 더한 것보다 낮아서, 가운데쯤의 행은 위와 아래 어느 쪽에도 메뉴가 다 들어가지 않을 것으로 계산된다. 09단계 화면 점검의 낮은 창에서 실물로 본다.
 
 ## 5. 직접 확인 목록
 
