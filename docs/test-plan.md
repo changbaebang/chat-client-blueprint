@@ -115,6 +115,11 @@
 | 2026-11-30 | `bun run check`(typecheck 둘, 검사 스크립트, 모듈과 HTTP 테스트 843개) | 없음 | 없음 | 843 | 0 | 0 | `bun test` 22.1초 | 논리 코어 12, 16 GB | 4e5963c |
 | 2026-11-30 | `bun run test:e2e`(teardown 포함) | Chromium, 개발 서버 | 4 | 145 | 0 | 1 | 1.1분(명령 전체 69초) | 논리 코어 12, 16 GB | 4e5963c |
 | 2026-11-30 | `bun run test:smoke`(teardown 포함) | Chromium, 개발 서버 | 4 | 5 | 0 | 1 | 12.3초(명령 전체 14초) | 논리 코어 12, 16 GB | 4e5963c |
+| 2026-11-30 | `bun run check`(typecheck 둘, 검사 스크립트, 모듈과 HTTP 테스트 917개) | 없음 | 없음 | 917 | 0 | 0 | 잰 값 없음 | 논리 코어 12, 16 GB | f9e8047 |
+| 2026-11-30 | `bun run test:e2e`(teardown 포함) | Chromium, 개발 서버 | 4 | 172 | 0 | 1 | 1.5분(명령 전체 93초) | 논리 코어 12, 16 GB | f9e8047 |
+| 2026-11-30 | `bun run test:e2e:all src/components/chat` | Chromium, Firefox, WebKit, 개발 서버 | 4 | 81 | 0 | 0 | 2.5분(명령 전체 152초) | 논리 코어 12, 16 GB | f9e8047 |
+| 2026-11-30 | `bun run test:smoke`(teardown 포함) | Chromium, 개발 서버 | 4 | 6 | 0 | 1 | 17.2초(명령 전체 18초) | 논리 코어 12, 16 GB | f9e8047 |
+| 2026-11-30 | `bun run test:e2e:all src/components/chat/follow.e2e.ts` | Chromium, Firefox, WebKit, 개발 서버 | 4 | 12 | 0 | 0 | 1.1분 | 논리 코어 12, 16 GB | 98fff81 |
 
 Bun 1.4.4, Windows 11 Home. 시간은 Playwright의 요약 줄이고, 괄호 안은 명령 전체의 벽시계 시간이다.
 

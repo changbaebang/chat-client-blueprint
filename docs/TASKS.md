@@ -38,7 +38,6 @@
 | 찾은 단계 | 무엇 | 언제 |
 | --------- | ---- | ---- |
 | 02 | 00단계 문서는 Bun을 winget으로 설치한다고 가정하지만, 이 PC의 Bun은 npm 전역 설치였다. npm 설치는 Node에 기대므로 "Git만 설치된 PC"라는 전제와도 다르다 | 00단계 "막히면"에 더할 것. 블루프린트 문서라 `docs/…` 브랜치에서 따로 고친다 |
-| 03 | `response.failed`의 `error.code`가 `ErrorCode` 전체다. 서버는 `internal_error`만 보낸다(10단계). 웹이 이 코드로 분기하지 않으면 타입은 그대로 둔다 | 10단계 웹 |
 | 03 | e2e 서버 로그에 Vite의 `configLoader: 'native'` 경고가 나온다(확장자 없는 import: `vite.config.ts:3`과 `server`의 상대 import들. 05단계에서 늘었다). 지금은 통과한다 | Vite의 주 버전을 올리기 전 |
 | 04 | WebKit에서 Tab이 "New chat" 링크를 지나친다. 실제 Safari는 확인하지 못했다(화면 점검 2번) | 15단계(사람이 정함) |
 | 04 | 견본 화면의 "Retry"와 "Try again"의 버튼 너비가 다르다(화면 점검 3번) | 15단계(사람이 정함) |
@@ -52,13 +51,16 @@
 | 08 | 견본 화면(`/dev/ui.html`)에 사용자 고르기의 상태가 없다(UX-1, 화면 점검 4번) | 15단계(사람이 정함) |
 | 08 | 모르는 사용자라 고르기 화면에 온 이유를 말하지 않는다(UX-7, 화면 점검 5번). 문구를 DESIGN 3.3절에 먼저 정한다 | 13단계(사람이 정함) |
 | 09 | "첫 페이지를 받는 사이에 만든 채팅이 남는다"(F-LIST-1)의 e2e가 없다. 09단계에는 화면에서 채팅을 만드는 길이 없어 고정 해제로 대신 본다(사람이 정함, 2026-11-29) | 11단계 |
-| 09 | F-LIST-4의 "답변 중인 채팅의 표시"는 아직 없다. 답변을 만드는 길이 없다 | 10단계 |
 | 09 | 같은 채팅의 이름이나 고정을 앞 요청이 끝나기 전에 또 바꾸고 둘 다 실패하면, 저장된 적 없는 앞의 값이 보인다(`src/state/chat-list.tsx`의 `rename`, `setPinned`). 코드를 읽어 안 것이고 재현하지 않았다 | 13단계 |
 | 09 | 창 높이 400에서 목록 가운데쯤 행의 메뉴가 잘리는지 재지 않았다([test-plan](test-plan.md)). 09단계의 화면 점검에서 보기로 했으나 점검을 생략했다 | 15단계 |
 | 10 | 개발 서버를 Ctrl+C로 끌 때, Vite가 연결을 먼저 끊으면 답변이 `shutdown`이 아니라 `client_closed`로 저장될 수 있다. 종료 경로는 `stop()`과 `SIGINT`를 직접 부르는 테스트로만 봤다 | 10단계 화면이 생긴 뒤 직접 확인 |
+| 10 | 답변 중에 새로고침했을 때 서버가 저장하기 전에 읽으면, 대기 표시와 사이드바의 답변 중 표시가 남을 수 있다. 다시 읽는 계기가 없다. 코드를 읽어 안 것이고 재현하지 않았다 | 11단계 |
+| 10 | 메시지 읽기에 실패한 채팅에서 바로 보내면, 보낸 것은 보이지만 앞의 메시지는 채팅을 다시 열 때까지 읽지 않는다. 코드를 읽어 안 것이다 | 13단계 |
 
 처리한 것:
 
+- 03, `response.failed`의 `error.code`: 서버는 `internal_error`만 보내고 웹은 이 코드로 분기하지 않아 타입은 그대로 둔다. `stage/10-conversation` 브랜치.
+- 09, F-LIST-4의 답변 중인 채팅의 표시: `stage/10-conversation` 브랜치(`src/components/shell/chat-row.tsx`).
 - 05, 종료할 때 답변을 멈추고 기다리는 것과 `server.stopping`의 진행 중 답변 수: `stage/10-conversation` 브랜치(`server/plugin.ts`).
 - 07, `ownerId`가 다른 채팅의 메시지 읽기를 500으로 막기: `stage/10-conversation` 브랜치(`server/domain/messages.ts`).
 - 07, 답변의 요약 쓰기가 복구와 같은 `updated_at`(마지막 메시지의 `createdAt`)을 쓰기: `stage/10-conversation` 브랜치(`server/domain/responses.ts`).
