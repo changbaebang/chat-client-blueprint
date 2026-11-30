@@ -6,7 +6,6 @@ import { ApiError } from '../../api/client'
 import { currentRoute, navigate } from '../../lib/router'
 import { useChatList } from '../../state/chat-list'
 import { useDeleteChat } from '../../state/use-delete-chat'
-import { returnFocus } from '../ui/focus'
 import { useToast } from '../ui/toast'
 
 export type ChatActions = {
@@ -49,11 +48,7 @@ export function useChatActions(): ChatActions {
           const route = currentRoute()
           if (route.name === 'chat' && route.chatId === chat.id) navigate('/')
         }
-        deleteChat(chat.id, leave).then(
-          // What held the focus may have gone with the chat (DESIGN 3.5).
-          () => returnFocus(null, null),
-          (error: unknown) => report(error, "Couldn't delete this chat"),
-        )
+        deleteChat(chat.id, leave).catch((error: unknown) => report(error, "Couldn't delete this chat"))
       },
     }
   }, [rename, setPinned, deleteChat, show])

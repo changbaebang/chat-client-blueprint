@@ -1,5 +1,5 @@
 // Focus rules shared by the parts that open and close things (DESIGN 3.5, COMP-7).
-import type { MouseEvent } from 'react'
+import { type MouseEvent, type RefObject, useLayoutEffect } from 'react'
 
 /**
  * DESIGN 7.3, the menu row: WebKit does not focus a clicked button. Focusing it here lets a dialog or a menu
@@ -30,4 +30,23 @@ export function returnFocus(opener: Element | null, closed: Element | null): voi
     if (!heading.hasAttribute('tabindex')) heading.tabIndex = -1
     heading.focus()
   })
+}
+
+/**
+ * For a part that can go away while it holds the focus, such as the row of a deleted chat: as it goes, the focus is
+ * sent to the screen's h1. A part that is only moving keeps its focus by taking it in a layout effect at its new
+ * place, which runs before returnFocus looks.
+ */
+export function useFocusFallback(ref: RefObject<Element | null>): void {
+  // The cleanup of a layout effect runs while the element is still on the page, whenever React removes it.
+  useLayoutEffect(() => {
+    const element = ref.current
+    return () => {
+      if (!element?.contains(document.activeElement)) return
+      // React also runs this for a part that stays (strict mode), so look again once the page has changed.
+      queueMicrotask(() => {
+        if (!element.isConnected) returnFocus(null, element)
+      })
+    }
+  }, [ref])
 }

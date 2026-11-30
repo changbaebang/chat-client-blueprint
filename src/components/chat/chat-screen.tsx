@@ -4,6 +4,7 @@ import type { ChatSummary } from '../../../shared/contract'
 import { useDocumentTitle } from '../../lib/use-document-title'
 import { useChatList } from '../../state/chat-list'
 import { Button } from '../ui/button'
+import { useFocusFallback } from '../ui/focus'
 import { Skeleton } from '../ui/skeleton'
 import { ChatMenu } from './chat-menu'
 import { ChatNameInput } from './chat-name-input'
@@ -75,6 +76,7 @@ function ChatHeader({ chat }: { chat: ChatSummary }) {
   const [renaming, setRenaming] = useState(false)
   const ref = useRef<HTMLElement>(null)
   const returning = useRef(false)
+  useFocusFallback(ref)
 
   // After a rename by key the field takes the focus with it, so it goes back to the menu button (COMP-7).
   useEffect(() => {

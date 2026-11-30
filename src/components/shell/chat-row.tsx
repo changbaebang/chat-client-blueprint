@@ -1,10 +1,11 @@
 // A row of the chat list, the same in every group (F-LIST-3): the link and, beside it, the menu (F-LIST-5).
-import { memo, useEffect, useRef, useState } from 'react'
+import { memo, useLayoutEffect, useRef, useState } from 'react'
 import type { ChatSummary } from '../../../shared/contract'
 import { Link } from '../../lib/router'
 import { ChatMenu } from '../chat/chat-menu'
 import { ChatNameInput } from '../chat/chat-name-input'
 import type { ChatActions } from '../chat/use-chat-actions'
+import { useFocusFallback } from '../ui/focus'
 
 /**
  * Where the focus has to go when a row moves: the row is built anew at its new place, so the list remembers which
@@ -24,9 +25,11 @@ export const ChatRow = memo(function ChatRow({ chat, active, actions, focus }: C
   const ref = useRef<HTMLDivElement>(null)
   const returning = useRef(false)
   const title = chat.title ?? 'New chat'
+  useFocusFallback(ref)
 
   // After a move or a rename by key, what held the focus is gone. A focus the user has put elsewhere stays there.
-  useEffect(() => {
+  // A layout effect, so that a moved row has the focus before anything else looks for a place for it.
+  useLayoutEffect(() => {
     if (renaming) return
     const moved = focus.take(chat.id)
     if (!moved && !returning.current) return
