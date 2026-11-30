@@ -33,21 +33,21 @@
 
 - **규칙:** 한 파일에 한 주제다.
 - **이유:** 찾기 쉽게 한다.
-- **예:** `src/state/user.tsx:28`의 Provider와 `src/state/user.tsx:82`의 훅. 채팅 목록은 `src/state/chat-list.tsx:56`과 `:195`, 메시지는 `src/state/chats.tsx:15`와 `:39`.
+- **예:** `src/state/user.tsx:28`의 Provider와 `src/state/user.tsx:82`의 훅. 채팅 목록은 `src/state/chat-list.tsx:56`과 `:195`, 메시지는 `src/state/chats.tsx:33`과 `:64`.
 - **확인 방법:** 리뷰.
 
 #### STATE-2. context 값은 렌더마다 새로 만들지 않는다 (반드시)
 
 - **규칙:** 값이 바뀔 때만 새 객체를 만든다.
 - **이유:** 값이 바뀔 때마다 그 아래가 모두 다시 그려진다.
-- **예:** `src/state/user.tsx:78`, `src/state/chat-list.tsx:172`, `src/state/chats.tsx:18`.
+- **예:** `src/state/user.tsx:78`, `src/state/chat-list.tsx:172`, `src/state/chats.tsx:37`.
 - **확인 방법:** e2e의 렌더 횟수.
 
 #### STATE-3. Provider 밖에서 읽으면 던진다 (반드시)
 
 - **규칙:** 읽는 훅이 Provider가 없음을 알아채고 던진다.
 - **이유:** 빈 값으로 조용히 도는 화면을 막는다.
-- **예:** `src/state/user.tsx:84`, `src/state/chat-list.tsx:197`, `src/state/chats.tsx:41`.
+- **예:** `src/state/user.tsx:84`, `src/state/chat-list.tsx:197`, `src/state/chats.tsx:66`.
 - **확인 방법:** 리뷰.
 
 #### STATE-4. 서버 요청은 state가 한다 (기본)
@@ -75,21 +75,21 @@
 
 - **규칙:** 이동이 필요하면 부른 컴포넌트가 넘긴 `leave`를 순서의 그 자리에서 부르고, `leave`는 불리는 순간의 주소를 보고 이동할지 정한다.
 - **이유:** 삭제한 뒤 홈으로 가는 순서를 화면이 정한다(F-DELETE-1). 지우는 사이에 다른 채팅으로 옮긴 사용자를 홈으로 끌고 가지 않는다.
-- **예:** `src/state/use-delete-chat.ts:18`은 받은 `leave`를 부를 뿐이고, 주소를 보고 이동하는 것은 `src/components/chat/use-chat-actions.ts:47`이다. 사용자도 `src/state/user.tsx:40`은 잊기만 하고, 이동은 `src/components/shell/user-menu.tsx:13`가 한다.
+- **예:** `src/state/use-delete-chat.ts:18`은 받은 `leave`를 부를 뿐이고, 주소를 보고 이동하는 것은 `src/components/chat/use-chat-actions.ts:47`이다. 새 채팅으로 가는 것도 `src/components/home/home-screen.tsx:37`이 그 순간의 주소를 보고 정한다. 사용자도 `src/state/user.tsx:40`은 잊기만 하고, 이동은 `src/components/shell/user-menu.tsx:13`가 한다.
 - **확인 방법:** `check:imports`(router 가져오기 금지), e2e(F-DELETE-1).
 
 #### STATE-8. 열쇠마다 나뉘고 자주 바뀌는 데이터는 외부 저장소와 `useSyncExternalStore`로 둔다 (기본)
 
 - **규칙:** 구독은 열쇠 하나씩 한다.
 - **이유:** 조각 하나에 앱 전체가 다시 그려지지 않게 한다.
-- **예:** `src/state/chats.tsx:46`의 `useThread`. 저장소는 `src/state/chat-store.ts:67`.
+- **예:** `src/state/chats.tsx:71`의 `useThread`. 저장소는 `src/state/chat-store.ts:67`.
 - **확인 방법:** e2e의 렌더 횟수.
 
 #### STATE-9. 여러 state를 함께 바꾸는 일은 기능 훅 하나가 맡는다 (기본)
 
 - **규칙:** 예: 답변의 요약을 목록에 반영, 채팅 삭제.
 - **이유:** 순서가 한 곳에 있어야 한다.
-- **예:** `src/state/use-delete-chat.ts:12`의 채팅 삭제. 답변의 요약은 `src/state/chat-store.ts:198`이 목록에 넘긴다.
+- **예:** `src/state/use-delete-chat.ts:12`의 채팅 삭제, `src/state/use-start-chat.ts:19`의 새 채팅. 답변의 요약은 `src/state/chat-store.ts:198`이 목록에 넘긴다.
 - **확인 방법:** 리뷰.
 
 #### STATE-10. effect의 비동기 결과는 지금도 유효할 때만 반영한다 (반드시)
@@ -131,7 +131,7 @@
 
 - **규칙:** 조각마다 바뀌는 값은 그 채팅 화면만 구독한다.
 - **이유:** 조각 하나에 사이드바 전체가 다시 그려진다.
-- **예:** 사이드바는 `useChatList`만 읽는다. 조각이 바꾸는 값은 `src/state/chats.tsx:46`을 쓰는 채팅 화면만 본다.
+- **예:** 사이드바는 `useChatList`만 읽는다. 조각이 바꾸는 값은 `src/state/chats.tsx:71`을 쓰는 채팅 화면만 본다.
 - **확인 방법:** e2e의 렌더 횟수(세는 대상이 그려졌다는 단언을 먼저).
 
 ## 예외
@@ -151,3 +151,4 @@
 - 2026-11-29, STATE-1~STATE-4, STATE-7, STATE-9~STATE-13, 예를 09단계의 파일로 채우고 코드 위치를 고침. 범위의 "예정"에서 채팅 목록을 뺌, bc9f6d0, 09단계.
 - 2026-11-30, STATE-7, 예의 코드 위치를 고침, 1d6abf4, 09단계.
 - 2026-11-30, STATE-1~STATE-3, STATE-7~STATE-9, STATE-11, STATE-14, STATE-15, 예를 채우고 코드 위치를 고침, 98fff81, 10단계.
+- 2026-11-30, STATE-1~STATE-3, STATE-7~STATE-9, STATE-15, 예의 코드 위치를 고치고 새 채팅 훅을 더함, a66b20e, 11단계.

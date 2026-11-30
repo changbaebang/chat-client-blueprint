@@ -123,6 +123,11 @@
 | 2026-11-30 | `bun run check`(합류 전) | 없음 | 없음 | 917 | 0 | 0 | 명령 전체 32초 | 논리 코어 12, 16 GB | 44e53e6 |
 | 2026-11-30 | `bun run test:e2e`(합류 전, teardown 포함) | Chromium, 개발 서버 | 4 | 173 | 0 | 1 | 1.7분(명령 전체 104초) | 논리 코어 12, 16 GB | 44e53e6 |
 | 2026-11-30 | `bun run test:e2e:build`(합류 전, teardown 포함) | Chromium, preview | 4 | 7 | 0 | 0 | 15.6초(빌드 포함 24초) | 논리 코어 12, 16 GB | 44e53e6 |
+| 2026-11-30 | `bun run check`(typecheck 둘, 검사 스크립트, 모듈과 HTTP 테스트 918개) | 없음 | 없음 | 918 | 0 | 0 | 잰 값 없음 | 논리 코어 12, 16 GB | 5e96901 |
+| 2026-11-30 | `bun run test:e2e`(teardown 포함) | Chromium, 개발 서버 | 4 | 188 | 0 | 1 | 1.7분(명령 전체 104초) | 논리 코어 12, 16 GB | 5e96901 |
+| 2026-11-30 | `bun run test:e2e:all src/components/home src/components/shell/chat-sync` | Chromium, Firefox, WebKit, 개발 서버 | 4 | 45 | 0 | 0 | 1.6분(명령 전체 98초) | 논리 코어 12, 16 GB | 5e96901 |
+| 2026-11-30 | `bun run test:smoke`(teardown 포함) | Chromium, 개발 서버 | 4 | 7 | 0 | 1 | 16.8초(명령 전체 18초) | 논리 코어 12, 16 GB | 5e96901 |
+| 2026-11-30 | `bun run test:e2e:all src/components/shell/chat-sync` | Chromium, Firefox, WebKit, 개발 서버 | 4 | 15 | 0 | 0 | 1.0분 | 논리 코어 12, 16 GB | a66b20e |
 
 Bun 1.4.4, Windows 11 Home. 시간은 Playwright의 요약 줄이고, 괄호 안은 명령 전체의 벽시계 시간이다.
 
@@ -152,3 +157,6 @@ Bun 1.4.4, Windows 11 Home. 시간은 Playwright의 요약 줄이고, 괄호 안
 | 12 | 10 | 긴 답의 따라가기 | `[[mock:long]]`을 보내고 위로 스크롤한다 | 따라가기가 멈추고 "Jump to latest"가 보인다 | 받지 않음 | 2026-11-30 | 확인 못 함(받은 로그의 전송 4건은 조각이 31~37개다. 긴 답(300개쯤)은 없다) |
 | 13 | 10 | 답변 중에 다른 채팅 | 답변 중에 다른 채팅에 갔다가 돌아온다 | 답이 이어진다 | 받지 않음 | 2026-11-30 | 확인 못 함(항목별 결과는 받지 않았고 로그로는 알 수 없다) |
 | 14 | 10 | 답변 중 Ctrl+C | 답변 중에 서버 창에서 Ctrl+C를 누르고 `response.finished`의 `endedBy`를 본다 | `shutdown` | 받지 않음 | 2026-11-30 | 확인 못 함(답변이 없을 때 눌렀다: `server.stopping`의 `answering`이 0) |
+| 15 | 11 | 사이드바의 보던 위치 | `bun run dev`에서 사이드바를 중간쯤 스크롤한 채 아래쪽 채팅에서 답을 받는다 | 그 행이 맨 위로 올라갈 때 보던 행들이 화면에서 튀지 않는다 |  | |  |
+| 16 | 11 | 실제 Chrome의 `Ctrl+Shift+O` | 채팅 화면에서 누른다. 영문과 한글 입력 상태 둘 다 | 홈으로 가고 입력창에 포커스가 간다. 북마크 관리자는 열리지 않는다 |  | |  |
+| 17 | 11 | 실제 Safari의 보던 위치 | 15번을 Safari에서 한다 | 15번과 같다 | Safari | 2026-11-30 | 확인 못 함(실제 Safari가 없다. Playwright WebKit의 e2e는 통과) |
