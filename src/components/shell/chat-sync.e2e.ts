@@ -1,7 +1,7 @@
 // The list and the tab follow an answer (F-LIST-4, F-RENAME-2), and the sidebar stays where the user was looking.
 import { gate, group, heading, nav, openHome, pick, rowLink } from '../../../e2e/chat-support'
 import { changeChat, createChat, expect, test } from '../../../e2e/fixtures'
-import { idle, input, isSend, say, stopButton, submit } from '../chat/conversation-support'
+import { idle, isSend, say, stopButton, submit } from '../chat/conversation-support'
 
 const today = (page: Parameters<typeof group>[0]) => group(page, 'Today').getByRole('link')
 
@@ -34,27 +34,31 @@ test('a message to a pinned chat leaves its place among the pinned', async ({ pa
   await expect(pinned).toHaveText(['pinned second', 'pinned first'])
 })
 
-test('a name given during an answer stays when the answer ends (F-RENAME-2)', async ({ page, asUser }) => {
+// The events of an answer carry the title the server had when it made them. Held back until after the rename, they
+// arrive with the old one.
+test('a name given while an answer is on its way is not undone by its events (F-RENAME-2)', async ({ page, asUser }) => {
   const chat = await createChat(asUser.api)
+  const arrival = gate()
+  let answered = false
+  await page.route(isSend, async (route) => {
+    const response = await route.fetch()
+    answered = true
+    await arrival.held
+    await route.fulfill({ response })
+  })
   await page.goto(`/chats/${chat.id}`)
-  const words = Array.from({ length: 18 }, (_, i) => `word${i}`).join(' ')
-  await submit(page, `[[mock:slow]] [[mock:echo]] ${words}`)
-  await expect(stopButton(page)).toBeVisible()
-  // The chat has the title of its first message by now.
-  const auto = nav(page).getByRole('link').first()
-  await expect(auto).not.toHaveText('New chat')
-  const title = (await auto.textContent()) as string
-  await pick(page, title, 'Rename')
+  await submit(page, 'the first words')
+  await expect.poll(() => answered).toBe(true)
+  await pick(page, 'New chat', 'Rename')
   await page.getByRole('textbox', { name: 'Chat name', exact: true }).fill('my own name')
   await page.getByRole('textbox', { name: 'Chat name', exact: true }).press('Enter')
   await expect(rowLink(page, 'my own name')).toBeVisible()
-  // Renamed while the answer was still on its way.
   await expect(stopButton(page)).toBeVisible()
+  arrival.open()
   await idle(page)
   await expect(rowLink(page, 'my own name')).toBeVisible()
   await expect(heading(page, 'my own name')).toBeVisible()
   await expect(page).toHaveTitle('my own name')
-  await expect(input(page)).toBeVisible()
 })
 
 test('the rows in sight stay where they are when a chat below moves to the top', async ({ page, asUser }) => {
