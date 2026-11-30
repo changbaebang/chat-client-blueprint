@@ -8,11 +8,27 @@ import { createApi } from './app'
 import type { ApiHandler } from './app'
 import { loadConfig } from './config'
 import { createClock } from './lib/clock'
+import { createAnswering } from './domain/answering'
 import { findIssues, fixIssues } from './domain/recovery'
 import { createIds } from './lib/ids'
 import { createLog } from './lib/log'
+import { createMockProvider } from './reply/mock-provider'
 import { documentsFolder, openStores } from './stores'
 import type { Stores } from './stores'
+
+/** How long a stop waits for the answers to be saved (DESIGN 6.4). */
+const STOP_WAIT_MS = 5_000
+
+/** Resolves when the work is over, or after the time at the latest. */
+function within(ms: number, work: Promise<unknown>): Promise<void> {
+  return new Promise((resolve) => {
+    const timer = setTimeout(resolve, ms)
+    void work.finally(() => {
+      clearTimeout(timer)
+      resolve()
+    })
+  })
+}
 
 /** Whether a file can be written in the folder. Leaves nothing behind. */
 export function isWritable(dir: string): boolean {
@@ -54,7 +70,9 @@ export type StartOptions = {
  * Fails, so that Vite does not start, when a setting is wrong, the folder cannot be written, a store cannot be
  * opened or the database is missing while documents remain (ADR-023).
  */
-export async function startApi(options: StartOptions): Promise<{ handler: ApiHandler; stop: () => void; stores: Stores }> {
+export async function startApi(
+  options: StartOptions,
+): Promise<{ handler: ApiHandler; stop: () => Promise<void>; stores: Stores }> {
   const { env = process.env, root, httpServer, write, signals = process, exit = (code) => process.exit(code) } = options
   const config = loadConfig(env)
   const clock = createClock()
@@ -77,6 +95,7 @@ export async function startApi(options: StartOptions): Promise<{ handler: ApiHan
   }
 
   let stopping = false
+  const answering = createAnswering()
   const handler = createApi({
     config,
     log,
@@ -85,6 +104,8 @@ export async function startApi(options: StartOptions): Promise<{ handler: ApiHan
     users: stores.users,
     chats: stores.chats,
     docs: stores.docs,
+    answering,
+    reply: createMockProvider({ delayScale: config.replyDelayScale }),
     // A database that does not answer makes ping throw, which the route also reads as not ready.
     ready: async () => {
       stores.ping()
@@ -93,19 +114,33 @@ export async function startApi(options: StartOptions): Promise<{ handler: ApiHan
     stopping: () => stopping,
   })
 
-  function stop() {
-    if (stopping) return
+  let stopped: Promise<void> | undefined
+  /** New requests are refused at once; the database closes when the answers in progress are saved (DESIGN 6.4). */
+  function stop(): Promise<void> {
+    if (stopped) return stopped
     stopping = true
     signals.removeListener('SIGINT', interrupted)
-    log.info('server.stopping')
-    // From step 10 the answers in progress are stopped and saved before this (DESIGN 6.4).
-    stores.close()
+    const count = answering.count()
+    log.info('server.stopping', { answering: count })
+    if (count === 0) {
+      // At once, without waiting for a turn of the event loop.
+      stores.close()
+      stopped = Promise.resolve()
+    } else {
+      stopped = within(STOP_WAIT_MS, answering.abortAll('shutdown')).then(() => stores.close())
+    }
+    return stopped
   }
   // A SIGINT listener replaces the default ending of the process, so end it unless someone else will.
   // On Windows the process is often killed instead and nothing here runs; the next start recovers (DESIGN 6.4).
   function interrupted() {
-    stop()
-    if (signals.listenerCount('SIGINT') === 0) exit(130)
+    const end = () => {
+      if (signals.listenerCount('SIGINT') === 0) exit(130)
+    }
+    const busy = answering.count() > 0
+    const over = stop()
+    if (busy) void over.then(end)
+    else end()
   }
   signals.once('SIGINT', interrupted)
   httpServer?.once('close', stop)

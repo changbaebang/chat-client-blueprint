@@ -8,6 +8,7 @@ import {
   readCreateUserInput,
   readId,
   readOneOf,
+  readSendMessageInput,
   readString,
   readUpdateChatInput,
 } from './validate'
@@ -223,5 +224,35 @@ describe('readOneOf', () => {
     for (const value of ['Large', 'medium', '', undefined, null, 0]) {
       expect(rejection(() => readOneOf(value, 'size', sizes))).toEqual(invalid('size'))
     }
+  })
+})
+
+describe('readSendMessageInput', () => {
+  const good = { input: 'hello', clientMessageId: '9b1f6c1e-3c2a-4a8e-a1f0-5d6c2b7e8f90' }
+
+  test('returns the input trimmed, its inside kept, and the id as it is', () => {
+    expect(readSendMessageInput({ ...good, input: '  two  words\nand a line ', more: 1 })).toStrictEqual({
+      ...good,
+      input: 'two  words\nand a line',
+    })
+    for (const clientMessageId of ['a'.repeat(8), 'A-_9'.repeat(16)]) {
+      expect(readSendMessageInput({ ...good, clientMessageId }).clientMessageId).toBe(clientMessageId)
+    }
+  })
+
+  test('refuses an input that is empty, too long or no string', () => {
+    for (const input of [undefined, 7, '', ' \n ', 'a'.repeat(8_001)]) {
+      expect(rejection(() => readSendMessageInput({ ...good, input }))).toEqual(invalid('input'))
+    }
+  })
+
+  test('refuses a clientMessageId of another form', () => {
+    for (const clientMessageId of [undefined, 12345678, 'a'.repeat(7), 'a'.repeat(65), 'has space', ' abcdefgh ', 'abcdefg!']) {
+      expect(rejection(() => readSendMessageInput({ ...good, clientMessageId }))).toEqual(invalid('clientMessageId'))
+    }
+  })
+
+  test('refuses a body that is not an object', () => {
+    for (const body of [undefined, null, [], 'x']) expect(rejection(() => readSendMessageInput(body))).toEqual(invalid('body'))
   })
 })

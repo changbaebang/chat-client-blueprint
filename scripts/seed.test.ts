@@ -73,13 +73,30 @@ describe('data:seed, the chats of Demo', () => {
       for (const chat of all) {
         expect(chat.updatedAt).toBeLessThanOrEqual(now)
         expect(chat.title?.length).toBeGreaterThan(0)
-        expect(chat.messageCount).toBe(0)
       }
       for (const chat of pinned) expect(chat.pinnedAt).toBeLessThanOrEqual(now)
       // One of the pinned chats is old enough to be on a later page, where the sidebar has to show it all the same.
       expect(pinned.some((chat) => daysAgo(chat.updatedAt, now) > 30)).toBe(true)
     })
   }
+
+  test('gives some of them messages, kept in documents that agree with the list', async () => {
+    const { data, run } = project()
+    await run()
+    const { recent, pinned } = await chatsOf(data, 'Demo')
+    const filled = [...recent, ...pinned].filter((chat) => chat.messageCount > 0)
+    expect(filled.length).toBeGreaterThanOrEqual(3)
+    await withStores(data, async (stores) => {
+      expect(await stores.docs.allIds()).toEqual(filled.map((chat) => chat.id).sort())
+      for (const chat of filled) {
+        const messages = (await stores.docs.read(chat.id))?.messages ?? []
+        expect(messages).toHaveLength(chat.messageCount)
+        expect(messages.map((message) => message.role)).toEqual(messages.map((_, i) => (i % 2 === 0 ? 'user' : 'assistant')))
+        expect(messages.every((message) => message.status === 'completed' && message.content.length > 0)).toBe(true)
+        expect(Date.parse(messages.at(-1)?.createdAt as string)).toBe(chat.updatedAt)
+      }
+    })
+  })
 
   test('says how many it made, and makes none the second time', async () => {
     const { data, run } = project()
@@ -195,7 +212,8 @@ describe('data:seed', () => {
     writeFileSync(join(data, 'chats', `cht_${'a'.repeat(20)}.json.0a1b2c.tmp`), 'half written')
     const files = documentFiles(data)
     expect((await run()).code).toBe(0)
-    expect(documentFiles(data)).toEqual(files)
+    // The demo chats add their own documents.
+    expect(documentFiles(data)).toMatchObject(files)
     expect(await userNames(data)).toContain('Demo')
   })
 

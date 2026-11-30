@@ -1,19 +1,21 @@
 // data:seed — puts the demo data into the data folder (DATA_DIR, by default data): the user Demo and, if that user
-// has no chat, chats spread over the date groups of the sidebar with two of them pinned. Their messages come in
-// step 10. What is already there is skipped, so it may be run again, and while the server runs.
+// has no chat, chats spread over the date groups of the sidebar with two of them pinned, some of them with
+// messages. What is already there is skipped, so it may be run again, and while the server runs.
 import { mkdirSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { loadConfig } from '../server/config'
+import { createAnswering } from '../server/domain/answering'
 import * as chats from '../server/domain/chats'
 import type { ChatPorts } from '../server/domain/chats'
 import { DomainError } from '../server/domain/errors'
+import type { StoredMessage } from '../server/domain/ports'
 import { createUser, listUsers } from '../server/domain/users'
 import type { UserPorts } from '../server/domain/users'
 import { createClock } from '../server/lib/clock'
 import { createIds } from '../server/lib/ids'
 import { createLog } from '../server/lib/log'
-import { MissingDatabase, openStores } from '../server/stores'
+import { MissingDatabase, documentsFolder, openStores } from '../server/stores'
 
 const DEMO_USER = 'Demo'
 
@@ -74,6 +76,41 @@ const DEMO_CHATS: ReadonlyArray<readonly [days: number, title: string]> = [
 /** The two that are pinned: one of this week and one old enough to be on a later page of the list. */
 const PINNED = ['Checklist before a deploy', 'A reading plan for the year']
 
+/** What was said in some of the demo chats, as pairs of a question and its answer. */
+const DEMO_MESSAGES: Record<string, ReadonlyArray<readonly [question: string, answer: string]>> = {
+  'Plan a three-day trip to Jeju': [
+    [
+      'Plan a three-day trip to Jeju',
+      '## Three days on Jeju\n\n1. **East**: Seongsan Ilchulbong at sunrise, then the coast road.\n2. **South**: waterfalls and the market in Seogwipo.\n3. **West**: a slow beach day before the flight.\n\n| Day | Base | Travel |\n| --- | ---- | ------ |\n| 1 | Seongsan | 1 hour |\n| 2 | Seogwipo | 1 hour |\n| 3 | Hallim | 40 minutes |',
+    ],
+    ['What should I pack?', '- A light rain jacket\n- Shoes for walking on rock\n- A charger for the car'],
+  ],
+  'Rewrite the release notes': [
+    ['Make these notes shorter: we fixed sign-in and made search faster.', '**Fixed** sign-in. **Faster** search.'],
+  ],
+  'Why is my SQL query slow?': [
+    [
+      'Why is my SQL query slow?',
+      'It often reads more rows than it returns. Ask the database for its plan:\n\n```sql\nEXPLAIN QUERY PLAN SELECT * FROM chats WHERE user_id = ?;\n```\n\nSee the [SQLite documentation](https://www.sqlite.org/eqp.html).',
+    ],
+  ],
+  'Checklist before a deploy': [
+    ['Give me a checklist before a deploy.', '1. The tests pass.\n2. The migration can be undone.\n3. Someone knows how to roll back.'],
+  ],
+}
+
+/** Writes the messages of a demo chat as of the chat's time, the document first and then the summary (DESIGN 5.4). */
+async function seedMessages({ chats, docs, ids }: ChatPorts, userId: string, chatId: string, title: string, time: number) {
+  const createdAt = new Date(time).toISOString()
+  const messages = (DEMO_MESSAGES[title] ?? []).flatMap(([question, answer], i): StoredMessage[] => [
+    { id: ids.create('msg'), role: 'user', content: question, status: 'completed', createdAt, clientMessageId: `seed-message-${i}` },
+    { id: ids.create('msg'), role: 'assistant', content: answer, status: 'completed', createdAt, responseId: ids.create('rsp') },
+  ])
+  if (messages.length === 0) return
+  await docs.append(chatId, userId, messages, 0)
+  await chats.writeSummary(chatId, { updatedAt: time, messageCount: messages.length, autoTitle: null })
+}
+
 /**
  * A time that many local calendar days ago. Today's are spread between midnight and now, so that they stay today
  * even just after midnight; the others are in the daytime, a different hour for each chat of a day.
@@ -97,8 +134,9 @@ async function seedChats(ports: ChatPorts, userId: string, now: number, write: (
   for (const [at, [days, title]] of DEMO_CHATS.entries()) {
     const sameDay = DEMO_CHATS.filter(([other]) => other === days).length
     const index = DEMO_CHATS.slice(0, at).filter(([other]) => other === days).length
-    const clock = { now: () => timeOf(now, days, index, sameDay) }
-    const chat = await chats.create({ ...ports, clock }, userId, title)
+    const time = timeOf(now, days, index, sameDay)
+    const chat = await chats.create({ ...ports, clock: { now: () => time } }, userId, title)
+    await seedMessages(ports, userId, chat.id, title, time)
     if (PINNED.includes(title)) pins.push(chat.id)
   }
   // One second apart, so that their order in the pinned group is settled.
@@ -148,10 +186,13 @@ export async function seed(options: {
     return 1
   }
   try {
+    // prepare: false does not make the folder either.
+    mkdirSync(documentsFolder(dataDir), { recursive: true })
     const clock = createClock()
     const ids = createIds()
     const userId = await demoUser({ users: stores.users, clock, ids }, write)
-    await seedChats({ chats: stores.chats, docs: stores.docs, clock, ids, log }, userId, now(), write)
+    const ports = { chats: stores.chats, docs: stores.docs, clock, ids, log, answering: createAnswering() }
+    await seedChats(ports, userId, now(), write)
     write(`[ok] data:seed: ${dataDir}`)
     return 0
   } finally {

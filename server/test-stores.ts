@@ -4,11 +4,15 @@ import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSy
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import type { StoredMessage } from './domain/ports'
+import { createMockProvider } from './reply/mock-provider'
 import { answer, captureLog, id, userMessage } from './store/docs/test-support'
 import { openStores } from './stores'
 import type { Stores } from './stores'
 
 export { answer, at, captureLog, id, userMessage } from './store/docs/test-support'
+
+/** The answer generator without pauses, for the HTTP tests (REPLY-6). */
+export const testReply = () => createMockProvider({ delayScale: 0 })
 
 export function tempDataDir() {
   const dir = mkdtempSync(join(tmpdir(), 'chat-data-'))

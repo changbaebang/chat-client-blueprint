@@ -5,11 +5,11 @@ import { createServer } from 'node:http'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import type { ApiHandler } from './app'
-import { captureLines, listen, raw } from './http/test-support'
+import { captureLines, listen, raw, waitFor } from './http/test-support'
 import { chatApi, isWritable, startApi } from './plugin'
 import type { StartOptions } from './plugin'
 import { openStores } from './stores'
-import { OTHER, answer, captureLog, documentFiles, id, plant, seedChat, seedUsers, userMessage } from './test-stores'
+import { OTHER, OWNER, answer, captureLog, documentFiles, id, plant, seedChat, seedUsers, userMessage } from './test-stores'
 
 const cleanup: Array<() => unknown> = []
 afterEach(async () => {
@@ -210,6 +210,65 @@ describe('GET /api/ready', () => {
 })
 
 describe('stop', () => {
+  /** A server with a chat whose answer is under way. */
+  async function answering(extra: Partial<StartOptions> = {}) {
+    const root = tempRoot()
+    const { dataDir, chat } = await used(root, 'data')
+    const started = await start({}, root, extra)
+    const server = await listen(started.api.handler)
+    cleanup.push(server.close)
+    const res = await fetch(`${server.url}/api/chats/${chat}/responses`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-User-Id': OWNER },
+      body: JSON.stringify({ input: '[[mock:slow]] go', clientMessageId: 'client-stopping' }),
+    })
+    expect(res.status).toBe(200)
+    const reader = (res.body as ReadableStream<Uint8Array>).getReader()
+    const decoder = new TextDecoder()
+    let text = ''
+    while (!text.includes('response.output_text.delta')) text += decoder.decode((await reader.read()).value, { stream: true })
+    /** What the stream says until it ends. */
+    const rest = async () => {
+      for (let part = await reader.read(); !part.done; part = await reader.read()) text += decoder.decode(part.value, { stream: true })
+      return text
+    }
+    return { ...started, dataDir, chat, rest }
+  }
+  async function lastAnswer(dataDir: string, chat: string) {
+    const stores = await openStores(dataDir, { log: captureLog().log, prepare: false })
+    try {
+      return (await stores.docs.read(chat))?.messages.at(-1)
+    } finally {
+      stores.close()
+    }
+  }
+
+  // DESIGN 6.4: the answers in progress are stopped and saved before the database is closed.
+  test('stops the answers in progress, saves them and then closes the database', async () => {
+    const { api, log, dataDir, chat, rest } = await answering()
+    await api.stop()
+    expect(log.records('server.stopping')).toEqual([expect.objectContaining({ answering: 1 })])
+    expect(log.records('response.finished')).toEqual([expect.objectContaining({ endedBy: 'shutdown' })])
+    expect(() => api.stores.ping()).toThrow()
+    expect(await lastAnswer(dataDir, chat)).toMatchObject({ status: 'incomplete', reply: { endedBy: 'shutdown' } })
+    expect(await rest()).toContain('data: [DONE]')
+  })
+
+  test('on SIGINT saves the answers before the process is ended', async () => {
+    const ended: Array<Promise<unknown>> = []
+    const signals = new EventEmitter()
+    let dataDir = ''
+    let chat = ''
+    const started = await answering({
+      signals,
+      exit: () => void ended.push(lastAnswer(dataDir, chat)),
+    })
+    ;({ dataDir, chat } = started)
+    signals.emit('SIGINT')
+    await waitFor(() => ended.length === 1, 'the exit')
+    expect(await ended[0]).toMatchObject({ status: 'incomplete', reply: { endedBy: 'shutdown' } })
+  })
+
   test('logs server.stopping once and refuses new /api requests with 503 not_ready', async () => {
     const { api, log } = await start({})
     expect((await get(api.handler, '/api/health')).status).toBe(200)

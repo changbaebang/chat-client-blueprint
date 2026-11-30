@@ -3,8 +3,9 @@
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import type { User } from '../shared/contract'
 import type { Config } from './config'
+import type { Answering } from './domain/answering'
 import { DomainError } from './domain/errors'
-import type { ChatDocs, ChatRepo, Clock, Ids, Log, UserRepo } from './domain/ports'
+import type { ChatDocs, ChatRepo, Clock, Ids, Log, ReplyProvider, UserRepo } from './domain/ports'
 import { readJsonBody } from './http/body'
 import { sendError } from './http/errors'
 import { assignRequestId, checkOrigin, identifyUser, logRequest, needsUser, requireUser } from './http/guards'
@@ -12,6 +13,8 @@ import { createRouter } from './http/router'
 import type { Route } from './http/router'
 import { chatRoutes } from './http/routes/chats'
 import { healthRoutes } from './http/routes/health'
+import { messageRoutes } from './http/routes/messages'
+import { responseRoutes } from './http/routes/responses'
 import { userRoutes } from './http/routes/users'
 
 export type Next = (error?: unknown) => void
@@ -25,15 +28,31 @@ export type ApiDeps = {
   users: UserRepo
   chats: ChatRepo
   docs: ChatDocs
+  /** The locks of the answers in progress. The plugin stops them when the server stops. */
+  answering: Answering
+  reply: ReplyProvider
   /** Whether the server can do its work, for GET /api/ready. */
   ready: () => Promise<boolean>
   /** True once the server has started to stop; every /api request is then 503 (DESIGN 6.4). */
   stopping?: () => boolean
 }
 
+/** The timer that ends an answer that takes too long. */
+function after(ms: number, run: () => void) {
+  const timer = setTimeout(run, ms)
+  return () => clearTimeout(timer)
+}
+
 /** extraRoutes lets a test add routes that the app does not have. */
 export function createApi(deps: ApiDeps, extraRoutes: readonly Route[] = []): ApiHandler {
-  const router = createRouter([...healthRoutes(deps), ...userRoutes(deps), ...chatRoutes(deps), ...extraRoutes])
+  const router = createRouter([
+    ...healthRoutes(deps),
+    ...userRoutes(deps),
+    ...chatRoutes(deps),
+    ...messageRoutes(deps),
+    ...responseRoutes({ ...deps, after }),
+    ...extraRoutes,
+  ])
 
   async function handle(req: IncomingMessage, res: ServerResponse, path: string, query: URLSearchParams) {
     // 1 and 2: request id and access log. The match is only looked up here, for the route name in the log.

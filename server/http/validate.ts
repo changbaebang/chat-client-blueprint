@@ -1,6 +1,6 @@
 // Input checks (HTTP-9): each function returns the value in its contract type or throws invalid_request with the field.
 // The messages never repeat the value, because they reach the response of a request whose body is private.
-import type { ChatListQuery, CreateChatInput, CreateUserInput, UpdateChatInput } from '../../shared/contract'
+import type { ChatListQuery, CreateChatInput, CreateUserInput, SendMessageInput, UpdateChatInput } from '../../shared/contract'
 import { LIMITS } from '../../shared/limits'
 import { DomainError } from '../domain/errors'
 
@@ -107,4 +107,16 @@ export function readUpdateChatInput(body: unknown): UpdateChatInput {
     ...(title === undefined ? {} : { title: readTitle(title) }),
     ...(pinned === undefined ? {} : { pinned: readBoolean(pinned, 'pinned') }),
   }
+}
+
+const CLIENT_MESSAGE_ID = /^[A-Za-z0-9_-]{8,64}$/
+
+/** The body of POST /api/chats/:id/responses. */
+export function readSendMessageInput(body: unknown): SendMessageInput {
+  const { input, clientMessageId } = readObject(body)
+  const text = readString(input, 'input', { min: 1, max: LIMITS.INPUT_MAX })
+  if (typeof clientMessageId !== 'string' || !CLIENT_MESSAGE_ID.test(clientMessageId)) {
+    return invalid('clientMessageId', 'Must be 8 to 64 letters, digits, _ or -')
+  }
+  return { input: text, clientMessageId }
 }

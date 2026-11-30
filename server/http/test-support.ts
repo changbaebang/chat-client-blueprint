@@ -11,6 +11,7 @@ import type {
   ChatSummary,
   DuplicateMessageBody,
   HealthBody,
+  Message,
   ReadyBody,
   User,
   UserBody,
@@ -20,10 +21,11 @@ import type { ErrorBody, FieldError } from '../../shared/errors'
 import { createApi } from '../app'
 import type { ApiDeps, ApiHandler } from '../app'
 import { loadConfig } from '../config'
+import { createAnswering } from '../domain/answering'
 import { createIds } from '../lib/ids'
 import { createLog } from '../lib/log'
 import { isWritable } from '../plugin'
-import { tempStores } from '../test-stores'
+import { tempStores, testReply } from '../test-stores'
 import type { Route } from './router'
 
 /** Every field of a contract type. A field added to or removed from the type fails the type check here. */
@@ -50,6 +52,18 @@ export const CHAT_SUMMARY_FIELDS = Object.keys(
   } satisfies Record<keyof ChatSummary, true>,
 )
 export const CHAT_PAGE_FIELDS = Object.keys({ chats: true, nextCursor: true } satisfies Record<keyof ChatPage, true>)
+
+export const MESSAGE_FIELDS = Object.keys(
+  {
+    id: true,
+    chatId: true,
+    role: true,
+    content: true,
+    status: true,
+    createdAt: true,
+    clientMessageId: true,
+  } satisfies Record<keyof Message, true>,
+)
 
 export type TestServer = { port: number; url: string; close: () => Promise<void> }
 
@@ -225,6 +239,8 @@ export async function startTestApi(options: TestApiOptions = {}) {
     users: store.stores.users,
     chats: store.stores.chats,
     docs: store.stores.docs,
+    answering: createAnswering(),
+    reply: testReply(),
     ...options.deps,
   }
   const server = await listen(createApi(deps, options.routes))

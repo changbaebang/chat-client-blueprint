@@ -2,22 +2,23 @@
 // of another user is answered like one that is not there (DOM-3).
 import type { ChatPage, ChatSummary, UpdateChatInput } from '../../shared/contract'
 import { LIMITS } from '../../shared/limits'
+import type { Answering } from './answering'
 import { decodeCursor, encodeCursor } from './cursor'
 import { DomainError } from './errors'
 import { toChatSummary } from './mappers'
 import type { ChatDocs, ChatRecord, ChatRepo, Clock, Ids, Log, StoreErrorName } from './ports'
 
-export type ChatPorts = { chats: ChatRepo; docs: ChatDocs; clock: Clock; ids: Ids; log: Log }
+export type ChatPorts = { chats: ChatRepo; docs: ChatDocs; clock: Clock; ids: Ids; log: Log; answering: Answering }
 
-// No chat is answering before step 10, which asks its answer locks here.
-const summary = (record: ChatRecord): ChatSummary => toChatSummary(record, false)
+const summary = ({ answering }: ChatPorts, record: ChatRecord): ChatSummary =>
+  toChatSummary(record, answering.isAnswering(record.id))
 
-const notFound = () => new DomainError('chat_not_found', 'No chat with this id')
+export const chatNotFound = () => new DomainError('chat_not_found', 'No chat with this id')
 
 /** The chat of a store call that answers null for a chat the user does not have. */
-function found(record: ChatRecord | null): ChatSummary {
-  if (!record) throw notFound()
-  return summary(record)
+function found(ports: ChatPorts, record: ChatRecord | null): ChatSummary {
+  if (!record) throw chatNotFound()
+  return summary(ports, record)
 }
 
 /**
@@ -35,38 +36,40 @@ function cleanTitle(title: string): string {
 
 /** The chats that are not pinned, newest activity first. The caller has checked the limit. */
 export async function list(
-  { chats }: ChatPorts,
+  ports: ChatPorts,
   userId: string,
   { limit, cursor }: { limit: number; cursor: string | null },
 ): Promise<ChatPage> {
-  const page = await chats.page(userId, limit, cursor === null ? null : decodeCursor(cursor))
-  return { chats: page.chats.map(summary), nextCursor: page.next && encodeCursor(page.next) }
+  const page = await ports.chats.page(userId, limit, cursor === null ? null : decodeCursor(cursor))
+  return { chats: page.chats.map((record) => summary(ports, record)), nextCursor: page.next && encodeCursor(page.next) }
 }
 
 /** The pinned chats, newest pin first. All of them: there are at most PIN_MAX. */
-export async function pinned({ chats }: ChatPorts, userId: string): Promise<ChatPage> {
-  return { chats: (await chats.pinned(userId)).map(summary), nextCursor: null }
+export async function pinned(ports: ChatPorts, userId: string): Promise<ChatPage> {
+  return { chats: (await ports.chats.pinned(userId)).map((record) => summary(ports, record)), nextCursor: null }
 }
 
 /** Only the row: a chat has no document until it has a message (DESIGN 5.4). */
-export async function create({ chats, clock, ids }: ChatPorts, userId: string, title: string | null): Promise<ChatSummary> {
+export async function create(ports: ChatPorts, userId: string, title: string | null): Promise<ChatSummary> {
+  const { chats, clock, ids } = ports
   const cleaned = title === null ? null : cleanTitle(title)
-  return summary(await chats.create({ id: ids.create('cht'), userId, title: cleaned, createdAt: clock.now() }))
+  return summary(ports, await chats.create({ id: ids.create('cht'), userId, title: cleaned, createdAt: clock.now() }))
 }
 
-export async function get({ chats }: ChatPorts, userId: string, chatId: string): Promise<ChatSummary> {
-  return found(await chats.get(userId, chatId))
+export async function get(ports: ChatPorts, userId: string, chatId: string): Promise<ChatSummary> {
+  return found(ports, await ports.chats.get(userId, chatId))
 }
 
 /** Renaming is no activity: the chat keeps its place in the list. */
-export async function rename({ chats }: ChatPorts, userId: string, chatId: string, title: string): Promise<ChatSummary> {
-  return found(await chats.rename(userId, chatId, cleanTitle(title)))
+export async function rename(ports: ChatPorts, userId: string, chatId: string, title: string): Promise<ChatSummary> {
+  return found(ports, await ports.chats.rename(userId, chatId, cleanTitle(title)))
 }
 
 /** The time of the pin is the server's. A chat that is pinned keeps its time. Pinning is no activity either. */
-export async function setPinned({ chats, clock }: ChatPorts, userId: string, chatId: string, pin: boolean): Promise<ChatSummary> {
+export async function setPinned(ports: ChatPorts, userId: string, chatId: string, pin: boolean): Promise<ChatSummary> {
+  const { chats, clock } = ports
   try {
-    return found(await chats.setPinned(userId, chatId, pin ? clock.now() : null))
+    return found(ports, await chats.setPinned(userId, chatId, pin ? clock.now() : null))
   } catch (error) {
     if (error instanceof Error && error.name === ('TooManyPins' satisfies StoreErrorName)) {
       throw new DomainError('too_many_pins', `No more than ${LIMITS.PIN_MAX} chats can be pinned`)
@@ -87,15 +90,21 @@ export async function update(ports: ChatPorts, userId: string, chatId: string, i
   return chat ?? get(ports, userId, chatId)
 }
 
-export async function remove({ chats, docs, log }: ChatPorts, userId: string, chatId: string): Promise<void> {
-  if (!(await chats.get(userId, chatId))) throw notFound()
-  // Step 10 stops the answer in progress here and waits for it to end (DESIGN 5.4, DOM-8). There is none yet.
-  // The row first: from this moment the chat is gone (DESIGN 5.4).
-  if (!(await chats.delete(userId, chatId))) throw notFound()
+export async function remove({ chats, docs, log, answering }: ChatPorts, userId: string, chatId: string): Promise<void> {
+  if (!(await chats.get(userId, chatId))) throw chatNotFound()
+  // Stops the answer in progress, waits until it is saved, and keeps a new one out until the chat is gone
+  // (DESIGN 5.4, DOM-8).
+  const hold = await answering.hold(chatId, 'chat_deleted')
   try {
-    await docs.remove(chatId)
-  } catch (error) {
-    // The deletion stands. A document without a row is removed by the recovery (DESIGN 5.5).
-    log.warn('chat.document_left', { chatId, code: (error as { code?: string }).code })
+    // The row first: from this moment the chat is gone (DESIGN 5.4).
+    if (!(await chats.delete(userId, chatId))) throw chatNotFound()
+    try {
+      await docs.remove(chatId)
+    } catch (error) {
+      // The deletion stands. A document without a row is removed by the recovery (DESIGN 5.5).
+      log.warn('chat.document_left', { chatId, code: (error as { code?: string }).code })
+    }
+  } finally {
+    answering.release(chatId, hold)
   }
 }

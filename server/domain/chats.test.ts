@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test'
 import { LIMITS } from '../../shared/limits'
 import { OTHER, OWNER, captureLog, id, seedUsers, tempStores, userMessage } from '../test-stores'
+import { createAnswering } from './answering'
 import * as chats from './chats'
 import type { ChatPorts } from './chats'
 import { decodeCursor, encodeCursor } from './cursor'
@@ -23,7 +24,7 @@ beforeEach(async () => {
   now = START
   let n = 100
   const ids: Ids = { create: (prefix) => id(prefix as 'cht', ++n) }
-  ports = { chats: store.stores.chats, docs: store.stores.docs, clock: { now: () => now }, ids, log: log.log }
+  ports = { chats: store.stores.chats, docs: store.stores.docs, clock: { now: () => now }, ids, log: log.log, answering: createAnswering() }
 })
 afterEach(() => store.remove())
 

@@ -9,7 +9,7 @@ import type { Route } from '../router'
 import { isId, readChatListQuery, readCreateChatInput, readUpdateChatInput } from '../validate'
 
 /** The :id of the path. A wrong form is answered like a chat that is not there (ADR-020, exception to HTTP-9). */
-function chatId({ id }: Record<string, string>): string {
+export function chatId({ id }: Record<string, string>): string {
   if (!isId(id, 'cht')) throw new DomainError('chat_not_found', 'No chat with this id')
   return id
 }
