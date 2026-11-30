@@ -15,9 +15,11 @@ type ChatScreenProps = {
   chatId: string
   /** Shown for a chat that is not there. */
   notFound: ReactNode
+  /** True once when the input has to take the focus. */
+  takeFocus: () => boolean
 }
 
-export function ChatScreen({ chatId, notFound }: ChatScreenProps) {
+export function ChatScreen({ chatId, notFound, takeFocus }: ChatScreenProps) {
   const { find, gone, open } = useChatList()
   const chat = find(chatId)
   const missing = gone(chatId)
@@ -46,7 +48,7 @@ export function ChatScreen({ chatId, notFound }: ChatScreenProps) {
       {chat ? (
         <>
           <ChatHeader chat={chat} />
-          <Conversation chatId={chatId} />
+          <Conversation chatId={chatId} takeFocus={takeFocus} />
         </>
       ) : failed ? (
         <div className="chat__state">

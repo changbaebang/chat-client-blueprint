@@ -272,6 +272,8 @@ export function createChatStore(deps: ChatStoreDeps) {
       listeners.set(chat, set.add(listener))
       return () => void set.delete(listener)
     },
+    /** A chat that was just made: it has no messages yet and there is nothing to read. */
+    begin: (chat: string) => change(chat, () => ({ status: 'ready' })),
     /** Reads the messages of a chat that has not been read, or could not be. */
     open,
     send,

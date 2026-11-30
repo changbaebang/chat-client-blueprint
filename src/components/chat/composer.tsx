@@ -15,14 +15,16 @@ type ComposerProps = {
   onStop: () => void
   answering: boolean
   stopping: boolean
+  /** The text is on its way to a chat that is being made: it can be read but not changed or sent. */
+  locked?: boolean
   ref?: Ref<{ focus: () => void }>
 }
 
-export function Composer({ value, onChange, onSend, onStop, answering, stopping, ref }: ComposerProps) {
+export function Composer({ value, onChange, onSend, onStop, answering, stopping, locked = false, ref }: ComposerProps) {
   const area = useRef<HTMLTextAreaElement>(null)
   const length = value.trim().length
   const over = length > LIMITS.INPUT_MAX
-  const canSend = !answering && length > 0 && !over
+  const canSend = !answering && !locked && length > 0 && !over
   useImperativeHandle(ref, () => ({ focus: () => area.current?.focus() }), [])
 
   // DESIGN 7.3, the input row: the height is set here, as high as the text, up to a share of the screen.
@@ -57,6 +59,7 @@ export function Composer({ value, onChange, onSend, onStop, answering, stopping,
           placeholder="Send a message"
           rows={1}
           value={value}
+          readOnly={locked}
           onChange={(event) => onChange(event.target.value)}
           onKeyDown={(event) => {
             // The input method has these keys while it composes (COMP-8).

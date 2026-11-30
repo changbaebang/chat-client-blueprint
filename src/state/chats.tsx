@@ -1,20 +1,39 @@
 // The messages, answers and drafts of the chosen user's chats (DESIGN 7.1). One provider for one user, inside the
 // chat list's (STATE-11). The store itself is in chat-store.ts.
-import { createContext, type ReactNode, useCallback, useContext, useEffect, useState, useSyncExternalStore } from 'react'
+import {
+  createContext,
+  type ReactNode,
+  type RefObject,
+  useCallback,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from 'react'
 import * as chatsApi from '../api/chats'
 import * as messagesApi from '../api/messages'
 import * as responsesApi from '../api/responses'
 import { useChatList } from './chat-list'
 import { type ChatStore, type Thread, createChatStore } from './chat-store'
 import { type Drafts, createDrafts } from './drafts'
+import { type Flag, createFlag } from './flag'
 
-export type ChatsValue = { store: ChatStore; drafts: Drafts }
+export type ChatsValue = {
+  store: ChatStore
+  drafts: Drafts
+  /** A new chat is being made (use-start-chat). */
+  starting: Flag
+  /** False once the user whose chats these are is gone. */
+  alive: RefObject<boolean>
+}
 
 const ChatsContext = createContext<ChatsValue | null>(null)
 
 export function ChatsProvider({ userId, children }: { userId: string; children: ReactNode }) {
   // The list's actions keep their identity, so the store can hold them.
   const { apply, drop } = useChatList()
+  const alive = useRef(true)
   const [value] = useState<ChatsValue>(() => {
     const drafts = createDrafts(userId)
     const store = createChatStore({
@@ -28,10 +47,16 @@ export function ChatsProvider({ userId, children }: { userId: string; children: 
       newId: () => crypto.randomUUID(),
       now: () => new Date().toISOString(),
     })
-    return { store, drafts }
+    return { store, drafts, starting: createFlag(), alive }
   })
   // With the user gone, so are the answers under way (F-USER-3).
-  useEffect(() => () => value.store.stopAll(), [value])
+  useEffect(() => {
+    alive.current = true
+    return () => {
+      alive.current = false
+      value.store.stopAll()
+    }
+  }, [value])
   return <ChatsContext value={value}>{children}</ChatsContext>
 }
 

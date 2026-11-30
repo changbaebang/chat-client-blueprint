@@ -194,9 +194,6 @@
   text-align: center;
 }
 
-/* Where the composer will sit. */
 .home__composer {
-  min-height: calc(var(--space-7) * 2);
-  border: 1px solid var(--divider);
-  border-radius: var(--radius-3);
+  width: 100%;
 }

@@ -11,10 +11,11 @@ type SidebarProps = {
   onToggle: () => void
   /** The key hint of the toggle, for its tooltip. */
   toggleHint: string
+  onNewChat: () => void
 }
 
 // Collapsed, it is a rail of icons. The toggle stays the same element in both shapes, so it keeps the focus.
-export function Sidebar({ collapsed, onToggle, toggleHint }: SidebarProps) {
+export function Sidebar({ collapsed, onToggle, toggleHint, onNewChat }: SidebarProps) {
   const toggleLabel = collapsed ? 'Expand sidebar' : 'Collapse sidebar'
   const listRef = useRef<HTMLElement>(null)
   return (
@@ -27,7 +28,16 @@ export function Sidebar({ collapsed, onToggle, toggleHint }: SidebarProps) {
           </IconButton>
         </Tooltip>
       </div>
-      <Link to="/" className="button sidebar__new">
+      {/* A click with a modifier keeps what the browser does with a link. */}
+      <Link
+        to="/"
+        className="button sidebar__new"
+        onClick={(event) => {
+          if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+          event.preventDefault()
+          onNewChat()
+        }}
+      >
         <PlusIcon />
         <span className={collapsed ? 'visually-hidden' : undefined}>New chat</span>
       </Link>

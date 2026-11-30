@@ -3,6 +3,7 @@ import type { Shortcut } from '../../lib/keys'
 
 export const SHORTCUTS = {
   toggleSidebar: { key: '\\', mod: true },
+  newChat: { key: 'o', mod: true, shift: true },
 } satisfies Record<string, Shortcut>
 
 export function shortcutHint(shortcut: Shortcut, mac: boolean): string {

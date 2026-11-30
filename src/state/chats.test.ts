@@ -483,3 +483,15 @@ describe('the store', () => {
     expect([h.restored, h.log]).toEqual([[], ['abort']])
   })
 })
+
+describe('a chat just made', () => {
+  test('is ready and empty, so opening it reads nothing over what is being sent', async () => {
+    const h = harness()
+    h.store.begin('a')
+    expect(h.thread()).toMatchObject({ status: 'ready', messages: [], answer: null })
+    void h.store.send('a', 'first words')
+    await h.store.open('a')
+    expect(h.thread().messages.map((each) => each.content)).toEqual(['first words'])
+    expect(h.log).toEqual([])
+  })
+})

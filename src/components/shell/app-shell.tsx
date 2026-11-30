@@ -1,7 +1,7 @@
 import { type CSSProperties, useCallback, useEffect, useRef, useState } from 'react'
 import { matchesShortcut } from '../../lib/keys'
 import { isMac } from '../../lib/platform'
-import { type Route, useRoute } from '../../lib/router'
+import { currentRoute, navigate, useRoute } from '../../lib/router'
 import { readStored, writeStored } from '../../lib/storage'
 import { ChatScreen } from '../chat/chat-screen'
 import { HomeScreen } from '../home/home-screen'
@@ -21,13 +21,6 @@ function storedWidth(): number {
   return Number.isNaN(value) ? WIDTH.initial : Math.min(WIDTH.max, Math.max(WIDTH.min, value))
 }
 
-// The picker is drawn by user-gate, in place of the shell.
-function screenFor(route: Route) {
-  if (route.name === 'home') return <HomeScreen />
-  if (route.name === 'chat') return <ChatScreen chatId={route.chatId} notFound={<NotFound />} />
-  return <NotFound />
-}
-
 export function AppShell() {
   const { path, route } = useRoute()
   const [width, setWidth] = useState(storedWidth)
@@ -42,17 +35,55 @@ export function AppShell() {
     })
   }, [])
 
+  // The input a new screen should give the focus to: asked for before going there, taken once on arrival.
+  const homeInput = useRef<{ focus: () => void }>(null)
+  const wantsFocus = useRef(false)
+  const askFocus = useCallback(() => {
+    wantsFocus.current = true
+  }, [])
+  const takeFocus = useCallback(() => {
+    const wanted = wantsFocus.current
+    wantsFocus.current = false
+    return wanted
+  }, [])
+  // F-NEW-2: home, with the focus in its input.
+  const newChat = useCallback(() => {
+    if (currentRoute().name === 'home') {
+      homeInput.current?.focus()
+      return
+    }
+    askFocus()
+    navigate('/')
+  }, [askFocus])
+
+  // The one place that acts on shortcuts (DESIGN 3.4).
   useEffect(() => {
+    const actions = { toggleSidebar: toggle, newChat }
     const onKeyDown = (event: KeyboardEvent) => {
-      if (!matchesShortcut(event, SHORTCUTS.toggleSidebar, mac)) return
+      const { key, code, ctrlKey, metaKey, shiftKey, altKey } = event
+      // Matched as a first press: the browser's own action is held back for a repeat too.
+      const stroke = { key, code, ctrlKey, metaKey, shiftKey, altKey, repeat: false }
+      const names = Object.keys(SHORTCUTS) as Array<keyof typeof SHORTCUTS>
+      const name = names.find((each) => matchesShortcut(stroke, SHORTCUTS[each], mac))
+      if (!name) return
       event.preventDefault()
-      // DESIGN 3.4: not while a dialog or a menu is open. An app-wide question (COMP-5).
-      if (document.querySelector('dialog[open], [role="menu"]')) return
-      toggle()
+      // Not for a held key, and not while a dialog or a menu is open. An app-wide question (COMP-5).
+      if (event.repeat || document.querySelector('dialog[open], [role="menu"]')) return
+      actions[name]()
     }
     document.addEventListener('keydown', onKeyDown)
     return () => document.removeEventListener('keydown', onKeyDown)
-  }, [mac, toggle])
+  }, [mac, toggle, newChat])
+
+  // The picker is drawn by user-gate, in place of the shell.
+  const screen =
+    route.name === 'home' ? (
+      <HomeScreen composerRef={homeInput} takeFocus={takeFocus} onStarted={askFocus} />
+    ) : route.name === 'chat' ? (
+      <ChatScreen chatId={route.chatId} notFound={<NotFound />} takeFocus={takeFocus} />
+    ) : (
+      <NotFound />
+    )
 
   return (
     <div
@@ -62,7 +93,12 @@ export function AppShell() {
       style={{ '--sidebar-width': `${width}px` } as CSSProperties}
     >
       <aside className="app-shell__sidebar" aria-label="Sidebar">
-        <Sidebar collapsed={collapsed} onToggle={toggle} toggleHint={shortcutHint(SHORTCUTS.toggleSidebar, mac)} />
+        <Sidebar
+          collapsed={collapsed}
+          onToggle={toggle}
+          toggleHint={shortcutHint(SHORTCUTS.toggleSidebar, mac)}
+          onNewChat={newChat}
+        />
         {!collapsed && (
           <ResizeHandle
             label="Resize sidebar"
@@ -79,7 +115,7 @@ export function AppShell() {
         )}
       </aside>
       <main className="app-shell__main">
-        <ScreenBoundary key={path}>{screenFor(route)}</ScreenBoundary>
+        <ScreenBoundary key={path}>{screen}</ScreenBoundary>
       </main>
     </div>
   )

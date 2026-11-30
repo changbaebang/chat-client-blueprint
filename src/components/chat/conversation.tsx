@@ -15,7 +15,8 @@ function endOf({ error, messages }: Thread): string {
   return last.role === 'user' || last.status === 'incomplete' ? 'Answer stopped' : 'Answer finished'
 }
 
-export function Conversation({ chatId }: { chatId: string }) {
+/** takeFocus is true once when the input has to take the focus, as after a chat was started from home. */
+export function Conversation({ chatId, takeFocus }: { chatId: string; takeFocus: () => boolean }) {
   const thread = useThread(chatId)
   const { store } = useChats()
   const [draft, setDraft] = useDraft(chatId)
@@ -26,6 +27,10 @@ export function Conversation({ chatId }: { chatId: string }) {
   useEffect(() => {
     void store.open(chatId)
   }, [store, chatId])
+
+  useEffect(() => {
+    if (takeFocus()) composer.current?.focus()
+  }, [takeFocus])
 
   // Once at the end of an answer, not with its pieces (F-SEND-8).
   const answering = thread.answer !== null
