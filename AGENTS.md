@@ -81,7 +81,7 @@
 | `server/http` | `server/http/POLICY.md` | 승인 |
 | `server/domain` | `server/domain/POLICY.md` | 작성 중 |
 | `server/store` | `server/store/POLICY.md` | 승인 |
-| `server/reply` | `server/reply/POLICY.md` | 없음 |
+| `server/reply` | `server/reply/POLICY.md` | 작성 중 |
 | `server/lib` | `server/lib/POLICY.md` | 승인 |
 | `src/api` | `src/api/POLICY.md` | 승인 |
 | `src/lib` | `src/lib/POLICY.md` | 승인 |
