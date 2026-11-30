@@ -17,7 +17,7 @@ import {
   rowButton,
   rowLink,
   titles,
-} from './chat-support'
+} from '../../../e2e/chat-support'
 
 const numbered = (total: number) => Array.from({ length: total }, (_, i) => `Chat ${String(i + 1).padStart(2, '0')}`)
 const toEnd = (page: Parameters<typeof nav>[0]) => nav(page).evaluate((el) => el.scrollTo(0, el.scrollHeight))

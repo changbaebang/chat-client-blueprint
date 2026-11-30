@@ -1,7 +1,7 @@
 // Deleting a chat (F-DELETE-1): the confirmation, where the user ends up, and what must never be drawn.
 import type { Page } from '@playwright/test'
 import { createChat, expect, test } from '../../../e2e/fixtures'
-import { gate, headerButton, heading, isOneChat, item, modifier, notOnBody, openHome, pick, rowButton, rowLink, sentTo, toast } from './chat-support'
+import { gate, headerButton, heading, isOneChat, item, modifier, notOnBody, openHome, pick, rowButton, rowLink, sentTo, toast } from '../../../e2e/chat-support'
 
 const dialog = (page: Page) => page.getByRole('dialog', { name: 'Delete chat?', exact: true })
 const confirm = (page: Page) => dialog(page).getByRole('button', { name: 'Delete', exact: true })

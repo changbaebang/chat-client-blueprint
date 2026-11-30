@@ -1,7 +1,7 @@
 // Renaming in place, from a row and from the header (F-RENAME-1), and the chat screen's title.
 import type { Page } from '@playwright/test'
 import { changeChat, createChat, expect, test } from '../../../e2e/fixtures'
-import { gate, group, headerButton, heading, isOneChat, item, nav, notOnBody, openHome, pick, rowButton, rowLink, savedChange, sentTo, toast } from './chat-support'
+import { gate, group, headerButton, heading, isOneChat, item, nav, notOnBody, openHome, pick, rowButton, rowLink, savedChange, sentTo, toast } from '../../../e2e/chat-support'
 
 const nameField = (page: Page) => page.getByRole('textbox', { name: 'Chat name', exact: true })
 

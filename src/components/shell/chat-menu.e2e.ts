@@ -1,7 +1,7 @@
 // The menu of a chat row (F-LIST-5): where it opens, and where the focus goes (DESIGN 3.5). Pin and unpin (F-PIN-1).
 import type { Page } from '@playwright/test'
 import { changeChat, createChat, expect, test } from '../../../e2e/fixtures'
-import { gate, group, headerButton, heading, isOneChat, item, menuNamed, nav, openHome, pick, rowButton, rowLink, savedChange, toast } from './chat-support'
+import { gate, group, headerButton, heading, isOneChat, item, menuNamed, nav, openHome, pick, rowButton, rowLink, savedChange, toast } from '../../../e2e/chat-support'
 
 const numbered = (total: number) => Array.from({ length: total }, (_, i) => `Chat ${String(i + 1).padStart(2, '0')}`)
 

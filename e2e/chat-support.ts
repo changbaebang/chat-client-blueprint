@@ -1,6 +1,6 @@
-// Locators and helpers the browser tests of the chat list share. Not a test file; no app code imports it.
+// Locators and helpers the browser tests of the chat list and the conversation share. Not a test file; no app code imports it.
 import type { Page, Request } from '@playwright/test'
-import { expect } from '../../../e2e/fixtures'
+import { expect } from './fixtures'
 
 export const nav = (page: Page) => page.getByRole('navigation', { name: 'Chats', exact: true })
 export const group = (page: Page, name: string) => nav(page).getByRole('region', { name, exact: true })
