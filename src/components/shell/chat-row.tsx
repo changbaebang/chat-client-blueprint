@@ -6,6 +6,7 @@ import { ChatMenu } from '../chat/chat-menu'
 import { ChatNameInput } from '../chat/chat-name-input'
 import type { ChatActions } from '../chat/use-chat-actions'
 import { useFocusFallback } from '../ui/focus'
+import { Spinner } from '../ui/spinner'
 
 /**
  * Where the focus has to go when a row moves: the row is built anew at its new place, so the list remembers which
@@ -55,6 +56,7 @@ export const ChatRow = memo(function ChatRow({ chat, active, actions, focus }: C
           <Link to={`/chats/${chat.id}`} className="chat-row__link" aria-current={active ? 'page' : undefined}>
             <span className="truncate">{title}</span>
           </Link>
+          {chat.answering && <Spinner label="Answering" />}
           <ChatMenu
             label={`Actions for ${title}`}
             title={title}

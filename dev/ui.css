@@ -89,3 +89,8 @@
 .sample__error {
   min-height: 200px;
 }
+
+/* Room for the button that floats at the end of a message list. */
+.sample__jump {
+  min-height: var(--space-7);
+}

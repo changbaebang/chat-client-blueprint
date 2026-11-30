@@ -1,4 +1,4 @@
-// The screen of one chat. For now its header, with the title and the menu; the messages come in step 10.
+// The screen of one chat: its header, with the title and the menu, and the conversation under it.
 import { type ReactNode, useEffect, useRef, useState } from 'react'
 import type { ChatSummary } from '../../../shared/contract'
 import { useDocumentTitle } from '../../lib/use-document-title'
@@ -8,6 +8,7 @@ import { useFocusFallback } from '../ui/focus'
 import { Skeleton } from '../ui/skeleton'
 import { ChatMenu } from './chat-menu'
 import { ChatNameInput } from './chat-name-input'
+import { Conversation } from './conversation'
 import { useChatActions } from './use-chat-actions'
 
 type ChatScreenProps = {
@@ -41,9 +42,12 @@ export function ChatScreen({ chatId, notFound }: ChatScreenProps) {
 
   if (missing) return notFound
   return (
-    <div className="chat" ref={ref} tabIndex={-1}>
+    <div className="chat" ref={ref} tabIndex={-1} data-screen>
       {chat ? (
-        <ChatHeader chat={chat} />
+        <>
+          <ChatHeader chat={chat} />
+          <Conversation chatId={chatId} />
+        </>
       ) : failed ? (
         <div className="chat__state">
           <h1>Couldn't open this chat</h1>

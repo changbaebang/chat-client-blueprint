@@ -7,7 +7,13 @@ import '../src/styles/tokens.css'
 import '../src/styles/base.css'
 import '../src/styles/ui.css'
 import '../src/styles/shell.css'
+import '../src/styles/chat.css'
 import './ui.css'
+import { Composer } from '../src/components/chat/composer'
+import { ComposerNotice } from '../src/components/chat/composer-notice'
+import { JumpToLatest } from '../src/components/chat/jump-to-latest'
+import { MessageView } from '../src/components/chat/message-view'
+import { PendingAnswer } from '../src/components/chat/pending-answer'
 import { ScreenBoundary } from '../src/components/shell/screen-boundary'
 import { Button } from '../src/components/ui/button'
 import { ConfirmDialog } from '../src/components/ui/confirm-dialog'
@@ -240,16 +246,58 @@ function States() {
         <Button>Try again</Button>
       </div>
       <h3>Message not sent</h3>
-      <p className="sample__danger">This chat is already answering. Your message is back in the box.</p>
-      <h3>Answer ended early</h3>
-      <p className="sample__muted">Stopped</p>
-      <p className="sample__danger">The answer failed</p>
+      <p className="sample__muted">See Conversation below.</p>
       <h3>A screen that failed</h3>
       <div className="sample__error">
         <ScreenBoundary>
           <Throws />
         </ScreenBoundary>
       </div>
+    </Section>
+  )
+}
+
+const sample = (id: string, status: 'completed' | 'incomplete' | 'failed', content: string, role: 'user' | 'assistant' = 'assistant') => ({
+  id,
+  chatId: 'sample',
+  role,
+  content,
+  status,
+  createdAt: '2026-11-18T09:00:00.000Z',
+  clientMessageId: role === 'user' ? id : null,
+})
+const ANSWER = [
+  '## A heading',
+  'Text with **bold**, *italic*, `code` and a [link](https://example.com).',
+  '- one\n- two',
+  '| A | B |\n| - | - |\n| 1 | 2 |',
+  '```ts\nconst a = 1\n```',
+].join('\n\n')
+
+function Conversation() {
+  const [text, setText] = useState('')
+  return (
+    <Section id="conversation" title="Conversation">
+      <MessageView message={sample('q', 'completed', ['A question', 'in two lines'].join('\n'), 'user')} />
+      <MessageView message={sample('a', 'completed', ANSWER)} />
+      <h3>Waiting for the first piece</h3>
+      <PendingAnswer text="" />
+      <h3>Answering</h3>
+      <PendingAnswer text="The answer so far" />
+      <h3>Stopped</h3>
+      <MessageView message={sample('s', 'incomplete', 'Half an answer')} />
+      <h3>Failed, with the notice above the input</h3>
+      <MessageView message={sample('f', 'failed', 'Half an answer')} />
+      <ComposerNotice error={{ kind: 'answer' }} />
+      <ComposerNotice error={{ kind: 'send', cause: new Error('offline') }} />
+      <h3>Jump to latest</h3>
+      <div className="messages-frame sample__jump">
+        <JumpToLatest onClick={() => {}} />
+      </div>
+      <h3>The input</h3>
+      <Composer value={text} onChange={setText} onSend={() => setText('')} onStop={() => {}} answering={false} stopping={false} />
+      <h3>The input while answering</h3>
+      <Composer value="" onChange={() => {}} onSend={() => {}} onStop={() => {}} answering stopping={false} />
     </Section>
   )
 }
@@ -293,6 +341,7 @@ function Samples() {
       <Feedback />
       <Resize />
       <States />
+      <Conversation />
       <LongValues />
     </main>
   )
