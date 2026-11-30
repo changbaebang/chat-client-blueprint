@@ -60,23 +60,24 @@ export function ChatList({ list }: { list: RefObject<HTMLElement | null> }) {
   const groups = useMemo(() => dayGroups(recent, today), [recent, today])
   const more = useLoadMore(loadMore)
 
-  const wanted = useRef<string | null>(null)
+  const wanted = useRef<{ chatId: string; control: string } | null>(null)
   const focus = useMemo<RowFocus>(
     () => ({
-      request: (chatId) => {
-        wanted.current = chatId
+      request: (chatId, control = '[aria-haspopup="menu"]') => {
+        wanted.current = { chatId, control }
       },
       take: (chatId) => {
-        if (wanted.current !== chatId) return false
+        const asked = wanted.current
+        if (asked?.chatId !== chatId) return null
         wanted.current = null
-        return true
+        return asked.control
       },
     }),
     [],
   )
 
-  const row = (chat: ChatSummary) => (
-    <li key={chat.id}>
+  const row = (chat: ChatSummary, key: string = chat.id) => (
+    <li key={key}>
       <ChatRow chat={chat} active={chat.id === activeId} actions={actions} focus={focus} />
     </li>
   )
@@ -92,10 +93,12 @@ export function ChatList({ list }: { list: RefObject<HTMLElement | null> }) {
   return (
     <>
       {pinnedRead === 'failed' && <Problem message="Couldn't load pinned chats" onRetry={retryPinned} list={list} />}
-      {pinned.length > 0 && <Group label="Pinned">{pinned.map(row)}</Group>}
+      {pinned.length > 0 && <Group label="Pinned">{pinned.map((chat) => row(chat))}</Group>}
       {groups.map((group) => (
         <Group key={group.label} label={group.label}>
-          {group.chats.map(row)}
+          {/* New activity makes a new row at its new place. React then moves no other row, and the browser keeps
+              the rows in sight where they are (scroll anchoring). */}
+          {group.chats.map((chat) => row(chat, `${chat.id} ${chat.updatedAt}`))}
         </Group>
       ))}
       {page.status === 'loading' &&
