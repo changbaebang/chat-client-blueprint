@@ -146,6 +146,21 @@ describe('sendMessage', () => {
   })
 })
 
+describe('the request id of a stream', () => {
+  test('is told once the stream is open, before its first event', async () => {
+    answer = () => {
+      const res = stream(`${block(CREATED)}data: [DONE]\n\n`)
+      res.headers.set('X-Request-Id', 'req_stream')
+      return res
+    }
+    const told: Array<string | null> = []
+    for await (const event of sendMessage('cht_1', input, new AbortController().signal, (id) => told.push(id))) {
+      expect([event.type, told]).toEqual(['response.created', ['req_stream']])
+    }
+    expect(told).toEqual(['req_stream'])
+  })
+})
+
 describe('cancelResponse', () => {
   test('posts to the cancel path and gives the saved message', async () => {
     answer = () => new Response(JSON.stringify({ message: { id: 'msg_2' } }), { status: 200 })

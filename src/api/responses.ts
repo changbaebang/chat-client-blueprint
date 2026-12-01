@@ -1,6 +1,6 @@
 // Sending a message and stopping its answer (docs/API.md section 6).
 import type { CancelResult, SendMessageInput, StreamEvent } from '../../shared/contract'
-import { ApiError, open, request } from './client'
+import { ApiError, open, request, requestIdOf } from './client'
 import { DONE, readEvents } from './sse'
 
 /** The stream was open and ended or broke before [DONE] (API-8). The server may have saved the message. */
@@ -13,10 +13,17 @@ const path = (chatId: string) => `/api/chats/${encodeURIComponent(chatId)}/respo
 /**
  * Sends a message and gives the events of its answer. Before the stream opens it fails like any request: ApiError,
  * or the error of fetch. After that a failure is StreamEndedEarlyError, or what the abort of the signal throws.
- * Leaving the loop, early or not, ends the connection (API-7).
+ * Leaving the loop, early or not, ends the connection (API-7). opened is told the request id of a stream that opened,
+ * which a failure later in the stream is looked up by.
  */
-export async function* sendMessage(chatId: string, input: SendMessageInput, signal: AbortSignal): AsyncGenerator<StreamEvent> {
+export async function* sendMessage(
+  chatId: string,
+  input: SendMessageInput,
+  signal: AbortSignal,
+  opened?: (requestId: string | null) => void,
+): AsyncGenerator<StreamEvent> {
   const res = await open(path(chatId), { method: 'POST', body: input, signal })
+  opened?.(requestIdOf(res))
   if (!res.body) throw new StreamEndedEarlyError('The answer has no stream')
   const reader = res.body.getReader()
   try {

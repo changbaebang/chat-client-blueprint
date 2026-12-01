@@ -100,6 +100,7 @@ describe('a failure', () => {
       status: 409,
       code: 'name_taken',
       message: 'This name is taken',
+      requestId: null,
     })
   })
 
@@ -180,5 +181,22 @@ describe('onUnauthorized', () => {
     arrive(refused())
     expect(((await late) as ApiError).status).toBe(401)
     expect(heard.count).toBe(0)
+  })
+})
+
+describe('the request id', () => {
+  test('of a failed answer is carried by its ApiError (DESIGN 12)', async () => {
+    answer(() => new Response(JSON.stringify(failureBody('internal_error', 'x')), { status: 500, headers: { 'X-Request-Id': 'req_abc' } }))
+    expect(await failure(request('/api/chats'))).toMatchObject({ status: 500, requestId: 'req_abc' })
+  })
+
+  test('is also carried when the answer of a success cannot be read', async () => {
+    answer(() => new Response('not json', { status: 200, headers: { 'X-Request-Id': 'req_abc' } }))
+    expect(await failure(request('/api/chats'))).toMatchObject({ requestId: 'req_abc' })
+  })
+
+  test('is null when the answer names none', async () => {
+    answer(() => json(502, {}))
+    expect(await failure(request('/api/chats'))).toMatchObject({ requestId: null })
   })
 })

@@ -9,14 +9,20 @@ export class ApiError extends Error {
   readonly code: ErrorCode
   /** With duplicate_message: the message the server already has. */
   readonly messageId: string | undefined
+  /** The id of the request that failed, by which the log of the server finds it (DESIGN 12). */
+  readonly requestId: string | null
 
-  constructor(status: number, code: ErrorCode, message: string, messageId?: string) {
+  constructor(status: number, code: ErrorCode, message: string, messageId?: string, requestId: string | null = null) {
     super(message)
     this.status = status
     this.code = code
     this.messageId = messageId
+    this.requestId = requestId
   }
 }
+
+/** The X-Request-Id of an answer (docs/API.md section 1), or null when something else than the API answered. */
+export const requestIdOf = (res: Response): string | null => res.headers.get('X-Request-Id')
 
 let userId: string | null = null
 
@@ -64,7 +70,7 @@ export async function request<T>(path: string, options: RequestOptions = {}): Pr
     return (await res.json()) as T
   } catch (error) {
     if (signal?.aborted) throw error
-    throw new ApiError(res.status, 'internal_error', 'The answer could not be read')
+    throw new ApiError(res.status, 'internal_error', 'The answer could not be read', undefined, requestIdOf(res))
   }
 }
 
@@ -79,5 +85,6 @@ async function failureOf(res: Response): Promise<ApiError> {
     known ?? 'internal_error',
     typeof message === 'string' ? message : 'The request failed',
     typeof messageId === 'string' ? messageId : undefined,
+    requestIdOf(res),
   )
 }
