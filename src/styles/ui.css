@@ -260,6 +260,13 @@
   color: var(--danger-text);
 }
 
+/* The request id under what is said about a failure (DESIGN 12). It may be longer than a narrow sidebar. */
+.failure-reference {
+  overflow-wrap: anywhere;
+  color: var(--text-muted);
+  font-size: var(--font-size-1);
+}
+
 .skeleton {
   display: block;
   width: 100%;

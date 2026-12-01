@@ -6,6 +6,7 @@ import { useLoadMore } from '../../lib/use-load-more'
 import { useLocalDay } from '../../lib/use-local-day'
 import { useChatList } from '../../state/chat-list'
 import { dayGroups } from '../../state/chat-list-rules'
+import { FailureReference } from '../chat/failure-reference'
 import { useChatActions } from '../chat/use-chat-actions'
 import { Button } from '../ui/button'
 import { Skeleton } from '../ui/skeleton'
@@ -31,12 +32,15 @@ function Loading({ label, lines }: { label: string; lines: number }) {
   )
 }
 
-type ProblemProps = { message: string; onRetry: () => void; list: RefObject<HTMLElement | null> }
+type ProblemProps = { message: string; reference: string | null; onRetry: () => void; list: RefObject<HTMLElement | null> }
 
-function Problem({ message, onRetry, list }: ProblemProps) {
+function Problem({ message, reference, onRetry, list }: ProblemProps) {
   return (
     <div className="chat-list__problem">
-      <p role="alert">{message}</p>
+      <div>
+        <p role="alert">{message}</p>
+        <FailureReference id={reference} />
+      </div>
       <Button
         onClick={() => {
           // This button goes away while the chats are read again (DESIGN 3.5).
@@ -52,7 +56,7 @@ function Problem({ message, onRetry, list }: ProblemProps) {
 
 /** list is the box that scrolls, which takes the focus of a button that goes away. */
 export function ChatList({ list }: { list: RefObject<HTMLElement | null> }) {
-  const { pinned, recent, pinnedRead, page, loadMore, retryPage, retryPinned } = useChatList()
+  const { pinned, recent, pinnedRead, pinnedReference, page, loadMore, retryPage, retryPinned } = useChatList()
   const actions = useChatActions()
   const today = useLocalDay()
   const { route } = useRoute()
@@ -92,7 +96,9 @@ export function ChatList({ list }: { list: RefObject<HTMLElement | null> }) {
 
   return (
     <>
-      {pinnedRead === 'failed' && <Problem message="Couldn't load pinned chats" onRetry={retryPinned} list={list} />}
+      {pinnedRead === 'failed' && (
+        <Problem message="Couldn't load pinned chats" reference={pinnedReference} onRetry={retryPinned} list={list} />
+      )}
       {pinned.length > 0 && <Group label="Pinned">{pinned.map((chat) => row(chat))}</Group>}
       {groups.map((group) => (
         <Group key={group.label} label={group.label}>
@@ -104,7 +110,12 @@ export function ChatList({ list }: { list: RefObject<HTMLElement | null> }) {
       {page.status === 'loading' &&
         (page.first ? <Loading label="Loading chats" lines={5} /> : <Loading label="Loading more chats" lines={1} />)}
       {page.status === 'failed' && (
-        <Problem message={page.first ? "Couldn't load chats" : "Couldn't load more"} onRetry={retryPage} list={list} />
+        <Problem
+          message={page.first ? "Couldn't load chats" : "Couldn't load more"}
+          reference={page.reference}
+          onRetry={retryPage}
+          list={list}
+        />
       )}
       {empty && <p className="sidebar__empty">No chats yet</p>}
       {page.status === 'idle' && page.hasMore && <div className="chat-list__more" ref={more} />}

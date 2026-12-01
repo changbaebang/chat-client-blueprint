@@ -3,6 +3,7 @@ import type { RefObject } from 'react'
 import type { Thread } from '../../state/chat-store'
 import { Button } from '../ui/button'
 import { Skeleton } from '../ui/skeleton'
+import { FailureReference } from './failure-reference'
 import { JumpToLatest } from './jump-to-latest'
 import { MessageView } from './message-view'
 import { PendingAnswer } from './pending-answer'
@@ -19,7 +20,7 @@ type MessageListProps = {
 }
 
 export function MessageList({ thread, follow, onRetry, boxRef, onJumped }: MessageListProps) {
-  const { status, messages, answer } = thread
+  const { status, messages, answer, error } = thread
   const nothing = messages.length === 0 && !answer
 
   return (
@@ -43,9 +44,11 @@ export function MessageList({ thread, follow, onRetry, boxRef, onJumped }: Messa
               <Skeleton shape="message" />
             </div>
           )}
-          {nothing && status === 'error' && (
+          {/* Also above messages sent since: the earlier ones are still missing. */}
+          {status === 'error' && (
             <div className="messages__problem">
               <p role="alert">Couldn't open this chat</p>
+              <FailureReference id={error?.kind === 'load' ? error.reference : null} />
               <Button
                 onClick={() => {
                   // This button goes away while the messages are read again (DESIGN 3.5).

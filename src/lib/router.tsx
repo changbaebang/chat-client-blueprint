@@ -72,10 +72,6 @@ export function navigate(to: string, options: { replace?: boolean } = {}): void 
   for (const listener of listeners) listener()
 }
 
-export function reloadPage(): void {
-  window.location.reload()
-}
-
 type LinkProps = AnchorHTMLAttributes<HTMLAnchorElement> & { to: string; ref?: Ref<HTMLAnchorElement> }
 
 /** A real link that changes the screen without loading the page. Modified clicks keep the browser's behaviour. */

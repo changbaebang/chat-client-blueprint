@@ -3,6 +3,7 @@ import { matchesShortcut } from '../../lib/keys'
 import { isMac } from '../../lib/platform'
 import { currentRoute, navigate, useRoute } from '../../lib/router'
 import { readStored, writeStored } from '../../lib/storage'
+import { useChats } from '../../state/chats'
 import { ChatScreen } from '../chat/chat-screen'
 import { HomeScreen } from '../home/home-screen'
 import { NotFound } from '../home/not-found'
@@ -23,6 +24,7 @@ function storedWidth(): number {
 
 export function AppShell() {
   const { path, route } = useRoute()
+  const { store } = useChats()
   const [width, setWidth] = useState(storedWidth)
   const [collapsed, setCollapsed] = useState(() => readStored(COLLAPSED_KEY, 'false') === 'true')
   const rootRef = useRef<HTMLDivElement>(null)
@@ -115,7 +117,16 @@ export function AppShell() {
         )}
       </aside>
       <main className="app-shell__main">
-        <ScreenBoundary key={path}>{screen}</ScreenBoundary>
+        {/* Keyed by the address: another screen starts without the failure of this one. */}
+        <ScreenBoundary
+          key={path}
+          onReload={() => {
+            // The messages that were read may be what the screen of a chat threw on.
+            if (route.name === 'chat') store.forget(route.chatId)
+          }}
+        >
+          {screen}
+        </ScreenBoundary>
       </main>
     </div>
   )

@@ -249,7 +249,7 @@ function States() {
       <p className="sample__muted">See Conversation below.</p>
       <h3>A screen that failed</h3>
       <div className="sample__error">
-        <ScreenBoundary>
+        <ScreenBoundary onReload={() => {}}>
           <Throws />
         </ScreenBoundary>
       </div>
@@ -288,8 +288,8 @@ function Conversation() {
       <MessageView message={sample('s', 'incomplete', 'Half an answer')} />
       <h3>Failed, with the notice above the input</h3>
       <MessageView message={sample('f', 'failed', 'Half an answer')} />
-      <ComposerNotice error={{ kind: 'answer' }} />
-      <ComposerNotice error={{ kind: 'send', cause: new Error('offline') }} />
+      <ComposerNotice error={{ kind: 'answer', reference: 'req_abcdefghij234567klmn' }} />
+      <ComposerNotice error={{ kind: 'send', problem: { kind: 'network', code: null, reference: null } }} />
       <h3>Jump to latest</h3>
       <div className="messages-frame sample__jump">
         <JumpToLatest onClick={() => {}} />

@@ -3,12 +3,14 @@ import { type ReactNode, useEffect, useRef, useState } from 'react'
 import type { ChatSummary } from '../../../shared/contract'
 import { useDocumentTitle } from '../../lib/use-document-title'
 import { useChatList } from '../../state/chat-list'
+import { type Problem, problemOf } from '../../state/problem'
 import { Button } from '../ui/button'
 import { useFocusFallback } from '../ui/focus'
 import { Skeleton } from '../ui/skeleton'
 import { ChatMenu } from './chat-menu'
 import { ChatNameInput } from './chat-name-input'
 import { Conversation } from './conversation'
+import { FailureReference } from './failure-reference'
 import { useChatActions } from './use-chat-actions'
 
 type ChatScreenProps = {
@@ -24,7 +26,7 @@ export function ChatScreen({ chatId, notFound, takeFocus }: ChatScreenProps) {
   const chat = find(chatId)
   const missing = gone(chatId)
   const known = chat !== undefined
-  const [failed, setFailed] = useState(false)
+  const [failed, setFailed] = useState<Problem | null>(null)
   const [attempt, setAttempt] = useState(0)
   // The same element through loading, failure and the chat, so a focus put on it stays.
   const ref = useRef<HTMLDivElement>(null)
@@ -33,9 +35,9 @@ export function ChatScreen({ chatId, notFound, takeFocus }: ChatScreenProps) {
   useEffect(() => {
     if (known || missing) return
     let ignore = false
-    setFailed(false)
-    open(chatId).catch(() => {
-      if (!ignore) setFailed(true)
+    setFailed(null)
+    open(chatId).catch((error: unknown) => {
+      if (!ignore) setFailed(problemOf(error))
     })
     return () => {
       ignore = true
@@ -53,6 +55,7 @@ export function ChatScreen({ chatId, notFound, takeFocus }: ChatScreenProps) {
       ) : failed ? (
         <div className="chat__state">
           <h1>Couldn't open this chat</h1>
+          <FailureReference id={failed.reference} />
           <Button
             onClick={() => {
               // This button goes away while the chat is read again (DESIGN 3.5).

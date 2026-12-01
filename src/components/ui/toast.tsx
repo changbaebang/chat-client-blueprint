@@ -3,7 +3,8 @@ import { returnFocus } from './focus'
 import { IconButton } from './icon-button'
 import { CloseIcon } from './icons'
 
-type ToastInput = { message: string; tone?: 'info' | 'error' }
+/** detail is shown small under the message. */
+type ToastInput = { message: string; detail?: string; tone?: 'info' | 'error' }
 type Toast = ToastInput & { id: number }
 
 const SHOW_MS = 6000
@@ -53,7 +54,10 @@ function ToastView({ toast, dismissLabel, onDismiss }: { toast: Toast; dismissLa
       onFocus={() => setHeld(true)}
       onBlur={() => setHeld(false)}
     >
-      <span className="wrap-anywhere">{toast.message}</span>
+      <div className="wrap-anywhere">
+        <p>{toast.message}</p>
+        {toast.detail && <p className="failure-reference">{toast.detail}</p>}
+      </div>
       <IconButton
         label={dismissLabel}
         onClick={() => {

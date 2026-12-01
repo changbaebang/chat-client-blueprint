@@ -1,18 +1,6 @@
 import { describe, expect, test } from 'bun:test'
 import type { ChatSummary } from '../../shared/contract'
-import {
-  type Chats,
-  NO_CHATS,
-  applySummary,
-  dayGroups,
-  mergeRead,
-  pinTime,
-  pinnedList,
-  recentList,
-  removeChat,
-  setPinnedAt,
-  setTitle,
-} from './chat-list-rules'
+import { type Chats, NO_CHATS, applySummary, dayGroups, mergeRead, pinTime, pinnedList, recentList, removeChat, setPinnedAt, setTitle, createChanges } from './chat-list-rules'
 
 /** Local time: the groups are cut at local midnight. */
 const local = (day: number, hour = 12, minute = 0, second = 0) => new Date(2026, 10, day, hour, minute, second).getTime()
@@ -180,5 +168,41 @@ describe('dayGroups (F-LIST-2, DESIGN 3.1 and 7.3)', () => {
   // LIB-5 in spirit: one wrong date must not take the list down.
   test('puts a time it cannot read into Older', () => {
     expect(dayGroups([chat('bad', local(1), { updatedAt: 'nonsense' })], today).map((group) => group.label)).toEqual(['Older'])
+  })
+})
+
+describe('changes of one field that are on their way', () => {
+  test('leave what was saved before them when all fail, in either order', () => {
+    for (const order of [[0, 1], [1, 0]]) {
+      const changes = createChanges<string>()
+      const ends = [changes.start('a', 'saved'), changes.start('a', 'first')]
+      expect(ends[order[0] as number]?.()).toEqual({ saved: 'saved', last: false })
+      expect(ends[order[1] as number]?.()).toEqual({ saved: 'saved', last: true })
+    }
+  })
+
+  test('leave the one that was saved when a later one fails', () => {
+    const changes = createChanges<string>()
+    const first = changes.start('a', 'saved')
+    const second = changes.start('a', 'first')
+    first({ saved: 'first' })
+    expect(second()).toEqual({ saved: 'first', last: true })
+  })
+
+  test('leave the later one when the earlier one is answered after it', () => {
+    const changes = createChanges<string>()
+    const first = changes.start('a', 'saved')
+    const second = changes.start('a', 'first')
+    second({ saved: 'second' })
+    expect(first({ saved: 'first' })).toEqual({ saved: 'second', last: true })
+  })
+
+  test('are counted for each chat, and start anew from what is shown once none is left', () => {
+    const changes = createChanges<string | null>()
+    const a = changes.start('a', null)
+    const b = changes.start('b', 'b')
+    expect(a()).toEqual({ saved: null, last: true })
+    expect(b()).toEqual({ saved: 'b', last: true })
+    expect(changes.start('a', 'new')()).toEqual({ saved: 'new', last: true })
   })
 })

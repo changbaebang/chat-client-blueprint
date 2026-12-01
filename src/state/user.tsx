@@ -10,8 +10,8 @@ import { readOnceMore } from './read-again'
 /** F-USER-2. */
 const KEY = 'chat:user'
 
-/** loading: a stored user is being read. none: nobody is chosen. */
-type State = { status: 'loading' } | { status: 'none' } | { status: 'chosen'; user: User }
+/** loading: a stored user is being read. none: nobody is chosen; refused when the server did not know who was. */
+type State = { status: 'loading' } | { status: 'none'; refused: boolean } | { status: 'chosen'; user: User }
 
 export type UserValue = State & {
   choose: (user: User) => void
@@ -27,7 +27,7 @@ const readMe = async (): Promise<User> => (await readOnceMore(() => usersApi.me(
 
 export function UserProvider({ children }: { children: ReactNode }) {
   const [storedId] = useState(() => readStored(KEY, ''))
-  const [state, setState] = useState<State>(() => ({ status: storedId ? 'loading' : 'none' }))
+  const [state, setState] = useState<State>(() => (storedId ? { status: 'loading' } : { status: 'none', refused: false }))
   const firstRead = useRef<Promise<User> | null>(null)
 
   const choose = useCallback((user: User) => {
@@ -37,11 +37,12 @@ export function UserProvider({ children }: { children: ReactNode }) {
     setState({ status: 'chosen', user })
   }, [])
 
-  const forget = useCallback(() => {
+  const leave = useCallback((refused: boolean) => {
     setUserId(null)
     removeStored(KEY)
-    setState({ status: 'none' })
+    setState({ status: 'none', refused })
   }, [])
+  const forget = useCallback(() => leave(false), [leave])
 
   const create = useCallback(
     async (displayName: string) => choose((await usersApi.create(displayName)).user),
@@ -49,7 +50,7 @@ export function UserProvider({ children }: { children: ReactNode }) {
   )
 
   // Declared before the first read, so that its 401 is heard.
-  useEffect(() => onUnauthorized(forget), [forget])
+  useEffect(() => onUnauthorized(() => leave(true)), [leave])
 
   useEffect(() => {
     if (!storedId) return
@@ -65,9 +66,9 @@ export function UserProvider({ children }: { children: ReactNode }) {
       },
       () => {
         if (ignore) return
-        // The id stays stored unless the server refused it (then forget has run): the next visit reads it again.
+        // The id stays stored unless the server refused it (then leave has run): the next visit reads it again.
         setUserId(null)
-        setState((now) => (now.status === 'loading' ? { status: 'none' } : now))
+        setState((now) => (now.status === 'loading' ? { status: 'none', refused: false } : now))
       },
     )
     return () => {

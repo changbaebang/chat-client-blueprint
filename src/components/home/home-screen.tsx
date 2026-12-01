@@ -1,12 +1,13 @@
 // The home screen: a greeting and the input that starts a chat (F-NEW-1, F-NEW-2).
 import { type RefObject, useEffect, useState } from 'react'
-import { ApiError } from '../../api/client'
 import { currentRoute, navigate } from '../../lib/router'
 import { useDocumentTitle } from '../../lib/use-document-title'
 import { useDraft } from '../../state/chats'
+import { type Problem, problemOf } from '../../state/problem'
 import { useStartChat } from '../../state/use-start-chat'
 import { useUser } from '../../state/user'
 import { Composer } from '../chat/composer'
+import { FailureReference } from '../chat/failure-reference'
 
 type HomeScreenProps = {
   composerRef: RefObject<{ focus: () => void } | null>
@@ -21,7 +22,7 @@ export function HomeScreen({ composerRef, takeFocus, onStarted }: HomeScreenProp
   const current = useUser()
   const [draft, setDraft] = useDraft('home')
   const { starting, startChat } = useStartChat()
-  const [failed, setFailed] = useState(false)
+  const [failed, setFailed] = useState<Problem | null>(null)
 
   useEffect(() => {
     if (takeFocus()) composerRef.current?.focus()
@@ -31,7 +32,7 @@ export function HomeScreen({ composerRef, takeFocus, onStarted }: HomeScreenProp
   if (current.status !== 'chosen') return null
 
   const send = () => {
-    setFailed(false)
+    setFailed(null)
     startChat(draft, (chatId) => {
       // Decided when the chat is there, by the address of that moment.
       if (currentRoute().name !== 'home') return
@@ -39,7 +40,8 @@ export function HomeScreen({ composerRef, takeFocus, onStarted }: HomeScreenProp
       navigate(`/chats/${chatId}`)
     }).catch((error: unknown) => {
       // A refused user is sent to the picker, where there is nothing to say about this chat.
-      if (!(error instanceof ApiError && error.status === 401)) setFailed(true)
+      const problem = problemOf(error)
+      if (problem.kind !== 'user_required') setFailed(problem)
     })
   }
 
@@ -49,9 +51,10 @@ export function HomeScreen({ composerRef, takeFocus, onStarted }: HomeScreenProp
       <h1 className="home__greeting wrap-anywhere">Good morning, {current.user.displayName}</h1>
       <div className="home__composer">
         {failed && (
-          <p className="composer-notice" role="alert">
-            Couldn't start the chat. Your message is still here.
-          </p>
+          <div className="composer-notice" role="alert">
+            <p>Couldn't start the chat. Your message is still here.</p>
+            <FailureReference id={failed.reference} />
+          </div>
         )}
         <Composer
           ref={composerRef}

@@ -3,14 +3,15 @@
 import type { CancelResult, ChatSummary, Message, MessageList, SendMessageInput, StreamEvent } from '../../shared/contract'
 import { ApiError } from '../api/client'
 import { StreamEndedEarlyError } from '../api/responses'
+import { type Problem, problemOf } from './problem'
 
 export type ThreadError =
   /** The messages could not be read. */
-  | { kind: 'load' }
+  | { kind: 'load'; reference: string | null }
   /** The message was refused before the answer began. Its text has been given back. */
-  | { kind: 'send'; cause: unknown }
-  /** The answer failed or its stream broke. */
-  | { kind: 'answer' }
+  | { kind: 'send'; problem: Problem }
+  /** The answer failed, or its stream broke and the server did not say how the answer ended. */
+  | { kind: 'answer'; reference: string | null }
 
 /** The answer under way. */
 export type Answer = {
@@ -29,7 +30,12 @@ export type Thread = {
 
 export type ChatStoreDeps = {
   messages(chatId: string): Promise<MessageList>
-  send(chatId: string, input: SendMessageInput, signal: AbortSignal): AsyncIterable<StreamEvent>
+  send(
+    chatId: string,
+    input: SendMessageInput,
+    signal: AbortSignal,
+    opened: (requestId: string | null) => void,
+  ): AsyncIterable<StreamEvent>
   cancel(chatId: string, responseId: string): Promise<CancelResult>
   summary(chatId: string): Promise<ChatSummary>
   /** Hands a summary to the chat list (STATE-9). */
@@ -62,6 +68,13 @@ function put(messages: Message[], message: Message): Message[] {
     (held) => held.id === message.id || (held.clientMessageId !== null && held.clientMessageId === message.clientMessageId),
   )
   return at < 0 ? [...messages, message] : messages.with(at, message)
+}
+
+/** The answer the server holds to the message of one send. */
+function answerTo(messages: Message[], clientMessageId: string): Message | undefined {
+  const at = messages.findIndex((message) => message.clientMessageId === clientMessageId)
+  const next = at < 0 ? undefined : messages[at + 1]
+  return next?.role === 'assistant' ? next : undefined
 }
 
 export function createChatStore(deps: ChatStoreDeps) {
@@ -135,11 +148,18 @@ export function createChatStore(deps: ChatStoreDeps) {
     change(chat, () => ({ status: 'loading', error: null }))
     try {
       const { messages } = await deps.messages(chat)
-      if (threads.has(chat)) change(chat, (now) => ({ status: 'ready', messages: besideAnswer(chat, messages, now) }))
+      if (!threads.has(chat)) return
+      change(chat, (now) => {
+        // What the events of an answer brought while the read was on its way is newer than what the read says.
+        const brought = now.messages.filter((message) => !message.id.startsWith('tmp_'))
+        return { status: 'ready', messages: besideAnswer(chat, brought.reduce(put, messages), now) }
+      })
     } catch (error) {
       if (!threads.has(chat)) return
       if (isGone(error)) deps.gone(chat)
-      change(chat, () => ({ status: 'error', error: { kind: 'load' } }))
+      // A reason said meanwhile about a message stays.
+      const { reference } = problemOf(error)
+      change(chat, (now) => ({ status: 'error', error: now.error ?? { kind: 'load', reference } }))
     }
   }
 
@@ -158,11 +178,14 @@ export function createChatStore(deps: ChatStoreDeps) {
       createdAt: deps.now(),
       clientMessageId,
     }
+    const unread = get(chat).status === 'error'
     change(chat, (now) => ({
       messages: [...now.messages, sending],
       error: null,
       answer: { responseId: null, messageId: null, text: '', phase: 'sending' },
     }))
+    // The chat could not be read: a message to it is a reason to try again, so the earlier ones come back.
+    if (unread) void open(chat)
 
     // A later send takes the chat over; what this one still receives must not end that one.
     const current = () => runs.get(chat) === run
@@ -175,17 +198,23 @@ export function createChatStore(deps: ChatStoreDeps) {
       change(chat, () => ({ answer: { ...answer, ...more, phase } }))
     }
     const stopping = () => get(chat).answer?.phase === 'stopping'
+    let failed = false
+    let reference: string | null = null
     /** The answer ended badly: the server is asked what it has, while what arrived stays on screen. */
     const endBadly = async () => {
       const { answer } = get(chat)
       if (!current() || !answer || stopping()) return
-      await sync(chat, answer)
-      if (current() && !run.dropped) change(chat, () => ({ answer: null, error: { kind: 'answer' } }))
+      const read = await sync(chat, answer)
+      if (!current() || run.dropped) return
+      // DESIGN 3.3: after a broken stream, an answer the server saved as stopped or finished shows that by itself.
+      const status = failed ? undefined : answerTo(read ?? [], clientMessageId)?.status
+      const settled = status === 'incomplete' || status === 'completed'
+      change(chat, () => ({ answer: null, error: settled ? null : { kind: 'answer', reference } }))
     }
 
-    let failed = false
     try {
-      for await (const event of deps.send(chat, { input, clientMessageId }, signal)) {
+      const opened = (requestId: string | null) => (reference = requestId)
+      for await (const event of deps.send(chat, { input, clientMessageId }, signal, opened)) {
         if (signal.aborted) return
         switch (event.type) {
           case 'response.created':
@@ -226,7 +255,7 @@ export function createChatStore(deps: ChatStoreDeps) {
         await sync(chat)
         return
       }
-      change(chat, (now) => ({ messages: without(now), answer: null, error: { kind: 'send', cause: error } }))
+      change(chat, (now) => ({ messages: without(now), answer: null, error: { kind: 'send', problem: problemOf(error) } }))
       if (isGone(error)) deps.gone(chat)
       else deps.restore(chat, input)
     }
@@ -279,6 +308,8 @@ export function createChatStore(deps: ChatStoreDeps) {
     send,
     stop,
     syncWithServer: (chat: string) => sync(chat),
+    /** Forgets what was read of a chat, so the next open reads it again. An answer under way goes on. */
+    forget: (chat: string) => change(chat, () => ({ status: 'idle', messages: [], error: null })),
     /** Cuts the answer of a chat that was deleted and forgets the chat. */
     discard(chat: string) {
       drop(runs.get(chat))

@@ -2,27 +2,38 @@
 import { type FormEvent, useEffect, useId, useRef, useState } from 'react'
 import type { User } from '../../../shared/contract'
 import { LIMITS } from '../../../shared/limits'
-import { ApiError } from '../../api/client'
 import * as usersApi from '../../api/users'
 import { isComposing } from '../../lib/keys'
 import { useDocumentTitle } from '../../lib/use-document-title'
+import { problemOf } from '../../state/problem'
 import { useUser } from '../../state/user'
 import { Button } from '../ui/button'
 import { Skeleton } from '../ui/skeleton'
 
-type Users = { status: 'loading' } | { status: 'failed' } | { status: 'ready'; users: User[] }
+type Users = { status: 'loading' } | { status: 'failed'; reference: string | null } | { status: 'ready'; users: User[] }
+type CreateFailure = { text: string; reference: string | null }
 
 /** What the screen says when a user could not be made. */
-const problemOf = (error: unknown) =>
-  error instanceof ApiError && error.code === 'name_taken' ? 'That name is taken' : "Couldn't create the user. Try again."
+function createFailureOf(error: unknown): CreateFailure {
+  const { code, reference } = problemOf(error)
+  return { text: code === 'name_taken' ? 'That name is taken' : "Couldn't create the user. Try again.", reference }
+}
+
+/** The request id of a failure (DESIGN 12), written as chat/failure-reference writes it; user cannot import chat. */
+function Reference({ id }: { id: string | null }) {
+  return id && <p className="failure-reference">Reference: {id}</p>
+}
 
 export function UserPicker() {
   useDocumentTitle('Choose a user')
-  const { choose, create } = useUser()
+  const current = useUser()
+  const { choose, create } = current
+  // The server did not know the user this browser had (DESIGN 3.3).
+  const refused = current.status === 'none' && current.refused
   const [list, setList] = useState<Users>({ status: 'loading' })
   const [attempt, setAttempt] = useState(0)
   const [name, setName] = useState('')
-  const [problem, setProblem] = useState<string | null>(null)
+  const [problem, setProblem] = useState<CreateFailure | null>(null)
   const [busy, setBusy] = useState(false)
   // The ref answers at once; the state is what the screen shows.
   const sending = useRef(false)
@@ -38,8 +49,8 @@ export function UserPicker() {
       ({ users }) => {
         if (!controller.signal.aborted) setList({ status: 'ready', users })
       },
-      () => {
-        if (!controller.signal.aborted) setList({ status: 'failed' })
+      (error: unknown) => {
+        if (!controller.signal.aborted) setList({ status: 'failed', reference: problemOf(error).reference })
       },
     )
     return () => controller.abort()
@@ -59,7 +70,7 @@ export function UserPicker() {
     } catch (error) {
       sending.current = false
       setBusy(false)
-      setProblem(problemOf(error))
+      setProblem(createFailureOf(error))
     }
   }
 
@@ -88,7 +99,7 @@ export function UserPicker() {
               autoComplete="off"
               autoFocus
               aria-invalid={problem ? true : undefined}
-              aria-describedby={problem ? problemId : undefined}
+              aria-describedby={problem || refused ? problemId : undefined}
               onChange={(event) => {
                 setName(event.target.value)
                 setProblem(null)
@@ -106,10 +117,17 @@ export function UserPicker() {
           </div>
           {/* The line is there before there is anything to say, so a message pushes nothing down. */}
           <div className="user-picker__message">
-            {problem && (
-              <p id={problemId} className="user-picker__problem" role="alert">
-                {problem}
-              </p>
+            {problem ? (
+              <div id={problemId} role="alert">
+                <p className="user-picker__problem">{problem.text}</p>
+                <Reference id={problem.reference} />
+              </div>
+            ) : (
+              refused && (
+                <p id={problemId} className="user-picker__refused">
+                  We couldn't find your user. Choose one to continue.
+                </p>
+              )
             )}
           </div>
         </form>
@@ -124,9 +142,12 @@ export function UserPicker() {
           )}
           {list.status === 'failed' && (
             <div className="user-picker__failed">
-              <p className="user-picker__problem" role="alert">
-                Couldn't load users
-              </p>
+              <div>
+                <p className="user-picker__problem" role="alert">
+                  Couldn't load users
+                </p>
+                <Reference id={list.reference} />
+              </div>
               <Button
                 onClick={() => {
                   // This button goes away while the list is read again.

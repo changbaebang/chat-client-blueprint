@@ -2,11 +2,12 @@
 import { useMemo } from 'react'
 import type { ChatSummary } from '../../../shared/contract'
 import { LIMITS } from '../../../shared/limits'
-import { ApiError } from '../../api/client'
 import { currentRoute, navigate } from '../../lib/router'
 import { useChatList } from '../../state/chat-list'
+import { type Problem, problemOf } from '../../state/problem'
 import { useDeleteChat } from '../../state/use-delete-chat'
 import { useToast } from '../ui/toast'
+import { referenceText } from './failure-reference'
 
 export type ChatActions = {
   rename: (chat: ChatSummary, title: string) => void
@@ -15,8 +16,8 @@ export type ChatActions = {
   remove: (chat: ChatSummary) => void
 }
 
-function pinProblem(error: unknown, pinned: boolean): string {
-  if (error instanceof ApiError && error.code === 'too_many_pins') return `You can pin up to ${LIMITS.PIN_MAX} chats`
+function pinMessage({ code }: Problem, pinned: boolean): string {
+  if (code === 'too_many_pins') return `You can pin up to ${LIMITS.PIN_MAX} chats`
   return pinned ? "Couldn't pin this chat" : "Couldn't unpin this chat"
 }
 
@@ -26,20 +27,22 @@ export function useChatActions(): ChatActions {
   const show = useToast()
 
   return useMemo(() => {
-    const report = (error: unknown, message: string) => {
+    const report = (error: unknown, message: (problem: Problem) => string) => {
+      const problem = problemOf(error)
       // A refused user is sent to the picker, where there is nothing to say about this chat.
-      if (error instanceof ApiError && error.status === 401) return
-      show({ message, tone: 'error' })
+      if (problem.kind === 'user_required') return
+      const detail = problem.reference === null ? undefined : referenceText(problem.reference)
+      show({ message: message(problem), detail, tone: 'error' })
     }
     return {
       rename: (chat, title) => {
-        rename(chat.id, title).catch((error: unknown) => report(error, "Couldn't rename this chat"))
+        rename(chat.id, title).catch((error: unknown) => report(error, () => "Couldn't rename this chat"))
       },
       pin: (chat, pinned, moved) => {
         moved?.()
         setPinned(chat.id, pinned).catch((error: unknown) => {
           moved?.()
-          report(error, pinProblem(error, pinned))
+          report(error, (problem) => pinMessage(problem, pinned))
         })
       },
       remove: (chat) => {
@@ -48,7 +51,7 @@ export function useChatActions(): ChatActions {
           const route = currentRoute()
           if (route.name === 'chat' && route.chatId === chat.id) navigate('/')
         }
-        deleteChat(chat.id, leave).catch((error: unknown) => report(error, "Couldn't delete this chat"))
+        deleteChat(chat.id, leave).catch((error: unknown) => report(error, () => "Couldn't delete this chat"))
       },
     }
   }, [rename, setPinned, deleteChat, show])

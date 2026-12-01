@@ -10,7 +10,8 @@ import { useFollowLatest } from './use-follow-latest'
 /** What is said when an answer ends. A failure says nothing here: its notice announces itself. */
 function endOf({ error, messages }: Thread): string {
   const last = messages.at(-1)
-  if (error || !last || last.status === 'failed') return ''
+  // That the earlier messages could not be read says nothing about the answer.
+  if ((error && error.kind !== 'load') || !last || last.status === 'failed') return ''
   // The question alone is what a stop before the first piece leaves.
   return last.role === 'user' || last.status === 'incomplete' ? 'Answer stopped' : 'Answer finished'
 }

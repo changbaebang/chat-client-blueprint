@@ -4,6 +4,7 @@ import type { CancelResult, ChatSummary, Message, StreamEvent } from '../../shar
 import { ApiError } from '../api/client'
 import { StreamEndedEarlyError } from '../api/responses'
 import { createChatStore } from './chat-store'
+import { problemOf } from './problem'
 import type { ChatStoreDeps } from './chat-store'
 
 const tick = () => new Promise((done) => setTimeout(done, 0))
@@ -81,7 +82,8 @@ function harness() {
   const applied: ChatSummary[] = []
   const restored: Array<[string, string]> = []
   const gone: string[] = []
-  const streams: Array<ReturnType<typeof manualStream> & { chatId: string; input: string; clientMessageId: string }> = []
+  type Sent = { chatId: string; input: string; clientMessageId: string; opened?: (requestId: string | null) => void }
+  const streams: Array<ReturnType<typeof manualStream> & Sent> = []
   const reads: Array<ReturnType<typeof deferred<{ messages: Message[] }>>> = []
   const cancels: Array<ReturnType<typeof deferred<CancelResult>> & { responseId: string }> = []
   let held = false
@@ -94,8 +96,8 @@ function harness() {
       reads.push(read)
       return read.promise
     },
-    send(chatId, input, signal) {
-      const stream = { ...manualStream(signal), chatId, ...input }
+    send(chatId, input, signal, opened) {
+      const stream = { ...manualStream(signal), chatId, ...input, opened }
       streams.push(stream)
       signal.addEventListener('abort', () => log.push('abort'))
       return stream.events
@@ -258,7 +260,8 @@ describe('sending', () => {
       await h.store.open('a')
       void h.store.send('a', 'my text')
       await h.last().fail(error)
-      expect(h.thread()).toMatchObject({ messages: [reply], answer: null, error: { kind: 'send', cause: error } })
+      expect(h.thread()).toMatchObject({ messages: [reply], answer: null })
+      expect(h.thread().error).toEqual({ kind: 'send', problem: problemOf(error) })
       expect(h.restored).toEqual([['a', 'my text']])
     })
   }
@@ -298,7 +301,7 @@ describe('sending', () => {
     h.serve([question, saved])
     await h.last().fail(new StreamEndedEarlyError())
     await tick()
-    expect(h.thread()).toMatchObject({ messages: [question, saved], answer: null, error: { kind: 'answer' } })
+    expect(h.thread()).toMatchObject({ messages: [question, saved], answer: null, error: null })
     expect(h.log).toEqual(['messages a', 'messages a', 'summary a'])
     expect(h.applied.at(-1)).toEqual(summary())
     expect(h.restored).toEqual([])
@@ -320,6 +323,7 @@ describe('sending', () => {
       await tick()
       expect(h.thread().answer).toBeNull()
       expect(h.thread().messages).toEqual([question, expect.objectContaining({ id: 'msg_a', content: 'half', status: 'incomplete' })])
+      expect(h.thread().error).toMatchObject({ kind: 'answer' })
     })
   }
 
@@ -335,6 +339,115 @@ describe('sending', () => {
     await tick()
     expect(h.thread()).toMatchObject({ messages: [question, saved], answer: null, error: { kind: 'answer' } })
     expect(h.log.at(-1)).toBe('summary a')
+  })
+})
+
+describe('how an answer that broke is spoken of (DESIGN 3.3)', () => {
+  async function broken(saved: Message[], before: StreamEvent[]) {
+    const h = harness()
+    await h.store.open('a')
+    void h.store.send('a', 'hello')
+    h.last().opened?.('req_send')
+    await h.last().emit(...before)
+    h.serve(saved)
+    await h.last().fail(new StreamEndedEarlyError())
+    await tick()
+    return h
+  }
+
+  for (const status of ['incomplete', 'completed'] as const) {
+    test(`says nothing when the server saved it as ${status}`, async () => {
+      const h = await broken([question, message('msg_a', 'assistant', 'half', { status })], [created, asked, delta('half')])
+      expect(h.thread()).toMatchObject({ answer: null, error: null })
+    })
+  }
+
+  test('says nothing when the server saved a stopped answer of which no piece arrived', async () => {
+    const h = await broken([question, message('msg_a', 'assistant', 'unseen', { status: 'incomplete' })], [created, asked])
+    expect(h.thread()).toMatchObject({ answer: null, error: null })
+  })
+
+  test('says it failed, with the request id of the send, when the server has no answer', async () => {
+    const h = await broken([question], [created, asked])
+    expect(h.thread().error).toEqual({ kind: 'answer', reference: 'req_send' })
+  })
+
+  test('is not told by the answer to an earlier message', async () => {
+    const earlier = [message('msg_p', 'user', 'before'), message('msg_b', 'assistant', 'done')]
+    const h = await broken(earlier, [created])
+    expect(h.thread().error).toMatchObject({ kind: 'answer' })
+  })
+
+  test('says an answer the server calls failed has failed, with the request id', async () => {
+    const h = harness()
+    await h.store.open('a')
+    void h.store.send('a', 'hello')
+    h.last().opened?.('req_send')
+    await h.last().emit(created, asked, delta('half'), failedEvent)
+    h.serve([question, message('msg_a', 'assistant', 'half', { status: 'failed' })])
+    await h.last().end()
+    await tick()
+    expect(h.thread().error).toEqual({ kind: 'answer', reference: 'req_send' })
+  })
+})
+
+describe('a chat whose messages could not be read', () => {
+  const earlier = message('msg_p', 'user', 'before')
+  async function unread() {
+    const h = harness()
+    h.hold()
+    void h.store.open('a')
+    h.reads[0]?.reject(new ApiError(500, 'internal_error', 'x', undefined, 'req_read'))
+    await tick()
+    return h
+  }
+
+  test('keeps the request id of the read', async () => {
+    const h = await unread()
+    expect(h.thread().error).toEqual({ kind: 'load', reference: 'req_read' })
+  })
+
+  test('is read again when a message is sent to it', async () => {
+    const h = await unread()
+    void h.store.send('a', 'hello')
+    expect(h.log).toEqual(['messages a', 'messages a'])
+    h.reads[1]?.resolve({ messages: [earlier] })
+    await tick()
+    expect(h.thread().status).toBe('ready')
+    expect(h.thread().messages.map((each) => each.content)).toEqual(['before', 'hello'])
+  })
+
+  test('keeps an answer that ended before that read came back', async () => {
+    const h = await unread()
+    void h.store.send('a', 'hello')
+    await h.last().emit(created, asked, delta('Hi'), finished(reply))
+    h.reads[1]?.resolve({ messages: [earlier] })
+    await tick()
+    expect(h.thread().messages).toEqual([earlier, question, reply])
+  })
+
+  test('keeps the reason a message was refused when that read fails too', async () => {
+    const h = await unread()
+    void h.store.send('a', 'hello')
+    await h.last().fail(new TypeError('offline'))
+    h.reads[1]?.reject(new TypeError('offline'))
+    await tick()
+    expect(h.thread()).toMatchObject({ status: 'error', error: { kind: 'send' } })
+  })
+})
+
+describe('forgetting what was read', () => {
+  test('reads the chat again at the next open and leaves its answer running', async () => {
+    const h = harness()
+    await h.store.open('a')
+    void h.store.send('a', 'hello')
+    await h.last().emit(created, asked, delta('Hi'))
+    h.store.forget('a')
+    expect(h.thread()).toMatchObject({ status: 'idle', messages: [], error: null, answer: { text: 'Hi' } })
+    h.serve([question])
+    await h.store.open('a')
+    expect(h.thread()).toMatchObject({ status: 'ready', messages: [question] })
+    expect(h.last().signal.aborted).toBe(false)
   })
 })
 

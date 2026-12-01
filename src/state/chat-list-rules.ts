@@ -101,3 +101,32 @@ export function dayGroups(chats: readonly ChatSummary[], today: number): DayGrou
     return group.length > 0 ? [{ label, chats: group }] : []
   })
 }
+
+/**
+ * The changes of one field that are on their way, by chat. While one is, the list shows what the user asked for last;
+ * what the server saved is what it has to show when a change is refused or none is left.
+ */
+export function createChanges<T>() {
+  type Entry = { saved: T; open: number; started: number; savedBy: number }
+  const held = new Map<string, Entry>()
+  return {
+    /** A change starts. shown is what the list shows before it. Returns what ends this change. */
+    start(chatId: string, shown: T) {
+      const entry = held.get(chatId) ?? { saved: shown, open: 0, started: 0, savedBy: -1 }
+      held.set(chatId, entry)
+      entry.open++
+      const order = entry.started++
+      /** answer holds what the server saved, and is left out when it refused. */
+      return (answer?: { saved: T }) => {
+        // An earlier change answered late says nothing about what a later one saved.
+        if (answer && order > entry.savedBy) {
+          entry.saved = answer.saved
+          entry.savedBy = order
+        }
+        entry.open--
+        if (entry.open === 0) held.delete(chatId)
+        return { saved: entry.saved, last: entry.open === 0 }
+      }
+    },
+  }
+}
