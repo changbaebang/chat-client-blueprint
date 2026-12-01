@@ -1,4 +1,5 @@
 import { type KeyboardEvent, type PointerEvent, useRef } from 'react'
+import { useFocusFallback } from './focus'
 
 type ResizeHandleProps = {
   label: string
@@ -16,6 +17,9 @@ type ResizeHandleProps = {
 export function ResizeHandle({ label, value, min, max, step = 16, onPreview, onCommit }: ResizeHandleProps) {
   const drag = useRef<{ pointerId: number; startX: number; startValue: number; value: number } | null>(null)
   const clamp = (next: number) => Math.min(max, Math.max(min, Math.round(next)))
+  // The sidebar can be closed by key while the handle has the focus (COMP-7).
+  const ref = useRef<HTMLDivElement>(null)
+  useFocusFallback(ref)
 
   const preview = (element: HTMLElement, next: number) => {
     // Written to the element directly: a render for every pointer move would redraw the whole app.
@@ -43,6 +47,7 @@ export function ResizeHandle({ label, value, min, max, step = 16, onPreview, onC
 
   return (
     <div
+      ref={ref}
       className="resize-handle"
       role="separator"
       aria-orientation="vertical"
