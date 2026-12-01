@@ -178,6 +178,18 @@ test.describe('errors', { tag: '@errors' }, () => {
       await expect(page.getByText("Couldn't create the user. Try again.", { exact: true })).toBeVisible()
       await expect(reference(page)).toHaveCount(2)
     })
+
+    test('a user that cannot be made shows its reason and request id without pushing the list (UX-6)', async ({ page, request }, info) => {
+      await createUser(request, uniqueName(info.workerIndex))
+      await page.route(isUsers, failing('POST'))
+      await page.goto('/users')
+      await expect(users(page)).toBeVisible()
+      const before = await users(page).boundingBox()
+      await userName(page).fill('someone')
+      await userName(page).press('Enter')
+      await expect(reference(page)).toBeVisible()
+      expect((await users(page).boundingBox())?.y).toBe(before?.y)
+    })
   })
 
   test('messages on their way are drawn as message shapes', async ({ page, asUser }) => {

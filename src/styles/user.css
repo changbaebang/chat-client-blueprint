@@ -84,7 +84,7 @@
 
 /* Room for a message and its request id, empty until there is a message, so none pushes the list down (UX-6). */
 .user-picker__message {
-  min-height: calc(var(--font-size-2) * var(--leading-2) * 2);
+  min-height: calc((var(--font-size-2) + var(--font-size-1)) * var(--leading-2));
 }
 
 .user-picker__refused {
