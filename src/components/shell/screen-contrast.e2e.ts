@@ -3,7 +3,7 @@
 // are checked apart, in ui/contrast.e2e.ts.
 import type { Page } from '@playwright/test'
 import { createChat, expect, test } from '../../../e2e/fixtures'
-import { headerButton, item, nav, openHome, pick, rowButton, toast } from '../../../e2e/chat-support'
+import { headerButton, item, modifier, nav, openHome, pick, rowButton, toast } from '../../../e2e/chat-support'
 import { answers, input, openChat, say, submit, idle } from '../chat/conversation-support'
 
 type Measure = { kind: 'text' | 'other'; what: string; ratio: number }
@@ -149,6 +149,13 @@ for (const theme of ['light', 'dark'] as const) {
     await pick(page, 'kept', 'Delete')
     await look('delete confirmation', ['Delete chat?', 'Cancel'])
     await page.keyboard.press('Escape')
+    await expect(page.getByRole('dialog')).toHaveCount(0)
+
+    await page.keyboard.press(`${await modifier(page)}+Slash`)
+    await expect(page.getByRole('dialog', { name: 'Keyboard shortcuts', exact: true })).toBeVisible()
+    await look('shortcut help', ['Keyboard shortcuts', '<kbd', 'Close'])
+    await page.keyboard.press('Escape')
+    await expect(page.getByRole('dialog')).toHaveCount(0)
 
     await page.getByRole('button', { name: 'Collapse sidebar', exact: true }).hover()
     await expect(page.getByRole('tooltip')).toBeVisible()
