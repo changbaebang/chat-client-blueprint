@@ -56,6 +56,15 @@
   justify-content: flex-start;
 }
 
+/* The tooltip's anchor stands in the column in place of the new chat link, which fills it. */
+.sidebar > .tooltip-anchor {
+  display: flex;
+}
+
+.sidebar > .tooltip-anchor > .sidebar__new {
+  flex: auto;
+}
+
 .sidebar__list {
   min-height: 0;
   flex: 1;
@@ -154,6 +163,29 @@
   padding-left: var(--space-1);
   font-size: var(--font-size-2);
   font-weight: var(--weight-medium);
+}
+
+/* The list of the help. */
+.shortcut-help {
+  border-collapse: collapse;
+  font-size: var(--font-size-2);
+}
+
+.shortcut-help th {
+  padding: var(--space-1) var(--space-4) var(--space-1) 0;
+  font-weight: var(--weight-regular);
+  text-align: left;
+}
+
+.shortcut-help td {
+  padding: var(--space-1) 0;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.shortcut-help kbd {
+  color: var(--text-muted);
+  font-family: var(--font-sans);
 }
 
 .sidebar[data-collapsed='true'] {

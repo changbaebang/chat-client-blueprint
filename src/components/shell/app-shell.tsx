@@ -1,5 +1,4 @@
-import { type CSSProperties, useCallback, useEffect, useRef, useState } from 'react'
-import { matchesShortcut } from '../../lib/keys'
+import { type CSSProperties, useCallback, useMemo, useRef, useState } from 'react'
 import { isMac } from '../../lib/platform'
 import { currentRoute, navigate, useRoute } from '../../lib/router'
 import { readStored, writeStored } from '../../lib/storage'
@@ -7,10 +6,13 @@ import { useChats } from '../../state/chats'
 import { ChatScreen } from '../chat/chat-screen'
 import { HomeScreen } from '../home/home-screen'
 import { NotFound } from '../home/not-found'
+import { useScreen } from '../ui/focus'
 import { ResizeHandle } from '../ui/resize-handle'
 import { ScreenBoundary } from './screen-boundary'
+import { ShortcutHelp } from './shortcut-help'
 import { shortcutHint, SHORTCUTS } from './shortcuts'
 import { Sidebar } from './sidebar'
+import { useShortcuts } from './use-shortcuts'
 
 const WIDTH = { min: 200, max: 400, initial: 260 }
 // Settings of this browser, not data of a user.
@@ -27,7 +29,11 @@ export function AppShell() {
   const { store } = useChats()
   const [width, setWidth] = useState(storedWidth)
   const [collapsed, setCollapsed] = useState(() => readStored(COLLAPSED_KEY, 'false') === 'true')
+  const [helpOpen, setHelpOpen] = useState(false)
   const rootRef = useRef<HTMLDivElement>(null)
+  const screenRef = useRef<HTMLElement>(null)
+  // Its heading takes the focus when what a closed thing should go back to is gone (COMP-7).
+  useScreen(screenRef)
   const mac = isMac()
 
   const toggle = useCallback(() => {
@@ -58,24 +64,8 @@ export function AppShell() {
     navigate('/')
   }, [askFocus])
 
-  // The one place that acts on shortcuts (DESIGN 3.4).
-  useEffect(() => {
-    const actions = { toggleSidebar: toggle, newChat }
-    const onKeyDown = (event: KeyboardEvent) => {
-      const { key, code, ctrlKey, metaKey, shiftKey, altKey } = event
-      // Matched as a first press: the browser's own action is held back for a repeat too.
-      const stroke = { key, code, ctrlKey, metaKey, shiftKey, altKey, repeat: false }
-      const names = Object.keys(SHORTCUTS) as Array<keyof typeof SHORTCUTS>
-      const name = names.find((each) => matchesShortcut(stroke, SHORTCUTS[each], mac))
-      if (!name) return
-      event.preventDefault()
-      // Not for a held key, and not while a dialog or a menu is open. An app-wide question (COMP-5).
-      if (event.repeat || document.querySelector('dialog[open], [role="menu"]')) return
-      actions[name]()
-    }
-    document.addEventListener('keydown', onKeyDown)
-    return () => document.removeEventListener('keydown', onKeyDown)
-  }, [mac, toggle, newChat])
+  const actions = useMemo(() => ({ toggleSidebar: toggle, newChat, help: () => setHelpOpen(true) }), [toggle, newChat])
+  useShortcuts(actions, mac)
 
   // The picker is drawn by user-gate, in place of the shell.
   const screen =
@@ -99,6 +89,7 @@ export function AppShell() {
           collapsed={collapsed}
           onToggle={toggle}
           toggleHint={shortcutHint(SHORTCUTS.toggleSidebar, mac)}
+          newChatHint={shortcutHint(SHORTCUTS.newChat, mac)}
           onNewChat={newChat}
         />
         {!collapsed && (
@@ -116,7 +107,7 @@ export function AppShell() {
           />
         )}
       </aside>
-      <main className="app-shell__main">
+      <main ref={screenRef} className="app-shell__main">
         {/* Keyed by the address: another screen starts without the failure of this one. */}
         <ScreenBoundary
           key={path}
@@ -128,6 +119,7 @@ export function AppShell() {
           {screen}
         </ScreenBoundary>
       </main>
+      <ShortcutHelp open={helpOpen} mac={mac} onClose={() => setHelpOpen(false)} />
     </div>
   )
 }

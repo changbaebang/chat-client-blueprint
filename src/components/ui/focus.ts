@@ -9,6 +9,19 @@ export function focusClicked(event: MouseEvent<HTMLElement>): void {
   event.currentTarget.focus({ preventScroll: true })
 }
 
+/** Where the app draws its screen, once it has said so. */
+let screen: RefObject<Element | null> | null = null
+
+/** Says which element holds the screen, whose h1 takes the focus when an opener is gone (COMP-7). */
+export function useScreen(ref: RefObject<Element | null>): void {
+  useLayoutEffect(() => {
+    screen = ref
+    return () => {
+      if (screen === ref) screen = null
+    }
+  }, [ref])
+}
+
 /**
  * Gives focus back after something closed: to the opener, or to the screen's h1 when the opener is gone.
  * It waits a frame and leaves focus alone if the user has meanwhile moved it somewhere else.
@@ -24,8 +37,8 @@ export function returnFocus(opener: Element | null, closed: Element | null): voi
       target.focus()
       if (document.activeElement === target) return
     }
-    // An app-wide question (COMP-5): which heading does the screen on show have?
-    const heading = document.querySelector('h1')
+    // Without the shell, as on the picker, the whole page is the screen: an app-wide question (COMP-5).
+    const heading = (screen?.current ?? document).querySelector('h1')
     if (!heading) return
     if (!heading.hasAttribute('tabindex')) heading.tabIndex = -1
     heading.focus()
