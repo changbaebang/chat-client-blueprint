@@ -25,7 +25,7 @@
 | 10 | 대화와 스트리밍 | stage/10-conversation | 반영 | 44e53e6 | 2026-11-30 합류 전 실행(44e53e6, Bun 1.4.4): `check` 917 pass 0 fail, `test:e2e` 173 passed 1 skipped(1.7분), `test:e2e:build` 7 passed(15.6초). 채팅 화면의 e2e는 세 엔진에서 81 passed(f9e8047), 그 뒤에 고친 `follow.e2e.ts`는 12 passed(98fff81). 그 뒤로 앱과 테스트 코드는 같다. `domain`, `reply` 정책 승인(사람이 정함). 화면 점검, claude.ai 비교(UX-2), 사람의 UX 확인(UX-10), 검토 프롬프트, 검토 지점, 이해 확인은 생략(사람이 정함, 2026-11-30). 사람이 앱을 써 보고 "문제 없이 잘 동작하네"라고 답했다. 직접 확인 11~14번은 항목별로 확인 못 함 |
 | 11 | 새 채팅과 동기화 | stage/11-new-chat-sync | 반영 | aa9ee6d | 2026-11-30 합류 전 실행(aa9ee6d, Bun 1.4.4): `check` 918 pass 0 fail, `test:e2e` 188 passed 1 skipped(2.0분), `test:e2e:build` 8 passed(16.7초). 새 e2e는 세 엔진에서 45 passed(5e96901), 그 뒤에 고친 `chat-sync.e2e.ts`는 15 passed(a66b20e). 그 뒤로 앱과 테스트 코드는 같다. 직접 확인 15, 16번 통과(출력은 받지 않음), 17번(실제 Safari)은 확인 못 함. 화면 점검, claude.ai 비교(UX-2), 사람의 UX 확인(UX-10), 검토 프롬프트, 이해 확인, 새 세션 시험은 생략(사람이 정함, 2026-11-30) |
 | 12 | 대기열(선택) | stage/12-queue | 대기 | | 나중에 한다. 지금은 건너뛰고 13단계로 간다(사람이 정함, 2026-11-30) |
-| 13 | 예외 상황 | stage/13-error-states | 대기 | | |
+| 13 | 예외 상황 | stage/13-error-states | 진행 | | |
 | 14 | 단축키와 접근성 | stage/14-keyboard-a11y | 대기 | | |
 | 15 | 결함 찾기 | stage/15-bug-hunt | 대기 | | |
 | 16 | 결함 고치기 | fix/<BUG-ID들이나 짧은 이름> | 대기 | | 결함 묶음마다 브랜치 하나 |
