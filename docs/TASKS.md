@@ -26,7 +26,7 @@
 | 11 | 새 채팅과 동기화 | stage/11-new-chat-sync | 반영 | aa9ee6d | 2026-11-30 합류 전 실행(aa9ee6d, Bun 1.4.4): `check` 918 pass 0 fail, `test:e2e` 188 passed 1 skipped(2.0분), `test:e2e:build` 8 passed(16.7초). 새 e2e는 세 엔진에서 45 passed(5e96901), 그 뒤에 고친 `chat-sync.e2e.ts`는 15 passed(a66b20e). 그 뒤로 앱과 테스트 코드는 같다. 직접 확인 15, 16번 통과(출력은 받지 않음), 17번(실제 Safari)은 확인 못 함. 화면 점검, claude.ai 비교(UX-2), 사람의 UX 확인(UX-10), 검토 프롬프트, 이해 확인, 새 세션 시험은 생략(사람이 정함, 2026-11-30) |
 | 12 | 대기열(선택) | stage/12-queue | 대기 | | 나중에 한다. 지금은 건너뛰고 13단계로 간다(사람이 정함, 2026-11-30) |
 | 13 | 예외 상황 | stage/13-error-states | 반영 | bed4a65 | 2026-12-01 합류 전 실행(bed4a65, Bun 1.4.4): `check` 952 pass 0 fail, `test:e2e` 212 passed 1 skipped(2.0분), `test:e2e:build` 8 passed(12.7초). `@errors`는 3cef42f에서 세 엔진 183 passed, 그 뒤에 고친 사용자 화면과 `errors.e2e.ts`는 세 엔진 210 passed(b7b0f9e의 코드). 그 뒤로 앱과 테스트 코드는 같다. 직접 확인 18번은 확인 못 함. 화면 점검, claude.ai 비교(UX-2), 사람의 UX 확인(UX-10), 검토 프롬프트, 검토 지점은 생략(해석: 생략할지 정해 달라고 보고한 뒤 반영을 지시받음, 2026-12-01). DESIGN 3.3절에 "해석"으로 넣은 문장은 따로 답을 받지 않았다 |
-| 14 | 단축키와 접근성 | stage/14-keyboard-a11y | 진행 | | |
+| 14 | 단축키와 접근성 | stage/14-keyboard-a11y | 진행 | | 2026-12-01 구현을 마쳤고 반영 전이다. `@a11y`는 f36435a에서 세 엔진 111 passed, `test:e2e` 249 passed 1 skipped(2.3분). 그 뒤에는 `screen-contrast.e2e.ts`에 도움말 상태만 더해 세 엔진 6 passed, `check` 955 pass 0 fail(95e5d1d). 대비가 모자란 곳은 placeholder 하나였다([측정](evidence/14-contrast.md)). 직접 확인 19~21번은 받지 않았고 22번(실제 Mac)은 확인 못 함. 화면 점검과 검토 프롬프트는 하지 않았다 |
 | 15 | 결함 찾기 | stage/15-bug-hunt | 대기 | | |
 | 16 | 결함 고치기 | fix/<BUG-ID들이나 짧은 이름> | 대기 | | 결함 묶음마다 브랜치 하나 |
 | 17 | 마무리 | stage/17-closeout | 대기 | | |
@@ -41,7 +41,6 @@
 | 03 | e2e 서버 로그에 Vite의 `configLoader: 'native'` 경고가 나온다(확장자 없는 import: `vite.config.ts:3`과 `server`의 상대 import들. 05단계에서 늘었다). 지금은 통과한다 | Vite의 주 버전을 올리기 전 |
 | 04 | WebKit에서 Tab이 "New chat" 링크를 지나친다. 실제 Safari는 확인하지 못했다(화면 점검 2번) | 15단계(사람이 정함) |
 | 04 | 견본 화면의 "Retry"와 "Try again"의 버튼 너비가 다르다(화면 점검 3번) | 15단계(사람이 정함) |
-| 04 | 툴팁이 "기준 요소가 사라지면 닫힌다"(DESIGN 3.5절)는 테스트가 없다. 툴팁이 기준 요소 안에 있어 함께 사라지는 구조다 | 사라질 수 있는 요소에 툴팁을 다는 단계 |
 | 04 | claude.ai와의 화면 비교(UX-2). 04단계는 생략했고(사람이 정함, 2026-11-28) 08단계는 참고 캡처가 없어 하지 못했다. 09단계에서 하기로 했다가(사람이 정함, 2026-11-29) 생략했다(사람이 정함, 2026-11-30) | 하지 않음 |
 | 04 | 토스트가 둘 이상이면 짧은 토스트의 닫기 버튼이 오른쪽 끝에 붙지 않는다(`src/styles/ui.css`의 `.toast`) | 15단계(사람이 정함) |
 | 07 | 복구는 자동 제목을 만들지 않는다. 보내기 시작의 요약 쓰기가 실패해도 답변이 끝날 때 제목까지 다시 쓰지만(10단계), 그 사이에 프로세스가 죽으면 제목이 `null`로 남는다 | 15단계 |
@@ -52,9 +51,11 @@
 | 10 | 답변 중에 새로고침했을 때 서버가 저장하기 전에 읽으면, 대기 표시와 사이드바의 답변 중 표시가 남을 수 있다. 다시 읽는 계기가 없다. 코드를 읽어 안 것이고 재현하지 않았다 | 15단계(11단계의 지시에 없어 하지 않았다) |
 | 13 | 스트림이 끊긴 직후에 읽은 서버의 답이 아직 `streaming`이면, 곧 `incomplete`로 저장돼도 "The answer failed." 안내가 남는다(`src/state/chat-store.ts`의 `endBadly`). DESIGN 3.3의 "그렇게 확인하지 못했으면"에 해당한다. 코드를 읽어 안 것이고 재현하지 않았다 | 15단계 |
 | 13 | 견본 화면(`/dev/ui.html`)에 목록과 토스트의 요청 ID, 모르는 사용자의 안내가 없다(UX-1) | 15단계 |
+| 14 | "Jump to latest"에 포커스가 있을 때 휠로 맨 아래까지 내리면 버튼이 사라져 포커스가 `body`로 갈 수 있다(DESIGN 3.5절). 코드를 읽어 안 것이고 재현하지 않았다 | 15단계 |
 
 처리한 것:
 
+- 04, 툴팁이 기준 요소가 사라지면 닫히는 테스트: `stage/14-keyboard-a11y` 브랜치(`src/components/shell/focus-return.e2e.ts`. 401로 앱이 고르기 화면으로 바뀌는 경우를 본다).
 - 04, 화면 하나가 렌더 중에 던져도 사이드바가 남는 앱 안의 테스트: `stage/13-error-states` 브랜치(`src/components/shell/errors.e2e.ts`).
 - 08, `ApiError`와 오류 안내의 요청 ID: `stage/13-error-states` 브랜치(`src/api/client.ts`, `src/state/problem.ts`).
 - 08, 모르는 사용자라 고르기 화면에 온 이유: 문구를 DESIGN 3.3절에 정하고(사람이 정함, 2026-12-01) 보인다. `stage/13-error-states` 브랜치.

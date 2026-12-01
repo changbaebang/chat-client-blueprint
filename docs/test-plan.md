@@ -139,6 +139,12 @@
 | 2026-12-01 | `bun run check`(합류 전) | 없음 | 없음 | 952 | 0 | 0 | 명령 전체 28초 | 논리 코어 12, 16 GB | bed4a65 |
 | 2026-12-01 | `bun run test:e2e`(합류 전, teardown 포함) | Chromium, 개발 서버 | 4 | 212 | 0 | 1 | 2.0분(명령 전체 123초) | 논리 코어 12, 16 GB | bed4a65 |
 | 2026-12-01 | `bun run test:e2e:build`(합류 전, teardown 포함) | Chromium, preview | 4 | 8 | 0 | 0 | 12.7초(빌드 포함 18초) | 논리 코어 12, 16 GB | bed4a65 |
+| 2026-12-01 | `bun --bun playwright test --grep @a11y`(구현 전. 새 테스트의 실패를 본 실행. 스켈레톤 2건은 테스트의 경로 지정 잘못) | Chromium, Firefox, WebKit, 개발 서버 | 4 | 63 | 48 | 0 | 4.9분 | 논리 코어 12, 16 GB | 160843d와 새 테스트(커밋 전) |
+| 2026-12-01 | `bun --bun playwright test --grep @a11y`(구현 뒤 첫 실행. Firefox 2건은 role로 찾은 행의 `evaluateAll`에서 페이지가 죽음, WebKit 1건은 단축키를 듣기 전에 입력) | Chromium, Firefox, WebKit, 개발 서버 | 4 | 108 | 3 | 0 | 2.9분 | 논리 코어 12, 16 GB | 08b4349의 코드(커밋 전) |
+| 2026-12-01 | `bun --bun playwright test --grep @a11y`(teardown 포함) | Chromium, Firefox, WebKit, 개발 서버 | 4 | 111 | 0 | 0 | 2.9분 | 논리 코어 12, 16 GB | f36435a |
+| 2026-12-01 | `bun run test:e2e`(teardown 포함) | Chromium, 개발 서버 | 4 | 249 | 0 | 1 | 2.3분 | 논리 코어 12, 16 GB | f36435a |
+| 2026-12-01 | `bun --bun playwright test src/components/shell/screen-contrast.e2e.ts`(도움말 상태를 더한 뒤) | Chromium, Firefox, WebKit, 개발 서버 | 4 | 6 | 0 | 0 | 37.0초 | 논리 코어 12, 16 GB | 95e5d1d |
+| 2026-12-01 | `bun run check` | 없음 | 없음 | 955 | 0 | 0 | 재지 않음 | 논리 코어 12, 16 GB | 95e5d1d |
 
 Bun 1.4.4, Windows 11 Home. 시간은 Playwright의 요약 줄이고, 괄호 안은 명령 전체의 벽시계 시간이다.
 
@@ -170,6 +176,19 @@ Bun 1.4.4, Windows 11 Home. 시간은 Playwright의 요약 줄이고, 괄호 안
 | 사용자 목록의 읽는 중, 없음, 실패와 만들기 실패 | `user-picker`, `errors` | |
 | 서버가 꺼짐(자동 재시도는 첫 읽기 둘에만) | `chat-list`, `user-gate` | 직접 확인 18번 |
 
+### 단축키와 접근성의 테스트(14단계)
+
+아래의 e2e에는 `@a11y` 태그가 있다(`bun --bun playwright test --grep @a11y`).
+
+| 무엇 | e2e 파일 |
+| ---- | -------- |
+| 단축키, 반복 입력, 열린 다이얼로그와 메뉴, 도움말과 툴팁의 표기, Mac 표기(플랫폼을 흉내 낸다) | `shell/shortcuts`. 목록 자체는 모듈 `shell/shortcuts` |
+| 닫은 뒤의 포커스, 툴팁 | `shell/focus-return` |
+| 키보드만으로 사용자 만들기부터 사용자 바꾸기까지 | `shell/keyboard-only` |
+| 메시지 영역의 이름과 Tab, `aria-busy`, 알림 한 번 | `chat/reading` |
+| 실제 화면의 대비([측정](evidence/14-contrast.md)) | `shell/screen-contrast`. 토큰 쌍은 `ui/contrast` |
+| 동작 줄이기 | `shell/screen-motion`. 견본 화면은 `ui/motion` |
+
 ## 5. 직접 확인 목록
 
 넣는 조건, 지시하는 법, 결과의 말은 [DESIGN 11.6절](DESIGN.md#116-직접-확인과-화면-캡처)이다. 결과는 통과, 측정으로 갈음, 확인 못 함, 하지 않음 중 하나다.
@@ -194,3 +213,7 @@ Bun 1.4.4, Windows 11 Home. 시간은 Playwright의 요약 줄이고, 괄호 안
 | 16 | 11 | 실제 Chrome의 `Ctrl+Shift+O` | 채팅 화면에서 누른다. 영문과 한글 입력 상태 둘 다 | 홈으로 가고 입력창에 포커스가 간다. 북마크 관리자는 열리지 않는다 | 받지 않음 | 2026-11-30 | 통과(사람의 답 "직접 확인했는데 문제 없었어". 출력과 화면은 받지 않음) |
 | 17 | 11 | 실제 Safari의 보던 위치 | 15번을 Safari에서 한다 | 15번과 같다 | Safari | 2026-11-30 | 확인 못 함(실제 Safari가 없다. Playwright WebKit의 e2e는 통과) |
 | 18 | 13 | 개발 서버를 끈 채 쓰기 | `bun run dev`로 앱을 열고 채팅이 둘 이상 있게 한 뒤 F5. 그 터미널에서 Ctrl+C. 남은 페이지에서 F5 뒤 아직 열지 않은 채팅을 열고, 메시지를 보낸다. 서버를 다시 켠다 | 채팅은 "Couldn't open this chat"과 Try again, 보낸 글은 입력창에 돌아오고 "Couldn't send your message. It is back in the input.". 요청 ID는 없다. 서버를 켠 뒤 Try again(페이지가 스스로 새로고침되면 그렇게 적는다)으로 메시지가 보인다 | 받지 않음 | 2026-12-01 | 확인 못 함(결과를 받지 않은 채 반영을 지시받았다) |
+| 19 | 14 | 마우스 없이 쓰기 | `bun run dev` 뒤 실제 Chrome에서 Tab, Shift+Tab, Enter, 방향키, Esc만 쓴다. 사용자 만들기, 홈에서 보내기, Esc로 멈추기, 행 메뉴로 이름 바꾸기와 고정과 삭제, 사용자 메뉴로 사용자 바꾸기 | 모두 할 수 있고 포커스가 늘 눈에 보이며 길을 잃지 않는다. 안 보이거나 잃은 곳은 적는다 | | | |
+| 20 | 14 | 내레이터의 답변 알림 | Windows 내레이터(Ctrl+Win+Enter)를 켜고 답변을 하나 받는다. 끝나면 끈다 | 조각마다 읽지 않고, 끝날 때 "Answer finished"가 한 번 읽힌다 | | | |
+| 21 | 14 | 실제 Chrome의 `Ctrl+Shift+O`와 `Ctrl+/` | 채팅 화면에서 영문과 한글 입력 상태 둘 다 누른다. 버전은 `chrome://version` 첫 줄의 숫자 | `Ctrl+Shift+O`는 북마크 관리자가 아니라 새 채팅(홈, 입력창 포커스), `Ctrl+/`는 단축키 도움말 | | | |
+| 22 | 14 | 실제 Mac의 ⌘ 단축키(Safari의 `⌘/` 포함) | 실제 Mac에서 `⌘\`, `⌘⇧O`, `⌘/` | Windows의 Ctrl과 같고 브라우저 기능과 겹치지 않는다 | Safari | 2026-12-01 | 확인 못 함(실제 Mac이 없다. 플랫폼을 흉내 낸 e2e만 본다) |

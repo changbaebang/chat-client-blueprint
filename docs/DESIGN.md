@@ -776,7 +776,7 @@ chat-client-blueprint/       설계, 단계 프롬프트, 앱이 한 저장소�
    │  ├─ user/               user-gate, user-picker
    │  ├─ chat/               chat-screen, message-list, message-view, composer, composer-notice, queued-message, chat-menu, chat-name-input, jump-to-latest, pending-answer, use-follow-latest
    │  ├─ home/               home-screen, not-found
-   │  └─ shell/              app-shell, sidebar, chat-list, chat-row, user-menu, shortcuts, shortcut-help, screen-boundary
+   │  └─ shell/              app-shell, sidebar, chat-list, chat-row, user-menu, shortcuts, use-shortcuts, shortcut-help, screen-boundary
    └─ styles/                ★ STYLE. tokens.css, base.css, ui.css, shell.css, chat.css, user.css
 ```
 

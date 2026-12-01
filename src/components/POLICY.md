@@ -27,7 +27,7 @@
 
 - **규칙:** `ui`는 다른 하위 폴더를 가져오지 않고, 나머지는 표의 마지막 칸만 가져온다.
 - **이유:** 순환을 막고, 바꿀 때 영향이 미치는 범위를 표로 안다.
-- **예:** `src/components/shell/app-shell.tsx:7`~`:10`이 `chat`, `home`, `ui`를 가져오고, `chat`의 `src/components/chat/chat-menu.tsx:3`은 `ui`를 가져온다.
+- **예:** `src/components/shell/app-shell.tsx:6`~`:10`이 `chat`, `home`, `ui`를 가져오고, `chat`의 `src/components/chat/chat-menu.tsx:3`은 `ui`를 가져온다.
 - **확인 방법:** `check:imports`.
 
 #### COMP-2. `ui`의 부품은 props로만 동작한다. state, api, 화면 문구를 모른다 (반드시)
@@ -41,7 +41,7 @@
 
 - **규칙:** `default` 내보내기를 쓰지 않는다.
 - **이유:** 찾기 쉽게 한다.
-- **예:** `src/components/ui/resize-handle.tsx:16`.
+- **예:** `src/components/ui/resize-handle.tsx:17`.
 - **확인 방법:** 리뷰.
 
 #### COMP-4. 훅은 그것을 쓰는 화면의 폴더에 둔다. 두 폴더가 쓰면 lib으로 옮긴다 (기본)
@@ -55,7 +55,7 @@
 
 - **규칙:** `document.querySelector`는 "열린 다이얼로그가 있나" 같은 앱 전체의 질문에만 쓴다. 화면의 요소는 ref로 잡는다.
 - **이유:** 같은 화면이 둘 뜨면 엉뚱한 입력창에 포커스가 간다.
-- **예:** `src/components/shell/app-shell.tsx:73`(열린 다이얼로그나 메뉴), `src/components/ui/focus.ts:28`(화면의 `h1`). 행의 컨트롤은 ref 안에서 찾는다(`src/components/shell/chat-row.tsx:51`).
+- **예:** `src/components/shell/use-shortcuts.ts:7`(열린 다이얼로그나 메뉴), `src/components/ui/focus.ts:41`(셸이 없는 화면의 `h1`. 셸 안에서는 `useScreen`이 받은 ref에서 찾는다). 행의 컨트롤은 ref 안에서 찾는다(`src/components/shell/chat-row.tsx:51`).
 - **확인 방법:** 리뷰.
 
 #### COMP-6. 많이 그려지는 목록 항목만 memo로 감싼다 (기본)
@@ -69,7 +69,7 @@
 
 - **규칙:** 포커스가 `body`로 떨어지지 않게 한다. 그사이 사용자가 옮긴 포커스는 건드리지 않는다(DESIGN 3.5절).
 - **이유:** 포커스가 `body`로 떨어지면 키보드 사용자가 길을 잃는다.
-- **예:** `src/components/ui/focus.ts:16`, 쓰는 곳은 `src/components/ui/dialog.tsx:25`, `menu.tsx:65`, `toast.tsx:64`. 포커스를 쥔 채 사라질 수 있는 부품은 `src/components/ui/focus.ts:40`의 훅을 쓴다(`src/components/shell/chat-row.tsx:32`, `src/components/chat/chat-screen.tsx:88`). 자리를 옮긴 행은 `src/components/shell/chat-row.tsx:51`이 포커스를 받고, 사라지거나 꺼지는 버튼은 먼저 옮긴다(`src/components/chat/composer.tsx:47`, `src/components/chat/message-list.tsx:55`).
+- **예:** `src/components/ui/focus.ts:29`, 쓰는 곳은 `src/components/ui/dialog.tsx:25`, `menu.tsx:65`, `toast.tsx:64`. 포커스를 쥔 채 사라질 수 있는 부품은 `src/components/ui/focus.ts:53`의 훅을 쓴다(`src/components/shell/chat-row.tsx:32`, `src/components/chat/chat-screen.tsx:88`, `src/components/ui/resize-handle.tsx:22`, `src/components/home/not-found.tsx:10`). 자리를 옮긴 행은 `src/components/shell/chat-row.tsx:51`이 포커스를 받고, 사라지거나 꺼지는 버튼은 먼저 옮긴다(`src/components/chat/composer.tsx:47`, `src/components/chat/message-list.tsx:55`).
 - **확인 방법:** e2e.
 
 #### COMP-8. 글 입력에서 Enter를 처리하는 곳은 모두 조합 중을 거른다 (반드시)
@@ -106,3 +106,4 @@
 - 2026-11-30, COMP-5~COMP-9, 예를 채우고 코드 위치를 고침, 98fff81, 10단계.
 - 2026-11-30, COMP-5~COMP-8, 예의 코드 위치를 고침, a66b20e, 11단계.
 - 2026-12-01, COMP-1, COMP-2, COMP-4~COMP-8, 예의 코드 위치를 고침, b7b0f9e, 13단계.
+- 2026-12-01, COMP-1, COMP-3, COMP-5, COMP-7, 예의 코드 위치를 고침, 08b4349, 14단계.
