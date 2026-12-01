@@ -49,14 +49,14 @@
 
 - **규칙:** `react`, `src/state`, `src/components`, `src/lib`를 가져오지 않는다. 필요한 값(지금 사용자의 id)은 부르는 쪽이 넣어 준다.
 - **이유:** 어디서나 부를 수 있는 가장 아래 층이다.
-- **예:** `src/api/client.ts`는 `shared`만 가져온다. 사용자의 id는 `src/api/client.ts:24`로 받는다.
+- **예:** `src/api/client.ts`는 `shared`만 가져온다. 사용자의 id는 `src/api/client.ts:30`로 받는다.
 - **확인 방법:** `check:imports`.
 
 #### API-4. 요청은 `request()` 하나를 거친다 (반드시)
 
 - **규칙:** JSON, 지금 사용자의 `X-User-Id` 머리, `ApiError`, 401이면 `onUnauthorized` 알림. 스트림도 같은 머리와 오류를 쓴다. 401 알림은 그 요청에 붙인 사용자가 지금도 지금 사용자일 때만 보낸다(사람이 정함, 2026-11-28).
 - **이유:** 401 처리나 머리가 경로마다 다르면 하나가 빠진다(F-USER-4). 사용자를 바꾼 뒤에 늦게 온 401이 새 사용자를 내보내지 않게 한다.
-- **예:** `src/api/client.ts:43`의 `open()`을 모두 거친다. JSON 답은 `:59`의 `request()`, 스트림은 `src/api/responses.ts:18`이다. 머리는 `src/api/client.ts:47`, 알림은 `:52`.
+- **예:** `src/api/client.ts:49`의 `open()`을 모두 거친다. JSON 답은 `:65`의 `request()`, 스트림은 `src/api/responses.ts:19`이다. 머리는 `src/api/client.ts:53`, 알림은 `:58`.
 - **확인 방법:** 모듈 테스트(`request()`의 머리, 오류, 알림). 모든 요청이 거치는지는 리뷰(`fetch(` 검색).
 
 #### API-5. 읽기와 오래 걸리는 요청은 `signal`을 받는다 (기본)
@@ -77,14 +77,14 @@
 
 - **규칙:** 호출한 쪽이 루프를 일찍 떠나도 `finally`에서 `reader.cancel()`한다.
 - **이유:** 그러지 않으면 서버가 계속 답한다.
-- **예:** `src/api/responses.ts:40`의 `finally`.
+- **예:** `src/api/responses.ts:47`의 `finally`.
 - **확인 방법:** 모듈 테스트(fetch 대체).
 
 #### API-8. `[DONE]` 없이 닫힌 스트림은 `StreamEndedEarlyError`다 (반드시)
 
 - **규칙:** 빈 줄 없이 끝난 마지막 이벤트와 `\r\n`도 읽는다.
 - **이유:** 끊김과 정상 종료를 가른다.
-- **예:** `src/api/responses.ts:7`과 `:28`. 빈 줄 없이 끝난 이벤트와 `\r\n`은 `src/api/sse.ts`가 읽는다.
+- **예:** `src/api/responses.ts:7`과 `:35`. 빈 줄 없이 끝난 이벤트와 `\r\n`은 `src/api/sse.ts`가 읽는다.
 - **확인 방법:** 모듈 테스트.
 
 #### API-9. API에 없는 기능이 필요하면 계약을 먼저 바꾼다 (기본)
@@ -109,3 +109,4 @@
 - 2026-11-28, API-1~API-9, 승인(사람이 정함). API-4와 API-6에 더한 문장과 에이전트가 적은 이유 문장을 함께 승인함. DESIGN 9.9절의 API-4, API-6도 같은 범위로 고침, 43369d0, 사람의 승인(보고의 권장안에 "권장대로 하고"라고 답함), 08단계.
 - 2026-11-29, API-1, API-5, API-6, 예의 코드 위치를 고침, bc9f6d0, 09단계.
 - 2026-11-30, API-1, API-3, API-4, API-7, API-8, 예를 채우고 코드 위치를 고침. 범위의 "예정"을 뺌, 98fff81, 10단계.
+- 2026-12-01, API-3, API-4, API-7, API-8, 예의 코드 위치를 고침, b7b0f9e, 13단계.

@@ -131,6 +131,11 @@
 | 2026-11-30 | `bun run check`(합류 전) | 없음 | 없음 | 918 | 0 | 0 | 명령 전체 31초 | 논리 코어 12, 16 GB | aa9ee6d |
 | 2026-11-30 | `bun run test:e2e`(합류 전, teardown 포함) | Chromium, 개발 서버 | 4 | 188 | 0 | 1 | 2.0분(명령 전체 120초) | 논리 코어 12, 16 GB | aa9ee6d |
 | 2026-11-30 | `bun run test:e2e:build`(합류 전, teardown 포함) | Chromium, preview | 4 | 8 | 0 | 0 | 16.7초(빌드 포함 23초) | 논리 코어 12, 16 GB | aa9ee6d |
+| 2026-12-01 | `bun --bun playwright test --grep @errors` | Chromium, Firefox, WebKit, 개발 서버 | 4 | 183 | 0 | 0 | 4.0분(명령 전체 244초) | 논리 코어 12, 16 GB | 3cef42f |
+| 2026-12-01 | `bun run test:e2e`(고르기 화면의 낮은 창 테스트 1건 실패: 이 단계에서 넓힌 안내 자리 때문에 약 0.5px 잘림) | Chromium, 개발 서버 | 4 | 210 | 1 | 1 | 2.2분(명령 전체 132초) | 논리 코어 12, 16 GB | 3cef42f |
+| 2026-12-01 | `bun --bun playwright test --grep-invert @screens src/components/user src/components/shell/errors.e2e.ts` | Chromium, Firefox, WebKit, 개발 서버 | 4 | 210 | 0 | 0 | 3.9분 | 논리 코어 12, 16 GB | b7b0f9e의 코드(커밋 전) |
+| 2026-12-01 | `bun run check`(typecheck 둘, 검사 스크립트, 모듈과 HTTP 테스트 952개) | 없음 | 없음 | 952 | 0 | 0 | `bun test` 57.3초(같은 날 앞 실행은 28.6초였고 차이의 원인은 확인하지 않음) | 논리 코어 12, 16 GB | b7b0f9e |
+| 2026-12-01 | `bun run test:e2e`(teardown 포함) | Chromium, 개발 서버 | 4 | 212 | 0 | 1 | 2.9분 | 논리 코어 12, 16 GB | b7b0f9e |
 
 Bun 1.4.4, Windows 11 Home. 시간은 Playwright의 요약 줄이고, 괄호 안은 명령 전체의 벽시계 시간이다.
 
@@ -139,6 +144,28 @@ Bun 1.4.4, Windows 11 Home. 시간은 Playwright의 요약 줄이고, 괄호 안
 창 1280x400, 채팅 25개에서 메뉴 높이 117px, 목록 영역 높이 244px였다. 맨 위 행과 맨 아래 행의 메뉴가 목록 영역에서 잘리는 길이는 위아래 모두 0px이다(Chromium, Firefox, WebKit, 2026-11-30).
 
 가운데 행은 재지 않았다. 목록 영역(244px)이 메뉴 둘(234px)에 간격과 행 높이를 더한 것보다 낮아서, 가운데쯤의 행은 위와 아래 어느 쪽에도 메뉴가 다 들어가지 않을 것으로 계산된다. 09단계의 화면 점검은 생략했다(사람이 정함, 2026-11-30). 15단계에서 실물로 본다.
+
+### 상태별 화면과 테스트(13단계)
+
+[DESIGN 3.3절](DESIGN.md#33-상태별-화면)의 행마다 어느 테스트가 보는지다. 아래의 e2e에는 `@errors` 태그가 있다(`bun --bun playwright test --grep @errors`). `errors`는 `src/components/shell/errors.e2e.ts`다.
+
+| 상황 | e2e 파일 | 그 밖 |
+| ---- | -------- | ----- |
+| 목록 첫 페이지를 읽는 중, 목록이 비었다 | `chat-list` | |
+| 목록 첫 페이지, 다음 페이지, 고정 목록의 실패 | `chat-list`, `errors`(요청 ID) | |
+| 이름 바꾸기, 고정, 삭제의 실패 | `chat-menu`, `chat-rename`, `chat-delete`, `errors`(요청 ID, 두 번 실패) | 모듈 `chat-list-rules` |
+| 채팅을 읽는 중 | `chat-rename`, `errors` | |
+| 채팅 읽기 실패 | `send`, `chat-rename`(404 포함), `errors` | 모듈 `chats` |
+| 전송 전 실패 | `send`, `errors`(다른 탭의 409, 요청 ID) | 모듈 `chats` |
+| 답변 실패 | `send`, `errors`(요청 ID) | 모듈 `chats` |
+| 새 채팅 만들기 실패 | `new-chat`, `errors` | |
+| 답변 중 연결이 끊김 | 없음(DESIGN 11.2절) | 모듈 `api/responses`, `state/chats` |
+| 사용자가 멈추거나 화면을 떠나며 끊은 요청 | `stop` | 모듈 `chats` |
+| 화면 하나가 렌더 중에 던짐 | `errors` | 모듈 `chats`(다시 읽기) |
+| 401 `user_required` | `user-gate`, `chat-menu`, `errors` | |
+| 지금 사용자를 읽는 중, 읽기 실패 | `user-gate` | |
+| 사용자 목록의 읽는 중, 없음, 실패와 만들기 실패 | `user-picker`, `errors` | |
+| 서버가 꺼짐(자동 재시도는 첫 읽기 둘에만) | `chat-list`, `user-gate` | 직접 확인 18번 |
 
 ## 5. 직접 확인 목록
 
@@ -163,3 +190,4 @@ Bun 1.4.4, Windows 11 Home. 시간은 Playwright의 요약 줄이고, 괄호 안
 | 15 | 11 | 사이드바의 보던 위치 | `bun run dev`에서 사이드바를 중간쯤 스크롤한 채 아래쪽 채팅에서 답을 받는다 | 그 행이 맨 위로 올라갈 때 보던 행들이 화면에서 튀지 않는다 | 받지 않음 | 2026-11-30 | 통과(사람의 답 "직접 확인했는데 문제 없었어". 출력과 화면은 받지 않음) |
 | 16 | 11 | 실제 Chrome의 `Ctrl+Shift+O` | 채팅 화면에서 누른다. 영문과 한글 입력 상태 둘 다 | 홈으로 가고 입력창에 포커스가 간다. 북마크 관리자는 열리지 않는다 | 받지 않음 | 2026-11-30 | 통과(사람의 답 "직접 확인했는데 문제 없었어". 출력과 화면은 받지 않음) |
 | 17 | 11 | 실제 Safari의 보던 위치 | 15번을 Safari에서 한다 | 15번과 같다 | Safari | 2026-11-30 | 확인 못 함(실제 Safari가 없다. Playwright WebKit의 e2e는 통과) |
+| 18 | 13 | 개발 서버를 끈 채 쓰기 | `bun run dev`로 앱을 열고 채팅이 둘 이상 있게 한 뒤 F5. 그 터미널에서 Ctrl+C. 남은 페이지에서 F5 뒤 아직 열지 않은 채팅을 열고, 메시지를 보낸다. 서버를 다시 켠다 | 채팅은 "Couldn't open this chat"과 Try again, 보낸 글은 입력창에 돌아오고 "Couldn't send your message. It is back in the input.". 요청 ID는 없다. 서버를 켠 뒤 Try again(페이지가 스스로 새로고침되면 그렇게 적는다)으로 메시지가 보인다 | | | |

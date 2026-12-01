@@ -25,7 +25,7 @@
 | 10 | 대화와 스트리밍 | stage/10-conversation | 반영 | 44e53e6 | 2026-11-30 합류 전 실행(44e53e6, Bun 1.4.4): `check` 917 pass 0 fail, `test:e2e` 173 passed 1 skipped(1.7분), `test:e2e:build` 7 passed(15.6초). 채팅 화면의 e2e는 세 엔진에서 81 passed(f9e8047), 그 뒤에 고친 `follow.e2e.ts`는 12 passed(98fff81). 그 뒤로 앱과 테스트 코드는 같다. `domain`, `reply` 정책 승인(사람이 정함). 화면 점검, claude.ai 비교(UX-2), 사람의 UX 확인(UX-10), 검토 프롬프트, 검토 지점, 이해 확인은 생략(사람이 정함, 2026-11-30). 사람이 앱을 써 보고 "문제 없이 잘 동작하네"라고 답했다. 직접 확인 11~14번은 항목별로 확인 못 함 |
 | 11 | 새 채팅과 동기화 | stage/11-new-chat-sync | 반영 | aa9ee6d | 2026-11-30 합류 전 실행(aa9ee6d, Bun 1.4.4): `check` 918 pass 0 fail, `test:e2e` 188 passed 1 skipped(2.0분), `test:e2e:build` 8 passed(16.7초). 새 e2e는 세 엔진에서 45 passed(5e96901), 그 뒤에 고친 `chat-sync.e2e.ts`는 15 passed(a66b20e). 그 뒤로 앱과 테스트 코드는 같다. 직접 확인 15, 16번 통과(출력은 받지 않음), 17번(실제 Safari)은 확인 못 함. 화면 점검, claude.ai 비교(UX-2), 사람의 UX 확인(UX-10), 검토 프롬프트, 이해 확인, 새 세션 시험은 생략(사람이 정함, 2026-11-30) |
 | 12 | 대기열(선택) | stage/12-queue | 대기 | | 나중에 한다. 지금은 건너뛰고 13단계로 간다(사람이 정함, 2026-11-30) |
-| 13 | 예외 상황 | stage/13-error-states | 진행 | | |
+| 13 | 예외 상황 | stage/13-error-states | 진행 | | 2026-12-01 구현과 확인(b7b0f9e, Bun 1.4.4): `check` 952 pass 0 fail, `test:e2e` 212 passed 1 skipped(2.9분). `@errors`는 3cef42f에서 세 엔진 183 passed, 그 뒤에 고친 사용자 화면과 `errors.e2e.ts`는 세 엔진 210 passed(b7b0f9e의 코드). `test:e2e:build`, 직접 확인 18번, 화면 점검, 검토 프롬프트는 아직 하지 않았다. 반영 전이다 |
 | 14 | 단축키와 접근성 | stage/14-keyboard-a11y | 대기 | | |
 | 15 | 결함 찾기 | stage/15-bug-hunt | 대기 | | |
 | 16 | 결함 고치기 | fix/<BUG-ID들이나 짧은 이름> | 대기 | | 결함 묶음마다 브랜치 하나 |
@@ -41,24 +41,26 @@
 | 03 | e2e 서버 로그에 Vite의 `configLoader: 'native'` 경고가 나온다(확장자 없는 import: `vite.config.ts:3`과 `server`의 상대 import들. 05단계에서 늘었다). 지금은 통과한다 | Vite의 주 버전을 올리기 전 |
 | 04 | WebKit에서 Tab이 "New chat" 링크를 지나친다. 실제 Safari는 확인하지 못했다(화면 점검 2번) | 15단계(사람이 정함) |
 | 04 | 견본 화면의 "Retry"와 "Try again"의 버튼 너비가 다르다(화면 점검 3번) | 15단계(사람이 정함) |
-| 04 | 화면 하나가 렌더 중에 던져도 사이드바가 남는 것(DESIGN 3.3절)은 앱 안의 테스트가 없고 견본 캡처만 있다 | 13단계 |
 | 04 | 툴팁이 "기준 요소가 사라지면 닫힌다"(DESIGN 3.5절)는 테스트가 없다. 툴팁이 기준 요소 안에 있어 함께 사라지는 구조다 | 사라질 수 있는 요소에 툴팁을 다는 단계 |
 | 04 | claude.ai와의 화면 비교(UX-2). 04단계는 생략했고(사람이 정함, 2026-11-28) 08단계는 참고 캡처가 없어 하지 못했다. 09단계에서 하기로 했다가(사람이 정함, 2026-11-29) 생략했다(사람이 정함, 2026-11-30) | 하지 않음 |
 | 04 | 토스트가 둘 이상이면 짧은 토스트의 닫기 버튼이 오른쪽 끝에 붙지 않는다(`src/styles/ui.css`의 `.toast`) | 15단계(사람이 정함) |
 | 07 | 복구는 자동 제목을 만들지 않는다. 보내기 시작의 요약 쓰기가 실패해도 답변이 끝날 때 제목까지 다시 쓰지만(10단계), 그 사이에 프로세스가 죽으면 제목이 `null`로 남는다 | 15단계 |
 | 07 | 개발 서버가 설정 파일 변경으로 다시 뜰 때, 새 서버의 복구가 옛 서버의 진행 중 답변을 닫을 수 있다. 다시 뜨는 순서는 10단계에서도 확인하지 않았다(외부 소스를 봐야 한다) | 15단계 |
-| 08 | `ApiError`는 `X-Request-Id`를 담지 않는다. 오류 안내의 "Reference: …"(DESIGN 12장)에 필요하다 | 13단계 |
 | 08 | 견본 화면(`/dev/ui.html`)에 사용자 고르기의 상태가 없다(UX-1, 화면 점검 4번) | 15단계(사람이 정함) |
-| 08 | 모르는 사용자라 고르기 화면에 온 이유를 말하지 않는다(UX-7, 화면 점검 5번). 문구를 DESIGN 3.3절에 먼저 정한다 | 13단계(사람이 정함) |
-| 09 | 같은 채팅의 이름이나 고정을 앞 요청이 끝나기 전에 또 바꾸고 둘 다 실패하면, 저장된 적 없는 앞의 값이 보인다(`src/state/chat-list.tsx`의 `rename`, `setPinned`). 코드를 읽어 안 것이고 재현하지 않았다 | 13단계 |
 | 09 | 창 높이 400에서 목록 가운데쯤 행의 메뉴가 잘리는지 재지 않았다([test-plan](test-plan.md)). 09단계의 화면 점검에서 보기로 했으나 점검을 생략했다 | 15단계 |
 | 10 | 개발 서버를 Ctrl+C로 끌 때, Vite가 연결을 먼저 끊으면 답변이 `shutdown`이 아니라 `client_closed`로 저장될 수 있다. 종료 경로는 `stop()`과 `SIGINT`를 직접 부르는 테스트로만 봤다 | 15단계(직접 확인 14번은 답변이 없을 때 눌러 확인하지 못했다) |
 | 10 | 답변 중에 새로고침했을 때 서버가 저장하기 전에 읽으면, 대기 표시와 사이드바의 답변 중 표시가 남을 수 있다. 다시 읽는 계기가 없다. 코드를 읽어 안 것이고 재현하지 않았다 | 15단계(11단계의 지시에 없어 하지 않았다) |
-| 10 | 메시지 읽기에 실패한 채팅에서 바로 보내면, 보낸 것은 보이지만 앞의 메시지는 채팅을 다시 열 때까지 읽지 않는다. 코드를 읽어 안 것이다 | 13단계 |
-| 10 | 답변 중 연결이 끊겨 서버가 `incomplete`로 저장해도 입력창 위에 "The answer failed. Send your message again."이 뜬다. DESIGN 3.3의 그 행은 "Stopped"만 말한다. 코드를 읽어 안 것이다 | 13단계 |
+| 13 | 스트림이 끊긴 직후에 읽은 서버의 답이 아직 `streaming`이면, 곧 `incomplete`로 저장돼도 "The answer failed." 안내가 남는다(`src/state/chat-store.ts`의 `endBadly`). DESIGN 3.3의 "그렇게 확인하지 못했으면"에 해당한다. 코드를 읽어 안 것이고 재현하지 않았다 | 15단계 |
+| 13 | 견본 화면(`/dev/ui.html`)에 목록과 토스트의 요청 ID, 모르는 사용자의 안내가 없다(UX-1) | 15단계 |
 
 처리한 것:
 
+- 04, 화면 하나가 렌더 중에 던져도 사이드바가 남는 앱 안의 테스트: `stage/13-error-states` 브랜치(`src/components/shell/errors.e2e.ts`).
+- 08, `ApiError`와 오류 안내의 요청 ID: `stage/13-error-states` 브랜치(`src/api/client.ts`, `src/state/problem.ts`).
+- 08, 모르는 사용자라 고르기 화면에 온 이유: 문구를 DESIGN 3.3절에 정하고(사람이 정함, 2026-12-01) 보인다. `stage/13-error-states` 브랜치.
+- 09, 이름이나 고정을 두 번 바꾸고 둘 다 실패하면 저장된 적 없는 값이 보이던 것: `stage/13-error-states` 브랜치(`src/state/chat-list-rules.ts`의 `createChanges`). 이름은 e2e로 재현했고, 고정은 같은 함수의 모듈 테스트로만 봤다.
+- 10, 메시지 읽기에 실패한 채팅에서 보내면 앞의 메시지를 읽지 않던 것: 보낼 때 다시 읽는다. `stage/13-error-states` 브랜치(`src/state/chat-store.ts`).
+- 10, 서버가 `incomplete`로 저장해도 답변 실패의 안내가 뜨던 것: `stage/13-error-states` 브랜치(`src/state/chat-store.ts`).
 - 09, "첫 페이지를 받는 사이에 만든 채팅이 남는다"(F-LIST-1)의 e2e: `stage/11-new-chat-sync` 브랜치(`src/components/home/new-chat.e2e.ts`).
 - 03, `response.failed`의 `error.code`: 서버는 `internal_error`만 보내고 웹은 이 코드로 분기하지 않아 타입은 그대로 둔다. `stage/10-conversation` 브랜치.
 - 09, F-LIST-4의 답변 중인 채팅의 표시: `stage/10-conversation` 브랜치(`src/components/shell/chat-row.tsx`).
