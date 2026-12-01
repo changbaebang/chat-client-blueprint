@@ -119,7 +119,7 @@ test.describe('a browser with a user', () => {
     expect(address(page)).toBe(CHAT)
   })
 
-  test('shows neither the picker nor the app while the user is being read', async ({ page, asUser }) => {
+  test('shows neither the picker nor the app while the user is being read', { tag: '@errors' }, async ({ page, asUser }) => {
     let release: () => void = () => {}
     const held = new Promise<void>((resolve) => (release = resolve))
     await readsOfMe(page, async (route) => {
@@ -137,7 +137,7 @@ test.describe('a browser with a user', () => {
     expect(await stored(page)).toBe(asUser.user.id)
   })
 
-  test('with an id nobody has, goes to the picker and then back (F-USER-4)', async ({ page, request }, info) => {
+  test('with an id nobody has, goes to the picker and then back (F-USER-4)', { tag: '@errors' }, async ({ page, request }, info) => {
     const user = await createUser(request, uniqueName(info.workerIndex))
     await page.goto('/')
     await expect(sidebar(page)).toBeVisible()
@@ -151,14 +151,14 @@ test.describe('a browser with a user', () => {
     expect(address(page)).toBe(CHAT)
   })
 
-  test('reads the user once more when the first read gets no answer', async ({ page, asUser }) => {
+  test('reads the user once more when the first read gets no answer', { tag: '@errors' }, async ({ page, asUser }) => {
     const reads = await readsOfMe(page, (route, nth) => (nth === 1 ? route.abort() : route.fallback()))
     await page.goto('/')
     await expect(home(page, asUser.user.displayName)).toBeVisible()
     expect(reads.count).toBe(2)
   })
 
-  test('gives up after the second read gets no answer, and keeps the user for the next visit', async ({ page, asUser }) => {
+  test('gives up after the second read gets no answer, and keeps the user for the next visit', { tag: '@errors' }, async ({ page, asUser }) => {
     const reads = await readsOfMe(page, (route) => route.abort())
     await page.goto('/')
     await expect(picker(page)).toBeVisible()
@@ -171,7 +171,7 @@ test.describe('a browser with a user', () => {
     await expect(home(page, asUser.user.displayName)).toBeVisible()
   })
 
-  test('does not read again after an answer that is a failure', async ({ page, asUser }) => {
+  test('does not read again after an answer that is a failure', { tag: '@errors' }, async ({ page, asUser }) => {
     const reads = await readsOfMe(page, (route) =>
       route.fulfill({ status: 500, json: { error: { code: 'internal_error', message: 'x' } } }),
     )

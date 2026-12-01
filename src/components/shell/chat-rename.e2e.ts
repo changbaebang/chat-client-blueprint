@@ -113,7 +113,7 @@ for (const [what, fail] of [
   ['without an answer', 'abort'],
   ['with a failure', 'refuse'],
 ] as const) {
-  test(`a rename that fails ${what} puts the old name back and says so`, async ({ page, asUser }) => {
+  test(`a rename that fails ${what} puts the old name back and says so`, { tag: '@errors' }, async ({ page, asUser }) => {
     await createChat(asUser.api, 'before')
     await page.route(isOneChat, (route) =>
       fail === 'abort'
@@ -171,7 +171,7 @@ test('a chat of a page not yet read opens with its title', async ({ page, asUser
   await expect(heading(page, 'oldest')).toBeVisible()
 })
 
-test('while a chat is being read there are message shapes; a failure says so and Try again reads it', async ({ page, asUser }) => {
+test('while a chat is being read there are message shapes; a failure says so and Try again reads it', { tag: '@errors' }, async ({ page, asUser }) => {
   const oldest = await createChat(asUser.api, 'oldest')
   for (let i = 0; i < 20; i++) await createChat(asUser.api, `newer ${i}`)
   const arrival = gate()
@@ -190,7 +190,7 @@ test('while a chat is being read there are message shapes; a failure says so and
   await notOnBody(page)
 })
 
-test('an address of no chat shows not found beside the list', async ({ page, asUser }) => {
+test('an address of no chat shows not found beside the list', { tag: '@errors' }, async ({ page, asUser }) => {
   await createChat(asUser.api, 'there')
   await page.goto(`/chats/cht_${'a'.repeat(20)}`)
   await expect(heading(page, 'Page not found')).toBeVisible()
@@ -200,7 +200,7 @@ test('an address of no chat shows not found beside the list', async ({ page, asU
 // DESIGN 3.3: a chat found to be gone leaves the list. The row of a chat deleted elsewhere is still there, as the
 // list is not read again, so it shows when something is asked of the chat.
 for (const change of ['Pin', 'Rename'] as const) {
-  test(`${change} on a chat that was deleted elsewhere says it failed and takes it off the list`, async ({ page, asUser }) => {
+  test(`${change} on a chat that was deleted elsewhere says it failed and takes it off the list`, { tag: '@errors' }, async ({ page, asUser }) => {
     const gone = await createChat(asUser.api, 'gone')
     await createChat(asUser.api, 'here')
     await openHome(page)

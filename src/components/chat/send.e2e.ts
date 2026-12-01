@@ -167,7 +167,7 @@ test('the end of an answer is announced once, not its pieces (F-SEND-8)', async 
   await expect.poll(announced).toEqual(['Answer finished'])
 })
 
-test('an answer that fails says so, with a notice above the input (F-SEND-9)', async ({ page, asUser }) => {
+test('an answer that fails says so, with a notice above the input (F-SEND-9)', { tag: '@errors' }, async ({ page, asUser }) => {
   await openChat(page, asUser.api)
   await submit(page, '[[mock:fail-after=3]] go')
   await expect(answers(page).getByText('The answer failed', { exact: true })).toBeVisible()
@@ -186,7 +186,7 @@ for (const [what, status, code, says] of [
   ['the chat is full', 413, 'chat_too_long', 'This chat is full'],
   ['there is no answer', 0, '', "Couldn't send"],
 ] as const) {
-  test(`a message that is refused because ${what} comes back to the input, with the reason`, async ({ page, asUser }) => {
+  test(`a message that is refused because ${what} comes back to the input, with the reason`, { tag: '@errors' }, async ({ page, asUser }) => {
     await openChat(page, asUser.api)
     await page.route(isSend, (route) =>
       status === 0 ? route.abort() : route.fulfill({ status, json: { error: { code, message: 'x' } } }),
@@ -199,7 +199,7 @@ for (const [what, status, code, says] of [
   })
 }
 
-test('messages that cannot be read are read again with Try again', async ({ page, asUser }) => {
+test('messages that cannot be read are read again with Try again', { tag: '@errors' }, async ({ page, asUser }) => {
   const chat = await createChat(asUser.api, 'unread')
   await say(asUser.api, chat.id, 'hello')
   await page.route(isMessages, (route) => route.abort())

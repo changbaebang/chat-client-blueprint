@@ -45,7 +45,7 @@ test('45 chats are all reached by scrolling, newest first, none twice and none l
   expect(pages.filter((search) => search.includes('cursor'))).toHaveLength(2)
 })
 
-test('a later page that fails is not asked for again until Retry', async ({ page, asUser }) => {
+test('a later page that fails is not asked for again until Retry', { tag: '@errors' }, async ({ page, asUser }) => {
   for (const title of numbered(25)) await createChat(asUser.api, title)
   let asked = 0
   await page.clock.install()
@@ -97,7 +97,7 @@ test('a chat that is unpinned while the first page is on its way stays in the li
   expect(await titles(page)).toEqual(['newer', 'kept', 'older'])
 })
 
-test('while the first reads are on their way there are five line shapes, then "No chats yet" for a new user', async ({ page }) => {
+test('while the first reads are on their way there are five line shapes, then "No chats yet" for a new user', { tag: '@errors' }, async ({ page }) => {
   const arrival = gate()
   await page.route(isFirstPage, async (route) => {
     await arrival.held
@@ -117,7 +117,7 @@ for (const [what, matches, message] of [
   ['pinned list', isPinnedList, "Couldn't load pinned chats"],
 ] as const) {
   // DESIGN 3.3: the first read is tried once more by itself.
-  test(`the ${what} is read once more when no answer comes`, async ({ page, asUser }) => {
+  test(`the ${what} is read once more when no answer comes`, { tag: '@errors' }, async ({ page, asUser }) => {
     const chat = await createChat(asUser.api, 'there')
     if (what === 'pinned list') await changeChat(asUser.api, chat.id, { pinned: true })
     let asked = 0
@@ -127,7 +127,7 @@ for (const [what, matches, message] of [
     expect(asked).toBe(2)
   })
 
-  test(`after the ${what} fails twice it says so, and Retry reads it`, async ({ page, asUser }) => {
+  test(`after the ${what} fails twice it says so, and Retry reads it`, { tag: '@errors' }, async ({ page, asUser }) => {
     const chat = await createChat(asUser.api, 'there')
     if (what === 'pinned list') await changeChat(asUser.api, chat.id, { pinned: true })
     let asked = 0
@@ -146,7 +146,7 @@ for (const [what, matches, message] of [
     await expect(nav(page).getByText(message, { exact: true })).toHaveCount(0)
   })
 
-  test(`the ${what} is not read again after an answer that is a failure`, async ({ page }) => {
+  test(`the ${what} is not read again after an answer that is a failure`, { tag: '@errors' }, async ({ page }) => {
     let asked = 0
     await page.route(matches, (route: Route) => {
       asked++

@@ -40,7 +40,7 @@ test('Enter creates the user too', async ({ page }, info) => {
   await expect(home(page, name)).toBeVisible()
 })
 
-test('a taken name, in another case, says so and creates nothing', async ({ page, request }, info) => {
+test('a taken name, in another case, says so and creates nothing', { tag: '@errors' }, async ({ page, request }, info) => {
   const name = uniqueName(info.workerIndex)
   await createUser(request, name)
   await open(page)
@@ -131,7 +131,7 @@ test('only one create runs at a time', async ({ page }, info) => {
   expect(count).toBe(1)
 })
 
-test('when creating fails without an answer it says so, keeps the name and works the next time', async ({ page }, info) => {
+test('when creating fails without an answer it says so, keeps the name and works the next time', { tag: '@errors' }, async ({ page }, info) => {
   const name = uniqueName(info.workerIndex)
   await page.route('**/api/users', (route) => (isCreate(route.request()) ? route.abort() : route.fallback()))
   await open(page)
@@ -145,7 +145,7 @@ test('when creating fails without an answer it says so, keeps the name and works
   await expect(home(page, name)).toBeVisible()
 })
 
-test('when the list cannot be loaded, Try again loads it', async ({ page, request }, info) => {
+test('when the list cannot be loaded, Try again loads it', { tag: '@errors' }, async ({ page, request }, info) => {
   const user = await createUser(request, uniqueName(info.workerIndex))
   await page.route('**/api/users', (route) => route.abort())
   await open(page)
@@ -158,7 +158,7 @@ test('when the list cannot be loaded, Try again loads it', async ({ page, reques
   await expect(page.getByRole('alert')).toHaveCount(0)
 })
 
-test('while the list is loading it says so', async ({ page, request }, info) => {
+test('while the list is loading it says so', { tag: '@errors' }, async ({ page, request }, info) => {
   const user = await createUser(request, uniqueName(info.workerIndex))
   let release: () => void = () => {}
   const held = new Promise<void>((resolve) => (release = resolve))

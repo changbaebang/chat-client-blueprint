@@ -86,7 +86,7 @@ test('the message sent from home is never drawn away while the chat opens', asyn
   expect(seen.indexOf(true)).toBeLessThan(2)
 })
 
-test('when the chat cannot be made, the text stays, the reason shows and no row appears', async ({ page, asUser }) => {
+test('when the chat cannot be made, the text stays, the reason shows and no row appears', { tag: '@errors' }, async ({ page, asUser }) => {
   await createChat(asUser.api, 'there before')
   await page.route(isChats, (route) =>
     route.request().method() === 'POST'

@@ -10,7 +10,7 @@ const noFailure = async (page: Page) => {
 }
 
 for (const how of ['the Stop button', 'Escape in the input'] as const) {
-  test(`an answer stopped with ${how} keeps its text as Stopped, also after a reload`, async ({ page, asUser }) => {
+  test(`an answer stopped with ${how} keeps its text as Stopped, also after a reload`, { tag: '@errors' }, async ({ page, asUser }) => {
     await openChat(page, asUser.api)
     await submit(page, '[[mock:slow]] go')
     await expect(sendButton(page)).toHaveCount(0)
@@ -71,7 +71,7 @@ test('Escape closes a dialog and leaves the answer running (F-STOP-1)', async ({
   await idle(page)
 })
 
-test('deleting a chat that is answering goes home without a failure', async ({ page, asUser }) => {
+test('deleting a chat that is answering goes home without a failure', { tag: '@errors' }, async ({ page, asUser }) => {
   await openChat(page, asUser.api, 'going')
   await submit(page, '[[mock:slow]] go')
   await expect(answers(page).locator('.markdown')).not.toBeEmpty()

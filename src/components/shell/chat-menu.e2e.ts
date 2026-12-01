@@ -126,7 +126,7 @@ test('pinning from the header leaves the focus on the header menu button', async
   await expect(headerButton(page)).toBeFocused()
 })
 
-test(`a 21st pin is refused with a message and the chat stays where it was (F-PIN-1)`, async ({ page, asUser }) => {
+test(`a 21st pin is refused with a message and the chat stays where it was (F-PIN-1)`, { tag: '@errors' }, async ({ page, asUser }) => {
   for (const title of numbered(20)) await changeChat(asUser.api, (await createChat(asUser.api, title)).id, { pinned: true })
   await createChat(asUser.api, 'one too many')
   await openHome(page)
@@ -141,7 +141,7 @@ for (const [change, pinnedFirst, message] of [
   ['Pin', false, "Couldn't pin this chat"],
   ['Unpin', true, "Couldn't unpin this chat"],
 ] as const) {
-  test(`when ${change} fails the chat goes back and a message says so`, async ({ page, asUser }) => {
+  test(`when ${change} fails the chat goes back and a message says so`, { tag: '@errors' }, async ({ page, asUser }) => {
     const chat = await createChat(asUser.api, 'stays')
     if (pinnedFirst) await changeChat(asUser.api, chat.id, { pinned: true })
     await page.route(isOneChat, (route) => route.abort())
@@ -155,7 +155,7 @@ for (const [change, pinnedFirst, message] of [
 }
 
 // 08 left it to the first screen that sends a request while a user is chosen (docs/TASKS.md).
-test('a 401 in the middle of use leads to the picker with the address to come back to (F-USER-4)', async ({ page, asUser }) => {
+test('a 401 in the middle of use leads to the picker with the address to come back to (F-USER-4)', { tag: '@errors' }, async ({ page, asUser }) => {
   const chat = await createChat(asUser.api, 'open')
   await page.route(isOneChat, (route) =>
     route.request().method() === 'PATCH'

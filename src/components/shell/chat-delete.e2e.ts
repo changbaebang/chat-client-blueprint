@@ -101,7 +101,7 @@ for (const from of ['row', 'header'] as const) {
   })
 }
 
-test('a deletion that finds the chat already gone counts as done', async ({ page, asUser }) => {
+test('a deletion that finds the chat already gone counts as done', { tag: '@errors' }, async ({ page, asUser }) => {
   const chat = await createChat(asUser.api, 'gone already')
   await openHome(page)
   await expect(rowLink(page, 'gone already')).toBeVisible()
@@ -114,7 +114,7 @@ test('a deletion that finds the chat already gone counts as done', async ({ page
   await expect(page.locator('.toast')).toHaveCount(0)
 })
 
-test('a deletion that fails keeps the chat and the screen, and says so', async ({ page, asUser }) => {
+test('a deletion that fails keeps the chat and the screen, and says so', { tag: '@errors' }, async ({ page, asUser }) => {
   const chat = await createChat(asUser.api, 'stays')
   await page.route(isOneChat, (route) => (route.request().method() === 'DELETE' ? route.abort() : route.fallback()))
   await page.goto(`/chats/${chat.id}`)
